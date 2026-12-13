@@ -1,0 +1,474 @@
+{
+  "tests": 42,
+  "failures": 0,
+  "witnesses": 26,
+  "replay_pairs": 6,
+  "results": [
+    {
+      "case": "irq_ok",
+      "backend": "informal",
+      "depth": 2,
+      "expected": "BOUNDED_SAFE",
+      "hits": {
+        "cp_both": 1
+      },
+      "replay": 0,
+      "passed": true,
+      "witnesses": 1
+    },
+    {
+      "case": "irq_ok",
+      "backend": "native",
+      "depth": 2,
+      "expected": "BOUNDED_SAFE",
+      "hits": {
+        "cp_both": 1
+      },
+      "replay": 0,
+      "passed": true,
+      "witnesses": 1
+    },
+    {
+      "case": "irq_ok",
+      "backend": "informal",
+      "depth": 3,
+      "expected": "BOUNDED_SAFE",
+      "hits": {
+        "cp_both": 1
+      },
+      "replay": 0,
+      "passed": true,
+      "witnesses": 1
+    },
+    {
+      "case": "irq_ok",
+      "backend": "native",
+      "depth": 3,
+      "expected": "BOUNDED_SAFE",
+      "hits": {
+        "cp_both": 1
+      },
+      "replay": 0,
+      "passed": true,
+      "witnesses": 1
+    },
+    {
+      "case": "irq_ok",
+      "backend": "informal",
+      "depth": 5,
+      "expected": "BOUNDED_SAFE",
+      "hits": {
+        "cp_both": 1
+      },
+      "replay": 0,
+      "passed": true,
+      "witnesses": 1
+    },
+    {
+      "case": "irq_ok",
+      "backend": "native",
+      "depth": 5,
+      "expected": "BOUNDED_SAFE",
+      "hits": {
+        "cp_both": 1
+      },
+      "replay": 0,
+      "passed": true,
+      "witnesses": 1
+    },
+    {
+      "case": "irq_bug",
+      "backend": "informal",
+      "depth": 2,
+      "expected": "BOUNDED_SAFE",
+      "hits": {
+        "cp_both": 1
+      },
+      "replay": 0,
+      "passed": true,
+      "witnesses": 1
+    },
+    {
+      "case": "irq_bug",
+      "backend": "native",
+      "depth": 2,
+      "expected": "BOUNDED_SAFE",
+      "hits": {
+        "cp_both": 1
+      },
+      "replay": 0,
+      "passed": true,
+      "witnesses": 1
+    },
+    {
+      "case": "irq_bug",
+      "backend": "informal",
+      "depth": 3,
+      "expected": "FAILED",
+      "hits": {
+        "cp_both": 1,
+        "ap_set": 2
+      },
+      "replay": 1,
+      "passed": true,
+      "witnesses": 2
+    },
+    {
+      "case": "irq_bug",
+      "backend": "native",
+      "depth": 3,
+      "expected": "FAILED",
+      "hits": {
+        "cp_both": 1,
+        "ap_set": 2
+      },
+      "replay": 1,
+      "passed": true,
+      "witnesses": 2
+    },
+    {
+      "case": "irq_bug",
+      "backend": "informal",
+      "depth": 5,
+      "expected": "FAILED",
+      "hits": {
+        "cp_both": 1,
+        "ap_set": 2
+      },
+      "replay": 1,
+      "passed": true,
+      "witnesses": 2
+    },
+    {
+      "case": "irq_bug",
+      "backend": "native",
+      "depth": 5,
+      "expected": "FAILED",
+      "hits": {
+        "cp_both": 1,
+        "ap_set": 2
+      },
+      "replay": 1,
+      "passed": true,
+      "witnesses": 2
+    },
+    {
+      "case": "irq_masked",
+      "backend": "informal",
+      "depth": 2,
+      "expected": "INCONCLUSIVE",
+      "hits": {},
+      "replay": 0,
+      "passed": true,
+      "witnesses": 0
+    },
+    {
+      "case": "irq_masked",
+      "backend": "native",
+      "depth": 2,
+      "expected": "INCONCLUSIVE",
+      "hits": {},
+      "replay": 0,
+      "passed": true,
+      "witnesses": 0
+    },
+    {
+      "case": "irq_masked",
+      "backend": "informal",
+      "depth": 3,
+      "expected": "INCONCLUSIVE",
+      "hits": {},
+      "replay": 0,
+      "passed": true,
+      "witnesses": 0
+    },
+    {
+      "case": "irq_masked",
+      "backend": "native",
+      "depth": 3,
+      "expected": "INCONCLUSIVE",
+      "hits": {},
+      "replay": 0,
+      "passed": true,
+      "witnesses": 0
+    },
+    {
+      "case": "irq_masked",
+      "backend": "informal",
+      "depth": 5,
+      "expected": "INCONCLUSIVE",
+      "hits": {},
+      "replay": 0,
+      "passed": true,
+      "witnesses": 0
+    },
+    {
+      "case": "irq_masked",
+      "backend": "native",
+      "depth": 5,
+      "expected": "INCONCLUSIVE",
+      "hits": {},
+      "replay": 0,
+      "passed": true,
+      "witnesses": 0
+    },
+    {
+      "case": "irq_locked",
+      "backend": "informal",
+      "depth": 2,
+      "expected": "INCONCLUSIVE",
+      "hits": {},
+      "replay": 0,
+      "passed": true,
+      "witnesses": 0
+    },
+    {
+      "case": "irq_locked",
+      "backend": "native",
+      "depth": 2,
+      "expected": "INCONCLUSIVE",
+      "hits": {},
+      "replay": 0,
+      "passed": true,
+      "witnesses": 0
+    },
+    {
+      "case": "irq_locked",
+      "backend": "informal",
+      "depth": 3,
+      "expected": "INCONCLUSIVE",
+      "hits": {},
+      "replay": 0,
+      "passed": true,
+      "witnesses": 0
+    },
+    {
+      "case": "irq_locked",
+      "backend": "native",
+      "depth": 3,
+      "expected": "INCONCLUSIVE",
+      "hits": {},
+      "replay": 0,
+      "passed": true,
+      "witnesses": 0
+    },
+    {
+      "case": "irq_locked",
+      "backend": "informal",
+      "depth": 5,
+      "expected": "INCONCLUSIVE",
+      "hits": {},
+      "replay": 0,
+      "passed": true,
+      "witnesses": 0
+    },
+    {
+      "case": "irq_locked",
+      "backend": "native",
+      "depth": 5,
+      "expected": "INCONCLUSIVE",
+      "hits": {},
+      "replay": 0,
+      "passed": true,
+      "witnesses": 0
+    },
+    {
+      "case": "irq_conflict",
+      "backend": "informal",
+      "depth": 2,
+      "expected": "INCONSISTENT",
+      "hits": {},
+      "replay": 0,
+      "passed": true,
+      "witnesses": 0
+    },
+    {
+      "case": "irq_conflict",
+      "backend": "native",
+      "depth": 2,
+      "expected": "INCONSISTENT",
+      "hits": {},
+      "replay": 0,
+      "passed": true,
+      "witnesses": 0
+    },
+    {
+      "case": "irq_conflict",
+      "backend": "informal",
+      "depth": 3,
+      "expected": "INCONSISTENT",
+      "hits": {},
+      "replay": 0,
+      "passed": true,
+      "witnesses": 0
+    },
+    {
+      "case": "irq_conflict",
+      "backend": "native",
+      "depth": 3,
+      "expected": "INCONSISTENT",
+      "hits": {},
+      "replay": 0,
+      "passed": true,
+      "witnesses": 0
+    },
+    {
+      "case": "irq_conflict",
+      "backend": "informal",
+      "depth": 5,
+      "expected": "INCONSISTENT",
+      "hits": {},
+      "replay": 0,
+      "passed": true,
+      "witnesses": 0
+    },
+    {
+      "case": "irq_conflict",
+      "backend": "native",
+      "depth": 5,
+      "expected": "INCONSISTENT",
+      "hits": {},
+      "replay": 0,
+      "passed": true,
+      "witnesses": 0
+    },
+    {
+      "case": "buffer_ok",
+      "backend": "informal",
+      "depth": 2,
+      "expected": "INCONCLUSIVE",
+      "hits": {},
+      "replay": 0,
+      "passed": true,
+      "witnesses": 0
+    },
+    {
+      "case": "buffer_ok",
+      "backend": "native",
+      "depth": 2,
+      "expected": "INCONCLUSIVE",
+      "hits": {},
+      "replay": 0,
+      "passed": true,
+      "witnesses": 0
+    },
+    {
+      "case": "buffer_ok",
+      "backend": "informal",
+      "depth": 3,
+      "expected": "BOUNDED_SAFE",
+      "hits": {
+        "cp_stall": 2
+      },
+      "replay": 0,
+      "passed": true,
+      "witnesses": 1
+    },
+    {
+      "case": "buffer_ok",
+      "backend": "native",
+      "depth": 3,
+      "expected": "BOUNDED_SAFE",
+      "hits": {
+        "cp_stall": 2
+      },
+      "replay": 0,
+      "passed": true,
+      "witnesses": 1
+    },
+    {
+      "case": "buffer_ok",
+      "backend": "informal",
+      "depth": 5,
+      "expected": "BOUNDED_SAFE",
+      "hits": {
+        "cp_stall": 2
+      },
+      "replay": 0,
+      "passed": true,
+      "witnesses": 1
+    },
+    {
+      "case": "buffer_ok",
+      "backend": "native",
+      "depth": 5,
+      "expected": "BOUNDED_SAFE",
+      "hits": {
+        "cp_stall": 2
+      },
+      "replay": 0,
+      "passed": true,
+      "witnesses": 1
+    },
+    {
+      "case": "buffer_drop",
+      "backend": "informal",
+      "depth": 2,
+      "expected": "INCONCLUSIVE",
+      "hits": {},
+      "replay": 0,
+      "passed": true,
+      "witnesses": 0
+    },
+    {
+      "case": "buffer_drop",
+      "backend": "native",
+      "depth": 2,
+      "expected": "INCONCLUSIVE",
+      "hits": {},
+      "replay": 0,
+      "passed": true,
+      "witnesses": 0
+    },
+    {
+      "case": "buffer_drop",
+      "backend": "informal",
+      "depth": 3,
+      "expected": "BOUNDED_SAFE",
+      "hits": {
+        "cp_stall": 2
+      },
+      "replay": 0,
+      "passed": true,
+      "witnesses": 1
+    },
+    {
+      "case": "buffer_drop",
+      "backend": "native",
+      "depth": 3,
+      "expected": "BOUNDED_SAFE",
+      "hits": {
+        "cp_stall": 2
+      },
+      "replay": 0,
+      "passed": true,
+      "witnesses": 1
+    },
+    {
+      "case": "buffer_drop",
+      "backend": "informal",
+      "depth": 5,
+      "expected": "FAILED",
+      "hits": {
+        "cp_stall": 2,
+        "ap_stall": 3
+      },
+      "replay": 1,
+      "passed": true,
+      "witnesses": 2
+    },
+    {
+      "case": "buffer_drop",
+      "backend": "native",
+      "depth": 5,
+      "expected": "FAILED",
+      "hits": {
+        "cp_stall": 2,
+        "ap_stall": 3
+      },
+      "replay": 1,
+      "passed": true,
+      "witnesses": 2
+    }
+  ]
+}

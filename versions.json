@@ -1,0 +1,10 @@
+{
+  "kirimasim-formal": "97fcdeb53dc7933edd69deaecd348a6d5db38ddb",
+  "kirimasim-formal-native": "f65afec49817a448f8f26a2288328f5b5fc9e199",
+  "kirimasim": "2772e55f59805d366c3e7621301860683f3605ea",
+  "slang": "1340a98f4ff8bf99fbde96724772d7c2caace103",
+  "z3": "5.3.3",
+  "upstream_informal": "8517a5b2880bf1d5f7178f718ac1c09f40b1144a",
+  "svlang": "266a4ed837d45779e364d285ccdd2986699cee87",
+  "cadical": "c60730422e758ef1cebe7aeddf2dda31c996bf04"
+}
