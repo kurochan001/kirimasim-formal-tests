@@ -1,0 +1,115 @@
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+"""Hand-derived milestones, saved P1 rows, and the complete planned inventory."""
+import collections
+import json
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import oracle
+import run
+
+
+class Regression(unittest.TestCase):
+    def test_initial_baseline(self):
+        saved = json.loads((run.ROOT / "docs/baseline.json").read_text())
+        plan = run.matrix(False)
+        run.check_inventory(plan, saved["results"])
+        self.assertEqual(len(saved["results"]), 42)
+        for row in saved["results"]:
+            with self.subTest(case=row["case"], depth=row["depth"], backend=row["backend"]):
+                self.assertEqual(run.reference(*run.CASES[row["case"]], row["depth"]),
+                                 (row["expected"], row["hits"]))
+                self.assertEqual(len(row["hits"]), row["witnesses"])
+
+    def test_extended_inventory(self):
+        plan = run.matrix(True)
+        self.assertLessEqual(set(run.matrix(False)), set(plan))
+        self.assertEqual(len(set(plan)), 60)
+        outcomes = [run.reference(top, flags, depth)
+                    for _, depth, top, flags in plan for _ in run.BACKENDS]
+        self.assertEqual(collections.Counter(status for status, _ in outcomes),
+                         {"BOUNDED_SAFE": 36, "FAILED": 36, "INCONCLUSIVE": 34,
+                          "INCONSISTENT": 8, "COVERED": 6})
+        self.assertEqual(sum(len(hits) for _, hits in outcomes), 164)
+
+    def test_duplicate_cannot_replace_missing_run(self):
+        plan = run.matrix(False)
+        results = [dict(case=case, depth=depth, backend=backend)
+                   for case, depth, _, _ in plan for backend in run.BACKENDS]
+        run.check_inventory(plan, results)
+        results[-1] = results[0]
+        with self.assertRaises(ValueError):
+            run.check_inventory(plan, results)
+        with self.assertRaises(ValueError):
+            run.check_inventory([], [])
+
+    def test_boundaries(self):
+        # Each assertion is first observable one sample AFTER its trigger.
+        cases = {
+            "irq_bug": ("ap_set", 2),
+            "buffer_drop": ("ap_stall", 3),
+            "reg_priority": ("ap_reset", 1),
+            "reg_hold": ("ap_hold", 3),
+            "edge_repeat": ("ap_quiet", 3),
+            "edge_miss": ("ap_rise", 2),
+            "edge_reset": ("ap_reset", 3),
+        }
+        for name, (goal, t) in cases.items():
+            top, flags = (run.CASES | run.EXTRA_CASES)[name]
+            with self.subTest(case=name):
+                if t >= 2:
+                    self.assertNotIn(goal, run.reference(top, flags, t)[1])
+                status, hits = run.reference(top, flags, t + 1)
+                self.assertEqual(status, "FAILED")
+                self.assertEqual(hits[goal], t)
+
+    def test_cover_only_needs_both_goals(self):
+        reg = run.EXTRA_CASES["reg_cover"]
+        self.assertEqual(run.reference(*reg, 2), ("INCONCLUSIVE", {"cp_collision": 0}))
+        self.assertEqual(run.reference(*reg, 3), ("COVERED", {"cp_collision": 0, "cp_rereset": 2}))
+        self.assertEqual(run.reference("write_reg", (), 3)[0], "BOUNDED_SAFE")
+
+    def test_reset_priority(self):
+        self.assertEqual(run.reference(*run.EXTRA_CASES["reg_priority"], 2),
+                         ("FAILED", {"cp_collision": 0, "cp_rereset": 1, "ap_reset": 1}))
+        self.assertEqual(oracle.step("write_reg", (), 0, (0, 1, 1), (1,)), (0,))
+
+    def test_rise_uses_old_state(self):
+        for level, state, expected in [(1, (0, 0), (1, 1)), (1, (1, 1), (1, 0)),
+                                       (0, (1, 0), (0, 0))]:
+            self.assertEqual(oracle.step("rise_detector", (), 1, (1, level), state), expected)
+        self.assertEqual(run.reference(*run.EXTRA_CASES["edge_miss"], 3),
+                         ("FAILED", {"ap_rise": 2, "cp_high": 2}))
+
+    def test_edge_witness(self):
+        # High for two successive samples. Incorrectly retained pulse at sample 3.
+        frames = [(0, 0, 1, 0), (1, 1, 0, 0), (1, 1, 1, 1), (1, 0, 1, 1)]
+        top, flags = run.EXTRA_CASES["edge_repeat"]
+        prop = dict(id="ap_quiet", kind="assert", sample=3,
+                    trace=[dict(zip(run.FIELDS[top], frame)) for frame in frames])
+        self.assertEqual(run.witness(None, "native", prop, top, flags), frames)
+        prop["trace"][3]["pulse"] = 0
+        with self.assertRaisesRegex(ValueError, "transition"):
+            run.witness(None, "native", prop, top, flags)
+
+    def test_control_and_mutant_benches(self):
+        # Capture the generated simulator inputs without claiming a real SVA replay.
+        top, flags = run.EXTRA_CASES["edge_reset"]
+        frames = [(0, 0, 1, 1), (1, 1, 0, 0), (0, 0, 1, 1), (0, 0, 0, 1)]
+        with tempfile.TemporaryDirectory() as tmp, patch("run.subprocess.run") as sim:
+            parent = Path(tmp)
+            sim.side_effect = [subprocess.CompletedProcess([], 1, "", "Assertion failed @ 35000ps"),
+                               subprocess.CompletedProcess([], 0, "", "")]
+            run.replay("sim", parent, run.source_for(top, flags), top, frames, 3)
+            mutant, control = parent / "mutant", parent / "control"
+            tb = (mutant / "tb.sv").read_text()
+            self.assertEqual(tb, (control / "tb.sv").read_text())
+            self.assertIn("logic clk, rst_n, level;", tb)
+            self.assertIn("wire prev, pulse;", tb)
+            self.assertNotIn("pulse =", tb)
+            self.assertEqual(tb.count("#5; clk = 1;"), 4)
+            self.assertIn("`define MISS_RERESET", (mutant / "dut.sv").read_text())
+            self.assertNotIn("`define MISS_RERESET", (control / "dut.sv").read_text())

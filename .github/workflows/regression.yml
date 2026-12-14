@@ -45,7 +45,7 @@ jobs:
       - name: Prepare pinned sources
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends g++-14 ninja-build tcl8.6-dev python3-venv
+          sudo apt-get install -y --no-install-recommends g++-14 ninja-build tcl8.6-dev python3-venv zlib1g-dev libbz2-dev
           fetch_source() {
             local name=$1 url=$2 rev dest="$RUNNER_TEMP/$1"
             rev=$(python3 -c 'import json, sys; print(json.load(open("versions.json"))[sys.argv[1]])' "$name")
@@ -55,6 +55,7 @@ jobs:
             test "$(git -C "$dest" rev-parse HEAD)" = "$rev"
           }
           fetch_source cadical https://github.com/arminbiere/cadical.git
+          fetch_source kirimasim https://github.com/kurochan001/kirimasim.git
           fetch_source kirimasim-formal https://github.com/kurochan001/kirimasim-formal.git
           fetch_source kirimasim-formal-native https://github.com/kurochan001/kirimasim-formal-native.git
       - name: Build CaDiCaL and the InFormal adapter
@@ -63,7 +64,14 @@ jobs:
           (cd "$INFORMAL_CADICAL_DIR" && ./configure -fPIC && make -j3)
           cd "$RUNNER_TEMP/kirimasim-formal"
           cargo build --locked --release -p informal-cli
-      - name: Build the native checker with slang and Z3
+      - name: Build the four-state simulator and shared slang dependency
+        run: |
+          cd "$RUNNER_TEMP/kirimasim"
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_CXX_FLAGS_RELEASE="-O0 -DNDEBUG" -DSLANG_USE_MIMALLOC=OFF \
+            -DKIRIMASIM_WITH_DPI=OFF -DKIRIMASIM_WITH_Z3=OFF
+          cmake --build build --target kirimasim -j3
+      - name: Build the native checker with the same slang and separate Z3
         run: |
           version=$(python3 -c 'import json; print(json.load(open("versions.json"))["z3"])')
           python3 -m venv "$RUNNER_TEMP/venv"
@@ -71,10 +79,42 @@ jobs:
           "$python" -m pip install --only-binary=:all: "z3-solver==$version.0"
           z3_root=$("$python" -c 'import pathlib,z3; print(pathlib.Path(z3.__file__).parent)')
           cd "$RUNNER_TEMP/kirimasim-formal-native"
-          cmake -S . -B build -G Ninja -DZ3_ROOT="$z3_root" -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS_RELEASE="-O1 -DNDEBUG"
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DKIRIMASIM_BUILD="$RUNNER_TEMP/kirimasim/build" -DZ3_ROOT="$z3_root"
           cmake --build build --target kirimasim-formal-native -j2
-      - name: Cross-check both engines without simulator replay
+      - name: Cross-check both engines and replay each counterexample
         run: |
           export INFORMAL="$RUNNER_TEMP/kirimasim-formal/target/release/kirimasim-formal"
           export NATIVE="$RUNNER_TEMP/kirimasim-formal-native/build/kirimasim-formal-native"
-          ./check.sh runs/ci
+          export KIRIMASIM="$RUNNER_TEMP/kirimasim/build/src/driver/kirimasim"
+          ./check.sh --extended runs/ci
+      - name: Show diagnostics for failed public examples
+        if: failure() && hashFiles('runs/ci/summary.json') != ''
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("runs/ci")
+          for row in json.loads((root / "summary.json").read_text())["results"]:
+              if row["passed"]:
+                  continue
+              base = root / f"{row['case']}-d{row['depth']}" / row["backend"]
+              print(base, row["error"])
+              for path in [base.with_suffix(".log"), base / "report.json", *base.glob("*/sim.log")]:
+                  if path.is_file():
+                      print(path.name, path.read_text(errors="replace")[-2000:])
+          PY
+      - name: Summarize the regression
+        if: always() && hashFiles('runs/ci/summary.json') != ''
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+          data = json.loads(Path("runs/ci/summary.json").read_text())
+          print("## Cross-check and four-state replay")
+          for key in ("tests", "failures", "witnesses", "replay_pairs"):
+              print(f"- {key} = {data[key]}")
+          for row in data["results"]:
+              if not row["passed"]:
+                  print(f"- {row['case']} d{row['depth']} {row['backend']} — {row['error']}")
+          PY

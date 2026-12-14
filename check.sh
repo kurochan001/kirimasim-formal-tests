@@ -1,9 +1,22 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 set -euo pipefail
 cd "$(dirname "$0")"
-args=(--informal "${INFORMAL:-../kirimasim-formal/target/release/kirimasim-formal}"
-      --native "${NATIVE:-../kirimasim-formal-native/build/kirimasim-formal-native}"
-      --out "${1:-runs/$(date -u +%Y%m%dT%H%M%SZ)-$$}")
+if [[ "${1:-}" == --self-test && $# == 1 ]]; then
+  exec python3 -m unittest discover -v
+fi
+args=()
+if [[ "${1:-}" == --extended ]]; then
+  args+=(--extended)
+  shift
+fi
+if [[ $# -gt 1 || "${1:-}" == -* ]]; then
+  echo "Usage: ./check.sh [--extended] [NEW_DIR] | ./check.sh --self-test" >&2
+  exit 2
+fi
+args+=(--informal "${INFORMAL:-../kirimasim-formal/target/release/kirimasim-formal}"
+       --native "${NATIVE:-../kirimasim-formal-native/build/kirimasim-formal-native}"
+       --out "${1:-runs/$(date -u +%Y%m%dT%H%M%SZ)-$$}")
 if [[ -n "${KIRIMASIM:-}" ]]; then args+=(--sim "$KIRIMASIM"); fi
-python3 -m unittest -q test_runner
-python3 run.py "${args[@]}"
+python3 -m unittest discover -q
+exec python3 run.py "${args[@]}"
