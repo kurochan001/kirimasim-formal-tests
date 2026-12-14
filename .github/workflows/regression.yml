@@ -1,0 +1,80 @@
+name: Formal regression
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths:
+      - '**.py'
+      - 'rtl/**'
+      - 'check.sh'
+      - 'versions.json'
+      - 'docs/baseline.json'
+      - '.github/workflows/regression.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  runner:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -v
+
+  bounded:
+    needs: runner
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    env:
+      CC: gcc-14
+      CXX: g++-14
+      CARGO_NET_GIT_FETCH_WITH_CLI: 'true'
+      CARGO_PROFILE_RELEASE_OPT_LEVEL: '1'
+      CARGO_PROFILE_RELEASE_LTO: 'false'
+      CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '16'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Prepare pinned sources
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends g++-14 ninja-build tcl8.6-dev python3-venv
+          fetch_source() {
+            local name=$1 url=$2 rev dest="$RUNNER_TEMP/$1"
+            rev=$(python3 -c 'import json, sys; print(json.load(open("versions.json"))[sys.argv[1]])' "$name")
+            git init -q "$dest"
+            git -C "$dest" fetch --no-tags --depth=1 "$url" "$rev"
+            git -C "$dest" checkout -q --detach FETCH_HEAD
+            test "$(git -C "$dest" rev-parse HEAD)" = "$rev"
+          }
+          fetch_source cadical https://github.com/arminbiere/cadical.git
+          fetch_source kirimasim-formal https://github.com/kurochan001/kirimasim-formal.git
+          fetch_source kirimasim-formal-native https://github.com/kurochan001/kirimasim-formal-native.git
+      - name: Build CaDiCaL and the InFormal adapter
+        run: |
+          export INFORMAL_CADICAL_DIR="$RUNNER_TEMP/cadical"
+          (cd "$INFORMAL_CADICAL_DIR" && ./configure -fPIC && make -j3)
+          cd "$RUNNER_TEMP/kirimasim-formal"
+          cargo build --locked --release -p informal-cli
+      - name: Build the native checker with slang and Z3
+        run: |
+          version=$(python3 -c 'import json; print(json.load(open("versions.json"))["z3"])')
+          python3 -m venv "$RUNNER_TEMP/venv"
+          python="$RUNNER_TEMP/venv/bin/python"
+          "$python" -m pip install --only-binary=:all: "z3-solver==$version.0"
+          z3_root=$("$python" -c 'import pathlib,z3; print(pathlib.Path(z3.__file__).parent)')
+          cd "$RUNNER_TEMP/kirimasim-formal-native"
+          cmake -S . -B build -G Ninja -DZ3_ROOT="$z3_root" -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS_RELEASE="-O1 -DNDEBUG"
+          cmake --build build --target kirimasim-formal-native -j2
+      - name: Cross-check both engines without simulator replay
+        run: |
+          export INFORMAL="$RUNNER_TEMP/kirimasim-formal/target/release/kirimasim-formal"
+          export NATIVE="$RUNNER_TEMP/kirimasim-formal-native/build/kirimasim-formal-native"
+          ./check.sh runs/ci
