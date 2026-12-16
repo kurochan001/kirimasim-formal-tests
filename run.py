@@ -12,7 +12,7 @@ from pathlib import Path
 import machines
 from evidence import check, check_sim_wave, native_rows, native_signals, unique_keys, vcd_rows
 from oracle import (ASSERTS, CASES, COVERS, EXTRA_CASES, FIELDS, INPUTS, OUTPUTS, VECTOR_CASES,
-                    WIDTHS, assertions, assumptions, control_flags, covers, legal, reference,
+                    WIDTHS, assertions, assumptions, control_flags, covers, legal, port_type, reference,
                     step, violations, width as bit_width)
 
 ROOT = Path(__file__).resolve().parent
@@ -134,7 +134,9 @@ def replay(sim, parent, source, top, frames, goal, flags=()):
                 if size == 1:
                     scalars.append(sig)
                 else:
-                    tb.append(f"{kind} [{size-1}:0] {sig};")
+                    left, right, signed = port_type(top, sig)
+                    qualifier = " signed" if signed else ""
+                    tb.append(f"{kind}{qualifier} [{left}:{right}] {sig};")
             if scalars:
                 tb.append(f"{kind} {', '.join(scalars)};")
         tb.extend([f"{top} dut(.*);", "initial begin", "clk = 0;"])

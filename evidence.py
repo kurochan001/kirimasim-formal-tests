@@ -2,7 +2,7 @@
 """Decode the pinned InFormal waveforms and native JSON evidence."""
 import re
 
-from oracle import FIELDS, INPUTS, OUTPUTS, WIDTHS, step, width
+from oracle import FIELDS, INPUTS, OUTPUTS, WIDTHS, port_type, step, width
 
 
 def check(condition, msg):
@@ -25,14 +25,15 @@ def binary_word(bits, size, name):
 
 
 def native_signals(top, signals):
-    """D4 table for the current unsigned descending ports."""
+    """Compare the original RTL type, including the declared index direction."""
     check(isinstance(signals, dict) and set(FIELDS[top]) <= signals.keys()
           and signals.keys() <= {*FIELDS[top], "at_start"}, "incorrect signal inventory")
     for name, meta in signals.items():
         size = width(top, name)
-        check(isinstance(meta, dict) and meta.get("signed") is False
+        left, right, signed = port_type(top, name)
+        check(isinstance(meta, dict) and meta.get("signed") is signed
               and all(type(meta.get(key)) is int and meta[key] == expected
-                      for key, expected in (("width", size), ("left", size - 1), ("right", 0))),
+                      for key, expected in (("width", size), ("left", left), ("right", right))),
               f"wrong width, range or signedness for {name}")
 
 
@@ -80,7 +81,12 @@ def _declarations(header, top, scope):
                 clock = symbol
             elif name in (*FIELDS[top], "at_start"):
                 size = width(top, name)
-                suffix = ["$end"] if size == 1 else [f"[{size-1}:0]", "$end"]
+                # InFormal normalizes packed ranges. The simulator retains
+                # the declared bounds, including ascending indices.
+                left, right, _ = port_type(top, name)
+                if scope == [top]:
+                    left, right = size - 1, 0
+                suffix = ["$end"] if size == 1 else [f"[{left}:{right}]", "$end"]
                 check(fields[2] == str(size) and fields[5:] == suffix, f"wrong VCD range for {name}")
                 check(name not in symbols.values(), "duplicate VCD field")
                 symbols[symbol] = name

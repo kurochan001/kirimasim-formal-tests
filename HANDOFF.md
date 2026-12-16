@@ -48,8 +48,8 @@ PY
 
 - [oracle.py](oracle.py) の `CASES` は初期の7条件、`EXTRA_CASES` は追加の8条件です。入出力、assert、cover はトップ別に定義します。[rtl](rtl) と独立に遷移を記述します。状態は出力順のタプルで、`WIDTHS` に宣言したポートは幅に応じた値域を列挙します。次の1サンプルまでの検査に対応しています。
 - [run.py](run.py) の `matrix` と `check_inventory` が条件・深さ・検証器の組の欠落と重複を調べます。[test_regression.py](test_regression.py) は初期の [baseline.json](docs/baseline.json) と全42実行の期待値を照合します。初期記録は保存し、追加の実測は別に記録します。
-- [evidence.py](evidence.py) の `vcd_rows` は固定版のスカラーと [1:0] の値、宣言、クロックを調べます。立ち上がりは10刻み、半周期は5、最後の空の時刻はサンプルに含めません。[test_evidence.py](test_evidence.py) で波形・JSONの破損、[test_cli.py](test_cli.py) でタイムアウト、終了値、ログ、JUnit、上書き拒否を検査します。
+- [evidence.py](evidence.py) の `vcd_rows` は固定版のスカラーとベクターの値、宣言、クロックを調べます。立ち上がりは10刻み、半周期は5、最後の空の時刻はサンプルに含めません。[test_evidence.py](test_evidence.py) で波形・JSONの破損、[test_cli.py](test_cli.py) でタイムアウト、終了値、ログ、JUnit、上書き拒否を検査します。
 - `replay` は `INPUTS` と `OUTPUTS` から接続を作ります。複数の assert に違反したときはラベルごとに再生先を分けます。診断の行番号で識別できるように、ラベルと `assert property` は同じ行に書きます。
-- [0.3 案](docs/spec-0.3.ja.md)の D4 は信号表と固定幅の 2 進文字列です。独自版の正例は合成データで確認した段階です。[多ビットの12条件](test_vectors.py) はフォークで実行し、固定版の独自版では終了値・拒否理由・判定がないことを検査します。
+- [0.3 案](docs/spec-0.3.ja.md)の D4 は信号表と固定幅の 2 進文字列です。独自版の正例は合成データで確認した段階です。[多ビットの20条件](test_vectors.py) はフォークで実行し、固定版の独自版では終了値・拒否理由・判定がないことを検査します。
 
 生の RTL や波形、再生ログを `runs/` に保持し、公開フォークへ転記する場合は公開可能な独立の最小例を作成します。先行評価での教材38課題と、このリポジトリの回帰は別の試験群です。

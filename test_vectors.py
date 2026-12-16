@@ -15,16 +15,18 @@ import run
 class VectorOracle(unittest.TestCase):
     def test_inventory(self):
         plan = run.matrix(False, vectors=True)
-        self.assertEqual(len(plan), 60)
-        self.assertEqual(len(set(plan)), 60)
+        self.assertEqual(len(plan), 100)
+        self.assertEqual(len(set(plan)), 100)
         outcomes = [oracle.reference(top, flags, d) for _, d, top, flags in plan]
         self.assertEqual(Counter(status for status, _ in outcomes),
-                         {"BOUNDED_SAFE": 19, "FAILED": 19, "INCONCLUSIVE": 22})
-        self.assertEqual(sum(len(hits) for _, hits in outcomes), 178)
-        self.assertEqual(sum(k.startswith("ap_") for _, hits in outcomes for k in hits), 20)
+                         {"BOUNDED_SAFE": 35, "FAILED": 33, "INCONCLUSIVE": 32})
+        self.assertEqual(sum(len(hits) for _, hits in outcomes), 269)
+        self.assertEqual(sum(k.startswith("ap_") for _, hits in outcomes for k in hits), 34)
 
     def test_fault_boundaries(self):
         for case, prop, first in [
+            ("sign_zero", "ap_sign", 2), ("asc_reverse", "ap_copy", 2),
+            ("patch_clear", "ap_low", 3), ("wide_truncate", "ap_inc", 3),
             ("add_xor", "ap_add", 2), ("count_sat", "ap_count", 5),
             ("count_hold", "ap_hold", 3), ("count_both", "ap_count", 5),
             ("count_both", "ap_hold", 3), ("fifo1_over", "ap_full", 3),
@@ -36,6 +38,31 @@ class VectorOracle(unittest.TestCase):
                 self.assertNotIn(prop, oracle.reference(*design, first)[1])
                 status, hits = oracle.reference(*design, first + 1)
                 self.assertEqual((status, hits[prop]), ("FAILED", first))
+
+    def test_wide_boundary_and_arbitrary_initial_state(self):
+        low = 0xffff_ffff_ffff_ffff
+        for initial in (0, 1, low, low + 1, (1 << 65) - 1):
+            for load, inc in itertools.product((0, 1), repeat=2):
+                inputs = (0, load, inc)
+                self.assertEqual(oracle.step("wide65", (), 0, inputs, (initial,)), (0,))
+                self.assertFalse(list(oracle.covers("wide65", 0, inputs, (initial,))))
+        self.assertEqual(oracle.step("wide65", (), 1, (1, 1, 1), (0,)), (low,))
+        self.assertEqual(oracle.step("wide65", (), 2, (1, 0, 1), (low,)), (1 << 64,))
+        self.assertEqual(oracle.reference("wide65", (), 4),
+                         ("BOUNDED_SAFE", {"cp_low": 2, "cp_carry": 3}))
+
+    def test_sign_and_packed_direction(self):
+        for value, extended in enumerate((0, 1, 6, 7)):
+            self.assertEqual(oracle.step("sign_extend", (), 1, (1, value), (0,)), (extended,))
+        self.assertNotIn("cp_negative", oracle.reference("sign_extend", ("ZERO_EXTEND",), 5)[1])
+        self.assertEqual(oracle.port_type("asc2", "d"), (0, 1, False))
+        self.assertEqual(oracle.step("asc2", ("REVERSE",), 1, (1, 2), (0,)), (1,))
+
+    def test_half_writes_preserve_other_half(self):
+        for old, value, high in itertools.product(range(16), range(4), range(2)):
+            new, = oracle.step("patch4", (), 1, (1, high, value), (old,))
+            self.assertEqual((new >> (2 * high)) & 3, value)
+            self.assertEqual((new >> (2 * (1-high))) & 3, (old >> (2 * (1-high))) & 3)
 
     def test_counter_wrap_and_flush(self):
         self.assertEqual(oracle.reference("counter2", (), 4),
@@ -132,6 +159,27 @@ class VectorEvidence(unittest.TestCase):
         ]:
             with self.subTest(change=(before, after)), self.assertRaises(ValueError):
                 self.read(VCD.replace(before, after))
+
+    def test_native_types_and_wide_bit_preservation(self):
+        def table(top):
+            result = {}
+            for field in run.FIELDS[top]:
+                left, right, signed = oracle.port_type(top, field)
+                result[field] = dict(width=oracle.width(top, field), left=left, right=right, signed=signed)
+            return result
+
+        for top in ("sign_extend", "asc2"):
+            meta = table(top)
+            run.native_signals(top, meta)
+            meta["d"].update(left=1, right=0, signed=False)
+            with self.assertRaises(ValueError):
+                run.native_signals(top, meta)
+        frame = dict(rst_n=1, load=0, inc=0, q="1" + "0" * 64)
+        rows = run.native_rows("wide65", [frame], table("wide65"))
+        self.assertEqual(rows[0]["q"], 2**64)
+        for q in (frame["q"][1:], 2**64, "x" + "0"*64):
+            with self.assertRaises(ValueError):
+                run.native_rows("wide65", [dict(frame, q=q)], table("wide65"))
 
     def test_native_contract_example_and_corruption(self):
         doc = (run.ROOT / "docs/spec-0.3.ja.md").read_text()

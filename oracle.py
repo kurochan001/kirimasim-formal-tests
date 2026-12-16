@@ -25,6 +25,14 @@ EXTRA_CASES = {
     "edge_reset": ("rise_detector", ("MISS_RERESET",)),
 }
 VECTOR_CASES = {
+    "sign_ok": ("sign_extend", ()),
+    "sign_zero": ("sign_extend", ("ZERO_EXTEND",)),
+    "patch_ok": ("patch4", ()),
+    "patch_clear": ("patch4", ("CLEAR_HIGH",)),
+    "asc_ok": ("asc2", ()),
+    "asc_reverse": ("asc2", ("REVERSE",)),
+    "wide_ok": ("wide65", ()),
+    "wide_truncate": ("wide65", ("TRUNCATE",)),
     "add_ok": ("add2", ()),
     "add_xor": ("add2", ("DROP_CARRY",)),
     "count_ok": ("counter2", ()),
@@ -41,11 +49,20 @@ VECTOR_CASES = {
 # Unlisted ports are scalar. Both FIFO capacities use the same 2-bit port.
 WIDTHS = {"add2": {"a": 2, "b": 2, "sum": 2},
           "counter2": {"count": 2}, "occupancy": {"used": 2},
-          "packed_fsm": {"q": 2}}
+          "packed_fsm": {"q": 2}, "sign_extend": {"d": 2, "q": 3},
+          "patch4": {"d": 2, "q": 4}, "asc2": {"d": 2, "q": 2},
+          "wide65": {"q": 65}}
 
 
 def width(top, field):
     return WIDTHS.get(top, {}).get(field, 1)
+
+
+def port_type(top, field):
+    """Original packed declaration. Values are always stored as unsigned bits."""
+    size = width(top, field)
+    left, right = (0, 1) if (top, field) == ("asc2", "d") else (size - 1, 0)
+    return left, right, top == "sign_extend" and field in ("d", "q")
 
 
 def control_flags(flags):
@@ -56,6 +73,10 @@ def control_flags(flags):
 
 
 INPUTS = {
+    "sign_extend": ("rst_n", "d"),
+    "asc2": ("rst_n", "d"),
+    "patch4": ("rst_n", "high", "d"),
+    "wide65": ("rst_n", "load", "inc"),
     **dict.fromkeys(machines.TOPS, ("rst_n", "sel")),
     "irq": ("rst_n", "event_i", "w1c"),
     "buffer1": ("rst_n", "push", "pop"),
@@ -66,6 +87,7 @@ INPUTS = {
     "occupancy": ("rst_n", "push", "pop"),
 }
 OUTPUTS = {
+    **dict.fromkeys(("sign_extend", "asc2", "patch4", "wide65"), ("q",)),
     "packed_fsm": ("q",),
     "split_fsm": ("hi", "lo"),
     "irq": ("pending",),
@@ -78,6 +100,10 @@ OUTPUTS = {
 }
 FIELDS = {top: INPUTS[top] + OUTPUTS[top] for top in INPUTS}
 ASSERTS = {
+    "sign_extend": ("ap_reset", "ap_sign"),
+    "asc2": ("ap_reset", "ap_copy"),
+    "patch4": ("ap_reset", "ap_high", "ap_low"),
+    "wide65": ("ap_reset", "ap_load", "ap_inc", "ap_hold"),
     **dict.fromkeys(machines.TOPS, ("ap_reset", "ap_next")),
     "irq": ("ap_reset", "ap_set", "ap_clear", "ap_hold"),
     "buffer1": ("ap_reset", "ap_enqueue", "ap_stall", "ap_pop"),
@@ -89,6 +115,10 @@ ASSERTS = {
                   "ap_idle", "ap_first", "ap_both"),
 }
 COVERS = {
+    "sign_extend": ("cp_min", "cp_max", "cp_negative"),
+    "asc2": ("cp_left", "cp_right"),
+    "patch4": ("cp_high", "cp_low", "cp_mixed"),
+    "wide65": ("cp_carry", "cp_low"),
     **dict.fromkeys(machines.TOPS, machines.GOALS),
     "irq": ("cp_both",),
     "buffer1": ("cp_stall",),
@@ -123,6 +153,24 @@ def step(top, flags, t, inputs, state):
         return machines.encode(top, value)
     if top in WIDTHS and not inputs[0]:
         return (0,)
+    if top == "sign_extend":
+        d = inputs[1]
+        return (d if "ZERO_EXTEND" in flags or d < 2 else d + 4,)
+    if top == "asc2":
+        d = inputs[1]
+        return ((0, 2, 1, 3)[d] if "REVERSE" in flags else d,)
+    if top == "patch4":
+        _, high, d = inputs
+        old = state[0]
+        if high:
+            return (4 * d + old % 4,)
+        return (d if "CLEAR_HIGH" in flags else 4 * (old // 4) + d,)
+    if top == "wide65":
+        _, load, inc = inputs
+        if load:
+            return ((1 << 64) - 1,)
+        size = 64 if "TRUNCATE" in flags else 65
+        return ((state[0] + 1) % (1 << size),) if inc else state
     if top == "add2":
         _, a, b = inputs
         return (a ^ b if "DROP_CARRY" in flags else (a + b) % 4,)
@@ -172,6 +220,22 @@ def violations(top, inputs, state, new, flags=()):
     if top in machines.TOPS:
         expected = flags.next_state(machines.decode(state), inputs[1], actual=False)
         return {"ap_next"} if machines.decode(new) != expected else set()
+    if top == "sign_extend":
+        return {"ap_sign"} if new[0] != (0, 1, 6, 7)[inputs[1]] else set()
+    if top == "asc2":
+        return {"ap_copy"} if new[0] != inputs[1] else set()
+    if top == "patch4":
+        _, high, d = inputs
+        if high:
+            return {"ap_high"} if new[0] != (d << 2 | state[0] & 3) else set()
+        return {"ap_low"} if new[0] != (state[0] & 12 | d) else set()
+    if top == "wide65":
+        _, load, inc = inputs
+        if load:
+            return {"ap_load"} if new[0] != 0xffff_ffff_ffff_ffff else set()
+        if inc:
+            return {"ap_inc"} if new[0] != (state[0] + 1) % (1 << 65) else set()
+        return {"ap_hold"} if new != state else set()
     if top == "add2":
         return {"ap_add"} if new[0] != ((inputs[1] + inputs[2]) & 3) else set()
     if top == "counter2":
@@ -224,6 +288,29 @@ def covers(top, t, inputs, state, flags=()):
     if top in machines.TOPS:
         if inputs[0]:
             yield machines.GOALS[machines.decode(state)]
+        return
+    if top in ("sign_extend", "asc2"):
+        if inputs == (1, 2):
+            yield "cp_min" if top == "sign_extend" else "cp_left"
+        if inputs == (1, 1):
+            yield "cp_max" if top == "sign_extend" else "cp_right"
+        if top == "sign_extend" and inputs[0] and state[0] >= 4:
+            yield "cp_negative"
+        return
+    if top == "patch4":
+        r, high, _ = inputs
+        if r and high and state[0] % 4 == 1:
+            yield "cp_high"
+        if r and not high and state[0] // 4 == 2:
+            yield "cp_low"
+        if r and state[0] == 9:
+            yield "cp_mixed"
+        return
+    if top == "wide65":
+        if inputs[0] and state[0] >= 1 << 64:
+            yield "cp_carry"
+        if inputs[0] and (state[0] + 1) % (1 << 64) == 0:
+            yield "cp_low"
         return
     if top == "add2":
         if inputs == (1, 3, 1):
@@ -278,7 +365,10 @@ def reference(top, flags, depth):
     # All legal initial states. Every check needs at most the following sample.
     def assignments(fields):
         return itertools.product(*(range(1 << width(top, field)) for field in fields))
-    states = set(assignments(OUTPUTS[top]))
+    # wide65: at t=0 reset is mandatory, all covers require rst_n, and no
+    # active obligation reads q. All initial words therefore have the same
+    # successors and observations. Do not materialize 2**65 initial states.
+    states = {(0,)} if top == "wide65" else set(assignments(OUTPUTS[top]))
     stimuli = tuple(assignments(INPUTS[top]))
     goals = assertions(top, flags)
     first = {}
