@@ -3,6 +3,7 @@
 import itertools
 
 import fifo_model
+import lite_model
 import machines
 
 
@@ -34,6 +35,9 @@ PREFIX_CASES = {
     "prefix_clean3": ("prefix", ("STOP_3",)),
 }
 LIMITS = {"STOP_1": 1, "STOP_2": 2, "STOP_3": 3}
+# For these models only, all future behavior after the first edge is a
+# function of the current state and inputs, with legal inputs at every step.
+STATIONARY_AFTER_RESET = {"fifo_data", "lite", "timer"}
 BOUND_CASES = {
     "timer_ok": ("timer", ()),
     "timer_skip": ("timer", ("SKIP_LAST",)),
@@ -93,10 +97,11 @@ def control_flags(flags):
     """Retain the configuration when removing intentional faults."""
     if isinstance(flags, machines.Machine):
         return machines.Machine(flags.table)
-    return tuple(flag for flag in flags if flag == "ONE_SLOT" or flag in LIMITS)
+    return tuple(flag for flag in flags if flag in ("ONE_SLOT", "DELAY2") or flag in LIMITS)
 
 
 INPUTS = {
+    "lite": lite_model.INPUTS,
     "prefix": ("rst_n", "d"),
     "timer": ("rst_n",),
     "boot": ("rst_n", "en", "d"),
@@ -116,6 +121,7 @@ INPUTS = {
     "occupancy": ("rst_n", "push", "pop"),
 }
 OUTPUTS = {
+    "lite": lite_model.State._fields,
     "prefix": ("first", "second", "third", "q"),
     "timer": tuple(f"q{i}" for i in range(8)),
     "boot": ("q", "valid"),
@@ -134,6 +140,7 @@ OUTPUTS = {
 }
 FIELDS = {top: INPUTS[top] + OUTPUTS[top] for top in INPUTS}
 ASSERTS = {
+    "lite": lite_model.ASSERTS,
     "prefix": ("ap_reset", "ap_data"),
     "timer": ("ap_reset", "ap_last"),
     "boot": ("ap_q", "ap_valid", "ap_load", "ap_hold"),
@@ -154,6 +161,7 @@ ASSERTS = {
                   "ap_idle", "ap_first", "ap_both"),
 }
 COVERS = {
+    "lite": lite_model.COVERS,
     "prefix": ("cp_initial", "cp_start", "cp_data", "cp_end"),
     "timer": ("cp_before", "cp_last"),
     "boot": ("cp_00", "cp_01", "cp_10", "cp_11", "cp_rereset"),
@@ -207,6 +215,8 @@ def timer_count(bits):
 
 def step(top, flags, t, inputs, state):
     """DUT transition including exactly the fault selected by the case."""
+    if top == "lite":
+        return lite_model.step(flags, inputs, state)
     if top == "prefix":
         r, d = inputs
         return 1, int(t >= 1), int(t >= 2), (d ^ ("INVERT_DATA" in flags)) if r else 0
@@ -294,6 +304,8 @@ def step(top, flags, t, inputs, state):
 
 def violations(top, inputs, state, new, flags=()):
     """Check the specification on an observed edge, independent of fault flags."""
+    if top == "lite":
+        return lite_model.violations(flags, inputs, state, new)
     if top == "prefix":
         if not inputs[0]:
             return {"ap_reset"} if new[-1] else set()
@@ -381,6 +393,9 @@ def violations(top, inputs, state, new, flags=()):
 
 
 def covers(top, t, inputs, state, flags=()):
+    if top == "lite":
+        yield from lite_model.covers(flags, t, inputs, state)
+        return
     if top == "prefix":
         if not t and not inputs[0]:
             yield "cp_initial"
@@ -507,8 +522,8 @@ def reference_depths(top, flags, depths):
     # wide65: at t=0 reset is mandatory, all covers require rst_n, and no
     # active obligation reads q. All initial words therefore have the same
     # successors and observations. Do not materialize 2**65 initial states.
-    # fifo_data also clears all ports and history on the mandatory first edge.
-    if top in ("wide65", "fifo_data"):
+    # fifo_data and lite clear all ports and history on the mandatory first edge.
+    if top in ("wide65", "fifo_data", "lite"):
         states = {(0,) * len(OUTPUTS[top])}
     else:
         states = set(assignments(OUTPUTS[top]))
@@ -517,6 +532,7 @@ def reference_depths(top, flags, depths):
     first = {}
     pending = set()
     results = {}
+    expanded = set()
     for t in range(maximum):
         # All current assumptions depend only on the sample and inputs.
         # An implication from the preceding edge can fail here only if
@@ -530,6 +546,13 @@ def reference_depths(top, flags, depths):
         for goal in pending:
             first.setdefault(goal, t)
         pending.clear()
+        # Each outgoing edge from a repeated state was already checked at
+        # its earliest possible sample. Keep pending results even if the
+        # successor itself has been seen before. Time limits (prefix) and
+        # the differential FSM sweep still use the full time expansion.
+        if t and top in STATIONARY_AFTER_RESET:
+            states.difference_update(expanded)
+            expanded.update(states)
         following = set()
         for state, inputs in itertools.product(states, allowed):
             for goal in covers(top, t, inputs, state, flags):

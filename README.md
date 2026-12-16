@@ -16,6 +16,7 @@
 python3 run.py --extended --plan
 python3 run.py --vectors --plan
 python3 run.py --fifo --plan
+python3 run.py --bus --plan
 python3 run.py --reset --plan
 python3 run.py --bounds --plan
 python3 run.py --prefix --plan
@@ -29,7 +30,7 @@ python3 run.py --prefix --plan
 ./check.sh --all runs/ci-local
 ```
 
-`runs/ci-local/summary.md` で方式別の検査数と結果を確認できます。初期42実行は拡張回帰に含めて1回だけ数えます。8つの試験群について、有界検査544件、独自版の拒否試験100件、上流シェルの調査12件を区別します。生成試験は先頭8表を含みます。
+`runs/ci-local/summary.md` で方式別の検査数と結果を確認できます。初期42実行は拡張回帰に含めて1回だけ数えます。9つの試験群について、有界検査712件、独自版の拒否試験100件、上流シェルの調査12件を区別します。生成試験は先頭8表を含みます。
 
 ## 検証の流れ
 
@@ -54,6 +55,7 @@ flowchart TD
 | `./check.sh` | IRQ・1段バッファの7条件 | 2・3・5 | 42実行 | 26件 | 6組 |
 | `./check.sh --extended` | [書き込みレジスタ・立ち上がり検出器を含む15条件](docs/regression.ja.md) | 2・3・4・5 | 120実行 | 164件 | 36組 |
 | `./check.sh --fifo` | [1ビットデータ、1段・3段の FIFO の11条件](docs/fifo.ja.md) | 2・3・4・5・6・8・9・10 | 176実行 | 752件 | 78組 |
+| `./check.sh --bus` | [バスの独立受付と応答遅延0・2の14条件](docs/bus.ja.md) | 3・4・5・6・7・12 | 168実行 | 1,272件 | 72組 |
 | `./check.sh --reset` | [電源投入時の全4状態とリセット漏れの5条件](docs/reset.ja.md) | 2・3・4・5 | 40実行 | 232件 | 40組 |
 | `./check.sh --bounds` | [深さ上限で初めて違反が見えるカウンターの2条件](docs/bounds.ja.md) | 254・255・256 | 12実行 | 12件 | 2組 |
 | `./check.sh --prefix` | [途中で仮定が矛盾する場合を含む6条件](docs/prefix.ja.md) | 2・3・4・5 | 48実行 | 132件 | 12組 |
@@ -86,6 +88,7 @@ export KIRIMASIM="$PWD/../kirimasim/build/src/driver/kirimasim"
 ./check.sh --extended runs/extended-01
 ./check.sh --vectors runs/vectors-01
 ./check.sh --fifo runs/fifo-01
+./check.sh --bus runs/bus-01
 ./check.sh --reset runs/reset-01
 ./check.sh --bounds runs/bounds-01
 ./check.sh --prefix runs/prefix-01

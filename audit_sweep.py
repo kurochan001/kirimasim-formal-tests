@@ -21,6 +21,8 @@ def fingerprints(summary):
         # Early sweeps predate the independent FIFO model.
         if key == "sources" and "fifo_model.py" in hashes:
             names = names | {"fifo_model.py"}
+            if "lite_model.py" in hashes:
+                names = names | {"lite_model.py"}
         check(set(hashes) == names and all(re.fullmatch("[0-9a-f]{64}", v) for v in hashes.values()),
               f"invalid {key} inventory")
     return summary["sha256"], summary["sources"]

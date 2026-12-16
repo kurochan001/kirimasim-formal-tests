@@ -116,6 +116,16 @@ class Audit(unittest.TestCase):
                 audit(paths, 0, 4)
         self.assertEqual(audit([self.b], 2, 4)["tables"], 2)
 
+    def test_prior_source_inventories_cannot_be_mixed(self):
+        path = self.a / "summary.json"
+        summary = json.loads(path.read_text())
+        for module in ("lite_model.py", "fifo_model.py"):
+            del summary["sources"][module]
+            path.write_text(json.dumps(summary))
+            self.assertEqual(audit([self.a], 0, 2)["tables"], 2)
+            with self.assertRaisesRegex(ValueError, "mismatched"):
+                audit([self.a, self.b], 0, 4)
+
     def test_corrupt_or_duplicate_table(self):
         log = self.a / "results.jsonl"
         first, second = log.read_text().splitlines()

@@ -13,6 +13,15 @@ import run
 
 
 class Regression(unittest.TestCase):
+    def test_skipping_repeated_states_matches_full_time_expansion(self):
+        for case, bounds in [("lite2_unstable", range(2, 13)), ("queue3_order", range(2, 13)),
+                             ("timer_skip", (254, 255, 256))]:
+            top, flags = next(cases[case] for cases, _ in run.MATRICES.values() if case in cases)
+            self.assertIn(top, oracle.STATIONARY_AFTER_RESET)
+            fast = run.reference_depths(top, flags, bounds)
+            with patch.object(oracle, "STATIONARY_AFTER_RESET", set()):
+                self.assertEqual(fast, run.reference_depths(top, flags, bounds))
+
     def test_shared_prefixes_match_individual_searches(self):
         for name in run.MATRICES:
             plan = run.matrix(name)

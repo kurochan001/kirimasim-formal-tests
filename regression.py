@@ -18,6 +18,7 @@ from evidence import check, unique_keys
 SUITES = {
     "extended": ("run.py", "--extended"),
     "fifo": ("run.py", "--fifo"),
+    "bus": ("run.py", "--bus"),
     "reset": ("run.py", "--reset"),
     "bounds": ("run.py", "--bounds"),
     "prefix": ("run.py", "--prefix"),

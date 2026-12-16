@@ -43,6 +43,8 @@ PY
 
 [FIFO のデータ試験](docs/fifo.ja.md)は `./check.sh --fifo` で両方式を比較します。[参照キュー](fifo_model.py)で先頭から順に内容を検算します。満杯時に同時要求があるとき、こちらは読み出しのみ、`occupancy` は入れ替えです。
 
+[バス教材の縮小例](docs/bus.ja.md)は `./check.sh --bus` です。固定アドレス1個、データとストローブ各1ビットに絞り、書き込み要求の組み合わせ、応答保持、同時読み書きとリセットを確認します。遅延2の再生では正常版にも `DELAY2` を残します。
+
 [電源投入時のリセット試験](docs/reset.ja.md)は `./check.sh --reset` で実行します。`REPLAY_INITIAL` に入れた `boot` だけは、最初のクロック前に反例の初期状態を設定して直ちに解放します。ほかの回路は初期値が X であることを引き続き検査します。
 
 [深さの上限試験](docs/bounds.ja.md)は `./check.sh --bounds` で実行します。個別の深さを再現する場合は `python3 run.py --bounds --depths 256 --plan` のように指定します。範囲指定の両端を含みます。
@@ -59,6 +61,7 @@ PY
 ## 現行の試験定義と次の開発候補
 
 - [oracle.py](oracle.py) の `CASES` は初期の7条件、`EXTRA_CASES` は追加の8条件です。入出力、assert、cover はトップ別に定義します。[rtl](rtl) と独立に遷移を記述します。状態は出力順のタプルで、`WIDTHS` に宣言したポートは幅に応じた値域を列挙します。次の1サンプルまでの検査に対応しています。
+- `STATIONARY_AFTER_RESET` は初回の後で許される入力、遷移、判定が時刻に依存せず、どの時点にも合法入力がある回路用です。到達済み状態からは最初の遷移だけを調べます。新しい回路は既定の時刻ごとの全列挙から始め、両者の一致を確認してから追加してください。
 - [run.py](run.py) の `matrix` と `check_inventory` が条件・深さ・検証器の組の欠落と重複を調べます。[test_regression.py](test_regression.py) は初期の [baseline.json](docs/baseline.json) と全42実行の期待値を照合します。初期記録は保存し、追加の実測は別に記録します。
 - [evidence.py](evidence.py) の `vcd_rows` は固定版のスカラーとベクターの値、宣言、クロックを調べます。立ち上がりは10刻み、半周期は5、最後の空の時刻はサンプルに含めません。[test_evidence.py](test_evidence.py) で波形・JSONの破損、[test_cli.py](test_cli.py) でタイムアウト、終了値、ログ、JUnit、上書き拒否を検査します。
 - `replay` は `INPUTS` と `OUTPUTS` から接続を作ります。複数の assert に違反したときはラベルごとに再生先を分けます。診断の行番号で識別できるように、ラベルと `assert property` は同じ行に書きます。

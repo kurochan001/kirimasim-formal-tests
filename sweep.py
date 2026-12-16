@@ -107,7 +107,8 @@ def main():
                    started_utc=datetime.now(timezone.utc).isoformat(),
                    sha256={k: digest(path) for k, path in binaries.items()},
                    sources={name: digest(run.ROOT / name) for name in
-                            ("run.py", "evidence.py", "oracle.py", "fifo_model.py", "machines.py", "sweep.py")})
+                            ("run.py", "evidence.py", "oracle.py", "fifo_model.py", "lite_model.py",
+                             "machines.py", "sweep.py")})
     root.mkdir(parents=True)
     counts = Counter()
     next_index = options.start
