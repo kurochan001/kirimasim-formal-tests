@@ -83,31 +83,19 @@ jobs:
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
             -DKIRIMASIM_BUILD="$RUNNER_TEMP/kirimasim/build" -DZ3_ROOT="$z3_root"
           cmake --build build --target kirimasim-formal-native -j2
-      - name: Cross-check both engines and replay each counterexample
+      - name: Check bounded results, rejection diagnostics, replay and shell probes
         run: |
           export INFORMAL="$RUNNER_TEMP/kirimasim-formal/target/release/kirimasim-formal"
           export NATIVE="$RUNNER_TEMP/kirimasim-formal-native/build/kirimasim-formal-native"
           export KIRIMASIM="$RUNNER_TEMP/kirimasim/build/src/driver/kirimasim"
-          rc=0
-          ./check.sh --extended runs/ci || rc=1
-          ./check.sh --vectors runs/vectors || rc=1
-          ./check.sh --fifo runs/fifo || rc=1
-          python3 sweep.py --stop 8 --out runs/machines || rc=1
-          python3 audit_sweep.py --stop 8 runs/machines || rc=1
-          exit "$rc"
-      - name: Probe hierarchical labels in the upstream shell separately
-        run: |
-          export INFORMAL="$RUNNER_TEMP/kirimasim-formal/target/release/kirimasim-formal"
-          export NATIVE="$RUNNER_TEMP/kirimasim-formal-native/build/kirimasim-formal-native"
-          export KIRIMASIM="$RUNNER_TEMP/kirimasim/build/src/driver/kirimasim"
-          python3 hierarchy.py --out runs/hierarchy
+          ./check.sh --all runs/ci
       - name: Show diagnostics for failed public examples
         if: failure()
         run: |
           python3 - <<'PY'
           import json
           from pathlib import Path
-          for summary in Path("runs").glob("*/summary.json"):
+          for summary in Path("runs/ci").glob("*/summary.json"):
               for row in json.loads(summary.read_text()).get("results", []):
                   if summary.parent.name == "hierarchy":
                       if "error" in row:
@@ -120,40 +108,9 @@ jobs:
                   for path in [base.with_suffix(".log"), base / "report.json", *base.rglob("sim.log")]:
                       if path.is_file():
                           print(path.name, path.read_text(errors="replace")[-2000:])
-          for result in Path("runs/machines").glob("failure-*/results.json"):
+          for result in Path("runs/ci/machines").glob("failure-*/results.json"):
               print(result, result.read_text()[-4000:])
           PY
       - name: Summarize the regression
-        if: always()
-        run: |
-          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
-          import json
-          from pathlib import Path
-          for suite, title in [("ci", "Two-engine scalar regression"),
-                               ("vectors", "InFormal vectors and native rejection checks"),
-                               ("fifo", "Two-engine FIFO data and ordering")]:
-              summary = Path("runs") / suite / "summary.json"
-              if not summary.exists():
-                  continue
-              data = json.loads(summary.read_text())
-              print(f"## {title}")
-              for key in ("tests", "bounded_tests", "rejection_tests", "failures", "witnesses", "replay_pairs"):
-                  if key in data:
-                      print(f"- {key} = {data[key]}")
-              for row in data["results"]:
-                  if not row["passed"]:
-                      print(f"- {row['case']} d{row['depth']} {row['backend']} — {row['error']}")
-          hierarchy = Path("runs/hierarchy/summary.json")
-          if hierarchy.is_file():
-              data = json.loads(hierarchy.read_text())
-              print("## Hierarchy probe (upstream shell only, both CLIs unsupported)")
-              for key in ("probes", "errors", "witnesses", "replay_pairs"):
-                  print(f"- {key} = {data[key]}")
-          machines = Path("runs/machines/summary.json")
-          if machines.is_file():
-              data = json.loads(machines.read_text())
-              print("## Generated state machines")
-              print(f"- {data['status']}, {data['next_index'] - data['start']} tables")
-              for key, value in data["counts"].items():
-                  print(f"- {key} = {value}")
-          PY
+        if: always() && hashFiles('runs/ci/summary.md') != ''
+        run: cat runs/ci/summary.md >> "$GITHUB_STEP_SUMMARY"

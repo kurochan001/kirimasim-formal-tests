@@ -6,12 +6,19 @@ if [[ "${1:-}" == --self-test && $# == 1 ]]; then
   exec python3 -m unittest discover -v
 fi
 args=()
-if [[ "${1:-}" == --extended || "${1:-}" == --fifo || "${1:-}" == --vectors || "${1:-}" == --vectors-both ]]; then
-  args+=("$1")
-  shift
-fi
+runner=run.py
+case "${1:-}" in
+  --all)
+    runner=regression.py
+    shift
+    ;;
+  --extended|--fifo|--vectors|--vectors-both)
+    args+=("$1")
+    shift
+    ;;
+esac
 if [[ $# -gt 1 || "${1:-}" == -* ]]; then
-  echo "Usage: ./check.sh [--extended|--fifo|--vectors|--vectors-both] [NEW_DIR] | ./check.sh --self-test" >&2
+  echo "Usage: ./check.sh [--all|--extended|--fifo|--vectors|--vectors-both] [NEW_DIR] | ./check.sh --self-test" >&2
   exit 2
 fi
 args+=(--informal "${INFORMAL:-../kirimasim-formal/target/release/kirimasim-formal}"
@@ -19,4 +26,4 @@ args+=(--informal "${INFORMAL:-../kirimasim-formal/target/release/kirimasim-form
        --out "${1:-runs/$(date -u +%Y%m%dT%H%M%SZ)-$$}")
 if [[ -n "${KIRIMASIM:-}" ]]; then args+=(--sim "$KIRIMASIM"); fi
 python3 -m unittest discover -q
-exec python3 run.py "${args[@]}"
+exec python3 "$runner" "${args[@]}"
