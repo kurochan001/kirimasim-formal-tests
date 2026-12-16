@@ -1,0 +1,172 @@
+{
+  "date": "2026-12-16",
+  "platform": "Darwin arm64",
+  "python": "3.14.7",
+  "depths": {
+    "first": 2,
+    "last": 256
+  },
+  "versions_sha256": "b0aef4426c5459aff3006d030806c924b75ac39b6617d4e3d09073d6bf7035d7",
+  "programs_sha256": {
+    "informal": "369fe8929c160ccad54bd179790884fce694a73528df52f2d36c78915ab5ad82",
+    "native": "1d9e93987462b9072d79e3b24095dde72831c0960aaa83c23401c7dad402013c",
+    "sim": "e1854615cf74951c1f93f60b554ce57c0f877f53b253bb2c4302fbf39bfa9773",
+    "upstream": "2016b29e25b82c89abda3781168b437171ae69edf0f6c5ed0ec46abb171c2d51"
+  },
+  "counts": {
+    "cases": 73,
+    "tests": 37230,
+    "failures": 0,
+    "bounded": 32130,
+    "rejections": 5100,
+    "witnesses": 154867,
+    "replay_pairs": 19472
+  },
+  "statuses": {
+    "BOUNDED_SAFE": 7111,
+    "COVERED": 508,
+    "FAILED": 17699,
+    "INCONCLUSIVE": 4272,
+    "INCONSISTENT": 2540,
+    "UNSUPPORTED": 5100
+  },
+  "suites": {
+    "extended": {
+      "source": "d5797831eb0d96f82550e8b22e35323b35c72d38",
+      "counts": {
+        "cases": 15,
+        "tests": 7650,
+        "failures": 0,
+        "bounded": 7650,
+        "rejections": 0,
+        "witnesses": 13216,
+        "replay_pairs": 3550
+      },
+      "statuses": {
+        "BOUNDED_SAFE": 2044,
+        "COVERED": 508,
+        "FAILED": 3550,
+        "INCONCLUSIVE": 1038,
+        "INCONSISTENT": 510
+      },
+      "summary_sha256": "2d9b9639b881f4f0af81a8285384ca36aa7894f23b2a26606e90e2690517f63d",
+      "junit_sha256": "0a253a33c42f503d75f55c03af52236f00b5c72075e2cdcca6e7d4aaf4c9796b"
+    },
+    "fifo": {
+      "source": "d5797831eb0d96f82550e8b22e35323b35c72d38",
+      "counts": {
+        "cases": 11,
+        "tests": 5610,
+        "failures": 0,
+        "bounded": 5610,
+        "rejections": 0,
+        "witnesses": 30880,
+        "replay_pairs": 3536
+      },
+      "statuses": {
+        "BOUNDED_SAFE": 998,
+        "FAILED": 3536,
+        "INCONCLUSIVE": 1076
+      },
+      "summary_sha256": "55e78f67d1e537d440de489b411a2f150a9f20f0f28cedd8ace1101cf31b8b74",
+      "junit_sha256": "16ce55d5a41358f007c8f9d7c7d88441efbe5b5d9fa9c0db153ab1621d8ce017"
+    },
+    "bus": {
+      "source": "79131690211b51cd844c8e9c85c77ec68678aa60",
+      "counts": {
+        "cases": 14,
+        "tests": 7140,
+        "failures": 0,
+        "bounded": 7140,
+        "rejections": 0,
+        "witnesses": 65776,
+        "replay_pairs": 5032
+      },
+      "statuses": {
+        "BOUNDED_SAFE": 1016,
+        "FAILED": 5032,
+        "INCONCLUSIVE": 1092
+      },
+      "summary_sha256": "ca7e6ebadccb8e2c2b3f4f4da228edfe08bc157e81c69cb7bb2e4db44cb7545d",
+      "junit_sha256": "7e2b3f8c1b282703599c01901a521bebe24e6f357a1cb45e9ef28e9076f1753d"
+    },
+    "reset": {
+      "source": "d5797831eb0d96f82550e8b22e35323b35c72d38",
+      "counts": {
+        "cases": 5,
+        "tests": 2550,
+        "failures": 0,
+        "bounded": 2550,
+        "rejections": 0,
+        "witnesses": 15794,
+        "replay_pairs": 3052
+      },
+      "statuses": {
+        "BOUNDED_SAFE": 510,
+        "FAILED": 2036,
+        "INCONCLUSIVE": 4
+      },
+      "summary_sha256": "0c85cb0cd7df5df1d66d3d40ba93a31d987b543726627c9aea7149cdbf08fb5d",
+      "junit_sha256": "12ecf733aa20099c3eaf1c2530aacccd57dab5ead1785a71282d994c80348eb3"
+    },
+    "bounds": {
+      "source": "d5797831eb0d96f82550e8b22e35323b35c72d38",
+      "counts": {
+        "cases": 2,
+        "tests": 1020,
+        "failures": 0,
+        "bounded": 1020,
+        "rejections": 0,
+        "witnesses": 12,
+        "replay_pairs": 2
+      },
+      "statuses": {
+        "BOUNDED_SAFE": 2,
+        "FAILED": 2,
+        "INCONCLUSIVE": 1016
+      },
+      "summary_sha256": "2aa9130250c8db83d3eda24565cd588d55786ec416a4c064301707d58059e791",
+      "junit_sha256": "31101206f2bb22a4c61f55f689d26ffa8688466064523f55e084a9df0c4bbc7f"
+    },
+    "prefix": {
+      "source": "036376dde72f81c2dab15fad54998278d10ac582",
+      "counts": {
+        "cases": 6,
+        "tests": 3060,
+        "failures": 0,
+        "bounded": 3060,
+        "rejections": 0,
+        "witnesses": 9670,
+        "replay_pairs": 1016
+      },
+      "statuses": {
+        "BOUNDED_SAFE": 506,
+        "FAILED": 510,
+        "INCONCLUSIVE": 14,
+        "INCONSISTENT": 2030
+      },
+      "summary_sha256": "1ea4541fe2d9b0e7dff9de5905b2b86ebe8557ed568cbedea46f43c8ba4c21f4",
+      "junit_sha256": "6fa9f32de04338c5a9d1c4a441e0a8ed325089b451fa841b3e91ccf4468c7866"
+    },
+    "vectors": {
+      "source": "d5797831eb0d96f82550e8b22e35323b35c72d38",
+      "counts": {
+        "cases": 20,
+        "tests": 10200,
+        "failures": 0,
+        "bounded": 5100,
+        "rejections": 5100,
+        "witnesses": 19519,
+        "replay_pairs": 3284
+      },
+      "statuses": {
+        "BOUNDED_SAFE": 2035,
+        "FAILED": 3033,
+        "INCONCLUSIVE": 32,
+        "UNSUPPORTED": 5100
+      },
+      "summary_sha256": "ea117539b0b6b3b62457b973d1ba4e03e59618163785807ac5008dacb231345c",
+      "junit_sha256": "9a3f6cda946612f99cb70dfd1058eeee6c8f24eb11e4f31d8581fcd9d1b69242"
+    }
+  }
+}
