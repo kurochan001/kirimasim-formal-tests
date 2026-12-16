@@ -9,6 +9,7 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+import machines
 from evidence import check, check_sim_wave, native_rows, native_signals, unique_keys, vcd_rows
 from oracle import (ASSERTS, CASES, COVERS, EXTRA_CASES, FIELDS, INPUTS, OUTPUTS, VECTOR_CASES,
                     WIDTHS, assertions, assumptions, control_flags, covers, legal, reference,
@@ -164,6 +165,8 @@ def matrix(extended, vectors=False):
 
 
 def source_for(top, flags):
+    if top in machines.TOPS:
+        return machines.source(top, flags)
     return "".join(f"`define {flag} 1\n" for flag in flags) + (ROOT / "rtl" / (top + ".sv")).read_text()
 
 
@@ -192,6 +195,36 @@ def check_inventory(plan, results):
     actual = {(row["case"], row["depth"], row["backend"]) for row in results}
     check(expected and len(expected) == len(plan) * len(BACKENDS), "empty or duplicate test plan")
     check(actual == expected and len(results) == len(expected), "missing, extra or duplicate results")
+
+
+def execute(options, parent, top, flags, row):
+    """Run one engine, retaining partial diagnostics if validation fails."""
+    backend, depth = row["backend"], row["depth"]
+    status, first = row["expected"], row["hits"]
+    reject = status == "UNSUPPORTED"
+    folder = parent / backend
+    log_path = parent / (backend + ".log")
+    sv = parent / "design.sv"
+    with log_path.open("w") as log:
+        proc = subprocess.run([getattr(options, backend).resolve(), top, str(depth), sv, folder],
+                              stdout=log, stderr=subprocess.STDOUT, timeout=45)
+    row["exit_code"] = proc.returncode
+    if reject:
+        check_rejection(top, folder, log_path, proc.returncode)
+        traces = {}
+    else:
+        check(proc.returncode == RC[status], f"exit {proc.returncode}, expected {RC[status]}")
+        traces = inspect(folder, backend, top, flags, depth, status, first)
+    row["witnesses"] = len(traces)
+    if options.sim and not reject and status == "FAILED":
+        failures = [key for key in assertions(top, flags) if key in traces]
+        for key in failures:
+            dest = folder if len(failures) == 1 else folder / key
+            if dest != folder:
+                dest.mkdir()
+            replay(options.sim.resolve(), dest, sv.read_text(), top, traces[key], key, flags)
+            row["replay"] += 1
+    row["passed"] = True
 
 
 def main():
@@ -232,35 +265,14 @@ def main():
         sv.write_text(source)
         status, first = reference(top, flags, depth)
         for backend in BACKENDS:
-            folder = parent / backend
             reject = options.vectors and backend == "native"
             label = f"{backend}.reject" if reject else backend
             test = ET.SubElement(suite, "testcase", classname=case, name=f"{label}.d{depth}")
             row = dict(case=case, backend=backend, depth=depth,
                        expected="UNSUPPORTED" if reject else status, hits={} if reject else first,
                        replay=0, passed=False)
-            log_path = parent / (backend + ".log")
             try:
-                with log_path.open("w") as log:
-                    proc = subprocess.run([getattr(options, backend).resolve(), top, str(depth), sv, folder],
-                                          stdout=log, stderr=subprocess.STDOUT, timeout=45)
-                row["exit_code"] = proc.returncode
-                if reject:
-                    check_rejection(top, folder, log_path, proc.returncode)
-                    traces = {}
-                else:
-                    check(proc.returncode == RC[status], f"exit {proc.returncode}, expected {RC[status]}")
-                    traces = inspect(folder, backend, top, flags, depth, status, first)
-                row["witnesses"] = len(traces)
-                if options.sim and not reject and status == "FAILED":
-                    failures = [key for key in assertions(top, flags) if key in traces]
-                    for key in failures:
-                        dest = folder if len(failures) == 1 else folder / key
-                        if dest != folder:
-                            dest.mkdir()
-                        replay(options.sim.resolve(), dest, source, top, traces[key], key, flags)
-                        row["replay"] += 1
-                row["passed"] = True
+                execute(options, parent, top, flags, row)
             except Exception as ex:
                 row["error"] = str(ex)
                 ET.SubElement(test, "failure", message=str(ex))

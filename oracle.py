@@ -2,6 +2,8 @@
 """Exhaustive finite-state models. States are tuples in output-port order."""
 import itertools
 
+import machines
+
 
 CASES = {
     "irq_ok": ("irq", ()),
@@ -38,7 +40,8 @@ VECTOR_CASES = {
 }
 # Unlisted ports are scalar. Both FIFO capacities use the same 2-bit port.
 WIDTHS = {"add2": {"a": 2, "b": 2, "sum": 2},
-          "counter2": {"count": 2}, "occupancy": {"used": 2}}
+          "counter2": {"count": 2}, "occupancy": {"used": 2},
+          "packed_fsm": {"q": 2}}
 
 
 def width(top, field):
@@ -47,10 +50,13 @@ def width(top, field):
 
 def control_flags(flags):
     """Retain the configuration when removing intentional faults."""
+    if isinstance(flags, machines.Machine):
+        return machines.Machine(flags.table)
     return tuple(flag for flag in flags if flag == "ONE_SLOT")
 
 
 INPUTS = {
+    **dict.fromkeys(machines.TOPS, ("rst_n", "sel")),
     "irq": ("rst_n", "event_i", "w1c"),
     "buffer1": ("rst_n", "push", "pop"),
     "write_reg": ("rst_n", "en", "d"),
@@ -60,6 +66,8 @@ INPUTS = {
     "occupancy": ("rst_n", "push", "pop"),
 }
 OUTPUTS = {
+    "packed_fsm": ("q",),
+    "split_fsm": ("hi", "lo"),
     "irq": ("pending",),
     "buffer1": ("valid",),
     "write_reg": ("q",),
@@ -70,6 +78,7 @@ OUTPUTS = {
 }
 FIELDS = {top: INPUTS[top] + OUTPUTS[top] for top in INPUTS}
 ASSERTS = {
+    **dict.fromkeys(machines.TOPS, ("ap_reset", "ap_next")),
     "irq": ("ap_reset", "ap_set", "ap_clear", "ap_hold"),
     "buffer1": ("ap_reset", "ap_enqueue", "ap_stall", "ap_pop"),
     "write_reg": ("ap_reset", "ap_write", "ap_hold"),
@@ -80,6 +89,7 @@ ASSERTS = {
                   "ap_idle", "ap_first", "ap_both"),
 }
 COVERS = {
+    **dict.fromkeys(machines.TOPS, machines.GOALS),
     "irq": ("cp_both",),
     "buffer1": ("cp_stall",),
     "write_reg": ("cp_collision", "cp_rereset"),
@@ -108,6 +118,9 @@ def legal(flags, t, inputs):
 
 def step(top, flags, t, inputs, state):
     """DUT transition including exactly the fault selected by the case."""
+    if top in machines.TOPS:
+        value = flags.next_state(machines.decode(state), inputs[1]) if inputs[0] else 0
+        return machines.encode(top, value)
     if top in WIDTHS and not inputs[0]:
         return (0,)
     if top == "add2":
@@ -156,6 +169,9 @@ def violations(top, inputs, state, new, flags=()):
     """Check the specification on an observed edge, independent of fault flags."""
     if not inputs[0]:
         return {"ap_reset"} if any(new) else set()
+    if top in machines.TOPS:
+        expected = flags.next_state(machines.decode(state), inputs[1], actual=False)
+        return {"ap_next"} if machines.decode(new) != expected else set()
     if top == "add2":
         return {"ap_add"} if new[0] != ((inputs[1] + inputs[2]) & 3) else set()
     if top == "counter2":
@@ -205,6 +221,10 @@ def violations(top, inputs, state, new, flags=()):
 
 
 def covers(top, t, inputs, state, flags=()):
+    if top in machines.TOPS:
+        if inputs[0]:
+            yield machines.GOALS[machines.decode(state)]
+        return
     if top == "add2":
         if inputs == (1, 3, 1):
             yield "cp_wrap"

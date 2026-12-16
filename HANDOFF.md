@@ -35,6 +35,8 @@ PY
 
 拡張回帰では、上記のコマンドを `./check.sh --extended "$out"` に変えます。初期版を含む120実行、証拠164件、再生36組を見込みます。`./check.sh --self-test` は単体試験、`python3 run.py --extended --plan` は期待値の表示だけを行います。いずれも両検証器の実行ファイルは不要です。[CI](.github/workflows/regression.yml) はプルリクエストで単体試験、対象ファイルの main へのプッシュと手動実行で両検証器・シミュレータを使った拡張回帰と多ビット試験まで行います。
 
+[状態機械の生成試験](docs/machines.ja.md)には3つの実行ファイルが必要です。CI は `python3 sweep.py --stop 8 --out runs/machines` を実行します。長い検査は `--start` と `--stop` で分割します。完走前の集計は部分結果です。
+
 ## 不一致を調べる順序
 
 1. `summary.json` の `passed`、`error` と `junit.xml` から対象を選びます。例えば `irq_bug-d3` の `design.sv` は両方式に渡した同一の入力です。対応する `informal.log` と `native.log` で終了値の原因を追います。

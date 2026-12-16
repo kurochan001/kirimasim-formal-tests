@@ -91,6 +91,7 @@ jobs:
           rc=0
           ./check.sh --extended runs/ci || rc=1
           ./check.sh --vectors runs/vectors || rc=1
+          python3 sweep.py --stop 8 --out runs/machines || rc=1
           exit "$rc"
       - name: Show diagnostics for failed public examples
         if: failure()
@@ -99,7 +100,7 @@ jobs:
           import json
           from pathlib import Path
           for summary in Path("runs").glob("*/summary.json"):
-              for row in json.loads(summary.read_text())["results"]:
+              for row in json.loads(summary.read_text()).get("results", []):
                   if row["passed"]:
                       continue
                   base = summary.parent / f"{row['case']}-d{row['depth']}" / row["backend"]
@@ -107,6 +108,8 @@ jobs:
                   for path in [base.with_suffix(".log"), base / "report.json", *base.rglob("sim.log")]:
                       if path.is_file():
                           print(path.name, path.read_text(errors="replace")[-2000:])
+          for result in Path("runs/machines").glob("failure-*/results.json"):
+              print(result, result.read_text()[-4000:])
           PY
       - name: Summarize the regression
         if: always()
@@ -127,4 +130,11 @@ jobs:
               for row in data["results"]:
                   if not row["passed"]:
                       print(f"- {row['case']} d{row['depth']} {row['backend']} — {row['error']}")
+          machines = Path("runs/machines/summary.json")
+          if machines.is_file():
+              data = json.loads(machines.read_text())
+              print("## Generated state machines")
+              print(f"- {data['status']}, {data['next_index'] - data['start']} tables")
+              for key, value in data["counts"].items():
+                  print(f"- {key} = {value}")
           PY

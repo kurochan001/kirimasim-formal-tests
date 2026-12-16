@@ -11,6 +11,8 @@
 
 [多ビット試験](docs/vectors.ja.md)では幅2の加算器、カウンター、1段・3段の FIFO の占有数を追加で扱います。フォークで検証し、固定版の独自版については未対応の入力を拒否することだけを確認します。
 
+[状態機械の生成試験](docs/machines.ja.md)では、同じ遷移表を2ビットのレジスタと1ビットのレジスタ2本で表し、各状態に到達できる時刻と1ビットの故障を比較します。
+
 ## まず試す
 
 リポジトリのルートで実行します。Linux、Bash、Python 3.10 以上の標準ライブラリだけで、ランナーの動作と各条件の期待値を確認できます。
@@ -71,7 +73,7 @@ export KIRIMASIM="$PWD/../kirimasim/build/src/driver/kirimasim"
 
 ### GitHub Actions で実行する
 
-[Formal regression](https://github.com/kurochan001/kirimasim-formal-tests/actions/workflows/regression.yml) の **Run workflow** から実行できます。`main` に試験コード、RTL、固定版、基準結果、ワークフローの変更をプッシュした場合も、両検証器とシミュレータをビルドして拡張回帰と多ビット試験を実行します。プルリクエストでは Python の単体試験を実行します。
+[Formal regression](https://github.com/kurochan001/kirimasim-formal-tests/actions/workflows/regression.yml) の **Run workflow** から実行できます。`main` に試験コード、RTL、固定版、基準結果、ワークフローの変更をプッシュした場合も、両検証器とシミュレータをビルドして拡張回帰、多ビット試験と状態遷移表8種類の生成試験を実行します。プルリクエストでは Python の単体試験を実行します。
 
 ## 結果を調べる
 
