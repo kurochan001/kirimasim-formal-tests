@@ -12,13 +12,13 @@ case "${1:-}" in
     runner=regression.py
     shift
     ;;
-  --extended|--fifo|--reset|--bounds|--vectors|--vectors-both)
+  --extended|--fifo|--reset|--bounds|--prefix|--vectors|--vectors-both)
     args+=("$1")
     shift
     ;;
 esac
 if [[ $# -gt 1 || "${1:-}" == -* ]]; then
-  echo "Usage: ./check.sh [--all|--extended|--fifo|--reset|--bounds|--vectors|--vectors-both] [NEW_DIR] | ./check.sh --self-test" >&2
+  echo "Usage: ./check.sh [--all|--extended|--fifo|--reset|--bounds|--prefix|--vectors|--vectors-both] [NEW_DIR] | ./check.sh --self-test" >&2
   exit 2
 fi
 args+=(--informal "${INFORMAL:-../kirimasim-formal/target/release/kirimasim-formal}"

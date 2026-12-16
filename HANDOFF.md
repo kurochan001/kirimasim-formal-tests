@@ -47,6 +47,8 @@ PY
 
 [深さの上限試験](docs/bounds.ja.md)は `./check.sh --bounds` で実行します。個別の深さを再現する場合は `python3 run.py --bounds --depths 256 --plan` のように指定します。範囲指定の両端を含みます。
 
+[途中で仮定が矛盾する試験](docs/prefix.ja.md)は `./check.sh --prefix` です。全体が INCONSISTENT でも合法な区間での反例を再生します。今の参照モデルでは、仮定がサンプル番号と当該入力だけで決まります。直前の入力や状態に依存する制約を追加するときは、次の観測が可能かを状態ごとに調べる必要があります。
+
 ## 不一致を調べる順序
 
 1. `summary.json` の `passed`、`error` と `junit.xml` から対象を選びます。例えば `irq_bug-d3` の `design.sv` は両方式に渡した同一の入力です。対応する `informal.log` と `native.log` で終了値の原因を追います。

@@ -20,6 +20,7 @@ SUITES = {
     "fifo": ("run.py", "--fifo"),
     "reset": ("run.py", "--reset"),
     "bounds": ("run.py", "--bounds"),
+    "prefix": ("run.py", "--prefix"),
     "vectors": ("run.py", "--vectors"),
     "machines": ("sweep.py", "--stop", "8"),
     "hierarchy": ("hierarchy.py",),

@@ -25,6 +25,15 @@ EXTRA_CASES = {
     "edge_miss": ("rise_detector", ("MISS_RISE",)),
     "edge_reset": ("rise_detector", ("MISS_RERESET",)),
 }
+PREFIX_CASES = {
+    "prefix_ok": ("prefix", ()),
+    "prefix_bug": ("prefix", ("INVERT_DATA",)),
+    "prefix_stop1": ("prefix", ("INVERT_DATA", "STOP_1")),
+    "prefix_stop2": ("prefix", ("INVERT_DATA", "STOP_2")),
+    "prefix_stop3": ("prefix", ("INVERT_DATA", "STOP_3")),
+    "prefix_clean3": ("prefix", ("STOP_3",)),
+}
+LIMITS = {"STOP_1": 1, "STOP_2": 2, "STOP_3": 3}
 BOUND_CASES = {
     "timer_ok": ("timer", ()),
     "timer_skip": ("timer", ("SKIP_LAST",)),
@@ -84,10 +93,11 @@ def control_flags(flags):
     """Retain the configuration when removing intentional faults."""
     if isinstance(flags, machines.Machine):
         return machines.Machine(flags.table)
-    return tuple(flag for flag in flags if flag == "ONE_SLOT")
+    return tuple(flag for flag in flags if flag == "ONE_SLOT" or flag in LIMITS)
 
 
 INPUTS = {
+    "prefix": ("rst_n", "d"),
     "timer": ("rst_n",),
     "boot": ("rst_n", "en", "d"),
     "fifo_data": fifo_model.INPUTS,
@@ -106,6 +116,7 @@ INPUTS = {
     "occupancy": ("rst_n", "push", "pop"),
 }
 OUTPUTS = {
+    "prefix": ("first", "second", "third", "q"),
     "timer": tuple(f"q{i}" for i in range(8)),
     "boot": ("q", "valid"),
     "fifo_data": fifo_model.State._fields,
@@ -123,6 +134,7 @@ OUTPUTS = {
 }
 FIELDS = {top: INPUTS[top] + OUTPUTS[top] for top in INPUTS}
 ASSERTS = {
+    "prefix": ("ap_reset", "ap_data"),
     "timer": ("ap_reset", "ap_last"),
     "boot": ("ap_q", "ap_valid", "ap_load", "ap_hold"),
     "fifo_data": fifo_model.ASSERTS,
@@ -142,6 +154,7 @@ ASSERTS = {
                   "ap_idle", "ap_first", "ap_both"),
 }
 COVERS = {
+    "prefix": ("cp_initial", "cp_start", "cp_data", "cp_end"),
     "timer": ("cp_before", "cp_last"),
     "boot": ("cp_00", "cp_01", "cp_10", "cp_11", "cp_rereset"),
     "fifo_data": fifo_model.COVERS,
@@ -166,14 +179,25 @@ def assertions(top, flags):
 
 
 def assumptions(flags):
-    return ["as_initial_reset"] + [
+    labels = ["as_initial_reset"] + [
         name for flag, name in [("CONTRADICT", "as_no_reset"), ("HOLD_RESET", "as_lock"),
                                 ("EXCLUDE_BOTH", "as_mutex")] if flag in flags]
+    if any(flag in flags for flag in LIMITS):
+        labels.append("as_limit")
+    return labels
+
+
+def first_illegal(flags):
+    """The prefix markers depend only on the sample number, including during reset."""
+    if "CONTRADICT" in flags:
+        return 0
+    return next((limit for flag, limit in LIMITS.items() if flag in flags), None)
 
 
 def legal(flags, t, inputs):
     r = inputs[0]
-    return not ((t == 0 and r) or ("CONTRADICT" in flags and not r)
+    limit = first_illegal(flags)
+    return not ((t == 0 and r) or (limit is not None and t >= limit)
                 or ("HOLD_RESET" in flags and r) or ("EXCLUDE_BOTH" in flags and all(inputs)))
 
 
@@ -183,6 +207,9 @@ def timer_count(bits):
 
 def step(top, flags, t, inputs, state):
     """DUT transition including exactly the fault selected by the case."""
+    if top == "prefix":
+        r, d = inputs
+        return 1, int(t >= 1), int(t >= 2), (d ^ ("INVERT_DATA" in flags)) if r else 0
     if top == "timer":
         count = (timer_count(state) + 1) % 256 if inputs[0] else 0
         if count == 254 and "SKIP_LAST" in flags:
@@ -267,6 +294,10 @@ def step(top, flags, t, inputs, state):
 
 def violations(top, inputs, state, new, flags=()):
     """Check the specification on an observed edge, independent of fault flags."""
+    if top == "prefix":
+        if not inputs[0]:
+            return {"ap_reset"} if new[-1] else set()
+        return {"ap_data"} if new[-1] != inputs[1] else set()
     if top == "boot":
         r, en, d = inputs
         if not r:
@@ -350,6 +381,17 @@ def violations(top, inputs, state, new, flags=()):
 
 
 def covers(top, t, inputs, state, flags=()):
+    if top == "prefix":
+        if not t and not inputs[0]:
+            yield "cp_initial"
+        if inputs[0]:
+            if t >= 1:
+                yield "cp_start"
+            if state[-1]:
+                yield "cp_data"
+            if t >= 3:
+                yield "cp_end"
+        return
     if top == "timer":
         if inputs[0]:
             count = timer_count(state)
@@ -466,20 +508,25 @@ def reference(top, flags, depth):
     stimuli = tuple(assignments(INPUTS[top]))
     goals = assertions(top, flags)
     first = {}
+    pending = set()
     for t in range(depth):
+        # All current assumptions depend only on the sample and inputs.
+        # An implication from the preceding edge can fail here only if
+        # this sample is legal. Earlier observations survive later conflicts.
+        allowed = tuple(inputs for inputs in stimuli if legal(flags, t, inputs))
+        if not allowed:
+            return "INCONSISTENT", first
+        for goal in pending:
+            first.setdefault(goal, t)
+        pending.clear()
         following = set()
-        for state, inputs in itertools.product(states, stimuli):
-            if not legal(flags, t, inputs):
-                continue
+        for state, inputs in itertools.product(states, allowed):
             for goal in covers(top, t, inputs, state, flags):
                 first.setdefault(goal, t)
             new = step(top, flags, t, inputs, state)
             following.add(new)
             if goals and t + 1 < depth:
-                for goal in violations(top, inputs, state, new, flags):
-                    first.setdefault(goal, t + 1)
-        if not following:
-            return "INCONSISTENT", first
+                pending.update(violations(top, inputs, state, new, flags))
         states = following
     if any(p in first for p in goals):
         return "FAILED", first

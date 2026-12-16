@@ -13,8 +13,8 @@ import fifo_model
 import machines
 from evidence import check, check_sim_wave, native_rows, native_signals, unique_keys, vcd_rows
 from oracle import (ASSERTS, BOUND_CASES, CASES, COVERS, EXTRA_CASES, FIELDS, INPUTS, OUTPUTS, REPLAY_INITIAL,
-                    RESET_CASES, VECTOR_CASES, WIDTHS, assertions, assumptions, control_flags,
-                    covers, legal, port_type, reference, step, violations, width as bit_width)
+                    PREFIX_CASES, RESET_CASES, VECTOR_CASES, WIDTHS, assertions, assumptions, control_flags,
+                    covers, first_illegal, legal, port_type, reference, step, violations, width as bit_width)
 
 ROOT = Path(__file__).resolve().parent
 BACKENDS = ("informal", "native")
@@ -65,13 +65,13 @@ def inspect(folder, backend, top, flags, depth, status, first):
     check(sorted(result["assumptions"]) == sorted(assumptions(flags)), "assumption inventory")
     if backend == "native" and top in WIDTHS:
         native_signals(top, result.get("signals"))
-    # The only inconsistent case in these suites contradicts the initial reset.
+    illegal = first_illegal(flags) if status == "INCONSISTENT" else None
     if backend == "informal":
         last = result["assumption_depth_raw"]
-        check(type(last) is int and last == (0 if status == "INCONSISTENT" else depth - 1),
+        check(type(last) is int and last == (max(0, illegal - 1) if illegal is not None else depth - 1),
               "incorrect assumption depth")
     elif status == "INCONSISTENT":
-        check(type(result["first_illegal"]) is int and result["first_illegal"] == 0, "wrong first_illegal")
+        check(type(result["first_illegal"]) is int and result["first_illegal"] == illegal, "wrong first_illegal")
     else:
         check("first_illegal" not in result, "unexpected first_illegal")
     props = result["properties"]
@@ -171,6 +171,7 @@ MATRICES = {
     "fifo": (fifo_model.CASES, (2, 3, 4, 5, 6, 8, 9, 10)),
     "reset": (RESET_CASES, (2, 3, 4, 5)),
     "bounds": (BOUND_CASES, (254, 255, 256)),
+    "prefix": (PREFIX_CASES, (2, 3, 4, 5)),
     "vectors": (VECTOR_CASES, range(2, 7)),
 }
 
@@ -244,7 +245,8 @@ def execute(options, parent, top, flags, row):
         check(proc.returncode == RC[status], f"exit {proc.returncode}, expected {RC[status]}")
         traces = inspect(folder, backend, top, flags, depth, status, first)
     row["witnesses"] = len(traces)
-    if options.sim and not reject and status == "FAILED":
+    # Even an INCONSISTENT task can have real violations on a legal prefix.
+    if options.sim and not reject:
         failures = [key for key in assertions(top, flags) if key in traces]
         for key in failures:
             dest = folder if len(failures) == 1 else folder / key
@@ -263,6 +265,7 @@ def main():
         ("fifo", "compare FIFO data and ordering"),
         ("reset", "check all power-up states and replay reset failures"),
         ("bounds", "check the last observable sample at the maximum depth"),
+        ("prefix", "check earlier evidence when assumptions later conflict"),
         ("vectors", "vector BMC and native rejection tests"),
         ("vectors-both", "require vector BMC from both engines"),
     ):
