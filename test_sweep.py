@@ -9,6 +9,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+from audit_sweep import audit
 import machines
 import oracle
 import run
@@ -85,3 +86,56 @@ class GeneratedMachines(unittest.TestCase):
             summary = json.loads((root / "summary.json").read_text())
             self.assertEqual((summary["status"], summary["next_index"]), ("partial", 5))
             self.assertEqual(summary["counts"]["tests"], 6)
+
+
+class Audit(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.a = self.make("a", 0, 2)
+        self.b = self.make("b", 2, 4)
+
+    def make(self, name, start, stop):
+        def mock_run(options, parent, top, flags, row):
+            row.update(passed=True, witnesses=len(row["hits"]), replay=int("ap_next" in row["hits"]))
+
+        path = self.root / name
+        args = ["sweep.py", "--out", str(path), "--start", str(start), "--stop", str(stop),
+                "--informal", sys.executable, "--sim", sys.executable, "--native", sys.executable]
+        with patch("sys.argv", args), patch("run.execute", side_effect=mock_run), \
+                patch("sweep.digest", return_value="a" * 64), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(sweep.main(), 0)
+        return path
+
+    def test_ranges(self):
+        result = audit([self.b, self.a], 0, 4)
+        self.assertEqual((result["tables"], result["counts"]["tests"]), (4, 24))
+        for paths in ([], [self.a], [self.b], [self.a, self.a], [self.a, self.b, self.b]):
+            with self.subTest(paths=paths), self.assertRaises(ValueError):
+                audit(paths, 0, 4)
+        self.assertEqual(audit([self.b], 2, 4)["tables"], 2)
+
+    def test_corrupt_or_duplicate_table(self):
+        log = self.a / "results.jsonl"
+        first, second = log.read_text().splitlines()
+        for bad in (first, second, first + "\n" + first, first + "\n" + second + "\n" + second,
+                    first.replace('"failures": 0', '"failures": false') + "\n" + second,
+                    first.replace('"table": "0000"', '"table": "0001"') + "\n" + second):
+            log.write_text(bad)
+            with self.assertRaises(ValueError):
+                audit([self.a, self.b], 0, 4)
+
+    def test_resume_and_build_identity(self):
+        path = self.a / "summary.json"
+        summary = json.loads(path.read_text())
+        for key, value in (("status", "running"), ("status", "failed"), ("sources", {}),
+                           ("counts", dict(summary["counts"], tests=11)),
+                           ("sha256", dict(summary["sha256"], native="b"*64))):
+            path.write_text(json.dumps(dict(summary, **{key: value})))
+            with self.subTest(key=key), self.assertRaises(ValueError):
+                audit([self.a, self.b], 0, 4)
+        path.write_text(json.dumps(dict(summary, status="partial", stop=4)))
+        self.assertEqual(audit([self.a, self.b], 0, 4)["counts"]["tests"], 24)
+        with self.assertRaises(ValueError):
+            audit([self.a], 0, 4)

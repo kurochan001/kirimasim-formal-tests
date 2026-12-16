@@ -92,6 +92,7 @@ jobs:
           ./check.sh --extended runs/ci || rc=1
           ./check.sh --vectors runs/vectors || rc=1
           python3 sweep.py --stop 8 --out runs/machines || rc=1
+          python3 audit_sweep.py --stop 8 runs/machines || rc=1
           exit "$rc"
       - name: Show diagnostics for failed public examples
         if: failure()
