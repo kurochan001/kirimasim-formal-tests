@@ -101,6 +101,7 @@ def control_flags(flags):
 
 
 INPUTS = {
+    "guard": ("rst_n", "sel"),
     "lite": lite_model.INPUTS,
     "prefix": ("rst_n", "d"),
     "timer": ("rst_n",),
@@ -121,6 +122,7 @@ INPUTS = {
     "occupancy": ("rst_n", "push", "pop"),
 }
 OUTPUTS = {
+    "guard": ("hi", "lo"),
     "lite": lite_model.State._fields,
     "prefix": ("first", "second", "third", "q"),
     "timer": tuple(f"q{i}" for i in range(8)),
@@ -140,6 +142,7 @@ OUTPUTS = {
 }
 FIELDS = {top: INPUTS[top] + OUTPUTS[top] for top in INPUTS}
 ASSERTS = {
+    "guard": ("ap_safe",),
     "lite": lite_model.ASSERTS,
     "prefix": ("ap_reset", "ap_data"),
     "timer": ("ap_reset", "ap_last"),
@@ -161,6 +164,7 @@ ASSERTS = {
                   "ap_idle", "ap_first", "ap_both"),
 }
 COVERS = {
+    "guard": (),
     "lite": lite_model.COVERS,
     "prefix": ("cp_initial", "cp_start", "cp_data", "cp_end"),
     "timer": ("cp_before", "cp_last"),
@@ -215,6 +219,12 @@ def timer_count(bits):
 
 def step(top, flags, t, inputs, state):
     """DUT transition including exactly the fault selected by the case."""
+    if top == "guard":
+        r, sel = inputs
+        hi, lo = state
+        if not r:
+            return 0, 0
+        return hi or (lo & sel & ("ESCAPE" in flags)), hi or sel
     if top == "lite":
         return lite_model.step(flags, inputs, state)
     if top == "prefix":
@@ -304,6 +314,8 @@ def step(top, flags, t, inputs, state):
 
 def violations(top, inputs, state, new, flags=()):
     """Check the specification on an observed edge, independent of fault flags."""
+    if top == "guard":
+        return {"ap_safe"} if all(new) else set()
     if top == "lite":
         return lite_model.violations(flags, inputs, state, new)
     if top == "prefix":
@@ -393,6 +405,8 @@ def violations(top, inputs, state, new, flags=()):
 
 
 def covers(top, t, inputs, state, flags=()):
+    if top == "guard":
+        return
     if top == "lite":
         yield from lite_model.covers(flags, t, inputs, state)
         return

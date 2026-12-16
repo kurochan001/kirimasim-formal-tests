@@ -53,6 +53,8 @@ PY
 
 [途中で仮定が矛盾する試験](docs/prefix.ja.md)は `./check.sh --prefix` です。全体が INCONSISTENT でも合法な区間での反例を再生します。今の参照モデルでは、仮定がサンプル番号と当該入力だけで決まります。直前の入力や状態に依存する制約を追加するときは、次の観測が可能かを状態ごとに調べる必要があります。
 
+[帰納法の独立検査](docs/induction.ja.md)は `python3 induction.py --out runs/induction-01` で実行します。通常の3本に加え、`PROOF_TOOLS` と `CERT_CHECK` が必要です。CI では検査器を必要としない単体試験を実行します。上流シェルの結果は実験用の別スキーマに保存し、0.2 の有界判定に混ぜません。
+
 ## 不一致を調べる順序
 
 1. `summary.json` の `passed`、`error` と `junit.xml` から対象を選びます。例えば `irq_bug-d3` の `design.sv` は両方式に渡した同一の入力です。対応する `informal.log` と `native.log` で終了値の原因を追います。
