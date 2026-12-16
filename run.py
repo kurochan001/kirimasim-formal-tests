@@ -12,9 +12,9 @@ from pathlib import Path
 import fifo_model
 import machines
 from evidence import check, check_sim_wave, native_rows, native_signals, unique_keys, vcd_rows
-from oracle import (ASSERTS, CASES, COVERS, EXTRA_CASES, FIELDS, INPUTS, OUTPUTS, VECTOR_CASES,
-                    WIDTHS, assertions, assumptions, control_flags, covers, legal, port_type, reference,
-                    step, violations, width as bit_width)
+from oracle import (ASSERTS, CASES, COVERS, EXTRA_CASES, FIELDS, INPUTS, OUTPUTS, REPLAY_INITIAL,
+                    RESET_CASES, VECTOR_CASES, WIDTHS, assertions, assumptions, control_flags,
+                    covers, legal, port_type, reference, step, violations, width as bit_width)
 
 ROOT = Path(__file__).resolve().parent
 BACKENDS = ("informal", "native")
@@ -142,6 +142,12 @@ def replay(sim, parent, source, top, frames, goal, flags=()):
             if scalars:
                 tb.append(f"{kind} {', '.join(scalars)};")
         tb.extend([f"{top} dut(.*);", "initial begin", "clk = 0;"])
+        if top in REPLAY_INITIAL:
+            # Deposit the solver's concrete power-up state, releasing the
+            # variables before the first edge so the DUT alone updates them.
+            for sig, value in zip(OUTPUTS[top], frames[0][len(inputs):], strict=True):
+                tb.append(f"force dut.{sig} = {bit_width(top, sig)}'d{value};")
+            tb.extend(f"release dut.{sig};" for sig in OUTPUTS[top])
         for row in frames:
             tb.extend(f"{sig} = {val};" for sig, val in zip(inputs, row))
             tb.append("#5; clk = 1; #5; clk = 0;")
@@ -159,15 +165,17 @@ def replay(sim, parent, source, top, frames, goal, flags=()):
                        frames, mutant=bool(code))
 
 
-def matrix(extended, vectors=False, fifo=False):
-    if fifo:
-        return [(name, depth, top, flags) for name, (top, flags) in fifo_model.CASES.items()
-                for depth in (2, 3, 4, 5, 6, 8, 9, 10)]
-    if vectors:
-        return [(name, depth, top, flags) for name, (top, flags) in VECTOR_CASES.items()
-                for depth in range(2, 7)]
-    cases = CASES | EXTRA_CASES if extended else CASES
-    depths = (2, 3, 4, 5) if extended else (2, 3, 5)
+MATRICES = {
+    "initial": (CASES, (2, 3, 5)),
+    "extended": (CASES | EXTRA_CASES, (2, 3, 4, 5)),
+    "fifo": (fifo_model.CASES, (2, 3, 4, 5, 6, 8, 9, 10)),
+    "reset": (RESET_CASES, (2, 3, 4, 5)),
+    "vectors": (VECTOR_CASES, range(2, 7)),
+}
+
+
+def matrix(suite="initial"):
+    cases, depths = MATRICES[suite]
     return [(name, depth, top, flags) for name, (top, flags) in cases.items() for depth in depths]
 
 
@@ -237,20 +245,27 @@ def execute(options, parent, top, flags, row):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     suites = parser.add_mutually_exclusive_group()
-    suites.add_argument("--extended", action="store_true", help="add depth 4 and register/edge cases")
-    suites.add_argument("--fifo", action="store_true", help="compare FIFO data and ordering")
-    suites.add_argument("--vectors", action="store_true", help="vector BMC and native rejection tests")
-    suites.add_argument("--vectors-both", action="store_true", help="require vector BMC from both engines")
+    for name, help_text in (
+        ("extended", "add depth 4 and register/edge cases"),
+        ("fifo", "compare FIFO data and ordering"),
+        ("reset", "check all power-up states and replay reset failures"),
+        ("vectors", "vector BMC and native rejection tests"),
+        ("vectors-both", "require vector BMC from both engines"),
+    ):
+        suites.add_argument("--" + name, dest="suite", action="store_const", const=name, help=help_text)
+    parser.set_defaults(suite="initial")
     parser.add_argument("--plan", action="store_true", help="show expected results without running checkers")
     for key in (*BACKENDS, "out"):
         parser.add_argument("--" + key, type=Path)
     parser.add_argument("--sim", type=Path, help="kirimasim executable for extra counterexample replay")
     options = parser.parse_args()
-    plan = matrix(options.extended, options.vectors or options.vectors_both, options.fifo)
+    reject_native = options.suite == "vectors"
+    name = "vectors" if options.suite == "vectors-both" else options.suite
+    plan = matrix(name)
     if options.plan:
         if options.out or options.sim or options.informal or options.native:
             parser.error("--plan cannot be combined with execution options")
-        print_plan(plan, options.vectors)
+        print_plan(plan, reject_native)
         return 0
     if not options.out:
         parser.error("--out is required")
@@ -273,7 +288,7 @@ def main():
         sv.write_text(source)
         status, first = reference(top, flags, depth)
         for backend in BACKENDS:
-            reject = options.vectors and backend == "native"
+            reject = reject_native and backend == "native"
             label = f"{backend}.reject" if reject else backend
             test = ET.SubElement(suite, "testcase", classname=case, name=f"{label}.d{depth}")
             row = dict(case=case, backend=backend, depth=depth,
@@ -293,7 +308,7 @@ def main():
     ET.ElementTree(suite).write(options.out/"junit.xml", encoding="utf-8", xml_declaration=True)
     summary = dict(tests=len(results), failures=bad, witnesses=sum(r.get("witnesses", 0) for r in results),
                    replay_pairs=sum(r["replay"] for r in results), results=results)
-    if options.vectors or options.vectors_both:
+    if name == "vectors":
         summary["bounded_tests"] = sum(row["expected"] != "UNSUPPORTED" for row in results)
         summary["rejection_tests"] = len(results) - summary["bounded_tests"]
         print(f"{summary['bounded_tests']} bounded tests, {summary['rejection_tests']} rejection tests")

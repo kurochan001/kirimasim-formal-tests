@@ -2,7 +2,7 @@
 
 2026年12月16日更新。初期実装は `f44b73d` です。ここで2つの検証器の共通仕様、独立した期待値、初期の検証記録を管理します。
 
-**一括実行**　3つの実行ファイルを指定して `./check.sh --all runs/ci-local` で CI の5試験群を実行します。[regression.py](regression.py) は各方式の証拠、期待した再生数、JUnit の試験名、生成試験の範囲を照合します。個別の切り分けは下記を参照してください。
+**一括実行**　3つの実行ファイルを指定して `./check.sh --all runs/ci-local` で CI の6試験群を実行します。[regression.py](regression.py) は各方式の証拠、期待した再生数、JUnit の試験名、生成試験の範囲を照合します。個別の切り分けは下記を参照してください。
 
 **最初の作業**　[共通仕様](docs/spec.ja.md) と [初期検証の記録](docs/validation.ja.md) を読み、初期の42実行を再現してください。その後、[拡張回帰](docs/regression.ja.md)で深さ4と追加の2回路を確認します。[多ビット試験](docs/vectors.ja.md)は `./check.sh --vectors` で実行します。多ビットの独自版を実際に検証するには `--vectors-both` で両方式の証拠を要求します。
 
@@ -42,6 +42,8 @@ PY
 [階層ラベルの調査](docs/hierarchy.ja.md)は `python3 hierarchy.py --out runs/hierarchy-01` で実行します。両 CLI の未対応とシェルでの検算を分けます。将来の対応時に同名のアサーションを末尾の名前だけで比較しないでください。
 
 [FIFO のデータ試験](docs/fifo.ja.md)は `./check.sh --fifo` で両方式を比較します。[参照キュー](fifo_model.py)で先頭から順に内容を検算します。満杯時に同時要求があるとき、こちらは読み出しのみ、`occupancy` は入れ替えです。
+
+[電源投入時のリセット試験](docs/reset.ja.md)は `./check.sh --reset` で実行します。`REPLAY_INITIAL` に入れた `boot` だけは、最初のクロック前に反例の初期状態を設定して直ちに解放します。ほかの回路は初期値が X であることを引き続き検査します。
 
 ## 不一致を調べる順序
 

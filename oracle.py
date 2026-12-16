@@ -25,6 +25,16 @@ EXTRA_CASES = {
     "edge_miss": ("rise_detector", ("MISS_RISE",)),
     "edge_reset": ("rise_detector", ("MISS_RERESET",)),
 }
+RESET_CASES = {
+    "boot_ok": ("boot", ()),
+    "boot_q": ("boot", ("KEEP_Q",)),
+    "boot_valid": ("boot", ("KEEP_VALID",)),
+    "boot_full": ("boot", ("KEEP_FULL",)),
+    "boot_once": ("boot", ("FIRST_ONLY",)),
+}
+# For these designs, the first reset does not erase every possible initial
+# state in the mutants. Both replays must start from the witness values.
+REPLAY_INITIAL = {"boot"}
 VECTOR_CASES = {
     "sign_ok": ("sign_extend", ()),
     "sign_zero": ("sign_extend", ("ZERO_EXTEND",)),
@@ -74,6 +84,7 @@ def control_flags(flags):
 
 
 INPUTS = {
+    "boot": ("rst_n", "en", "d"),
     "fifo_data": fifo_model.INPUTS,
     "branches": ("rst_n", "a", "b"),
     "sign_extend": ("rst_n", "d"),
@@ -90,6 +101,7 @@ INPUTS = {
     "occupancy": ("rst_n", "push", "pop"),
 }
 OUTPUTS = {
+    "boot": ("q", "valid"),
     "fifo_data": fifo_model.State._fields,
     "branches": ("first", "second"),
     **dict.fromkeys(("sign_extend", "asc2", "patch4", "wide65"), ("q",)),
@@ -105,6 +117,7 @@ OUTPUTS = {
 }
 FIELDS = {top: INPUTS[top] + OUTPUTS[top] for top in INPUTS}
 ASSERTS = {
+    "boot": ("ap_q", "ap_valid", "ap_load", "ap_hold"),
     "fifo_data": fifo_model.ASSERTS,
     "branches": ("ap_reset", "left.ap_sample", "right.ap_sample"),
     "sign_extend": ("ap_reset", "ap_sign"),
@@ -122,6 +135,7 @@ ASSERTS = {
                   "ap_idle", "ap_first", "ap_both"),
 }
 COVERS = {
+    "boot": ("cp_00", "cp_01", "cp_10", "cp_11", "cp_rereset"),
     "fifo_data": fifo_model.COVERS,
     "branches": ("cp_both", "left.cp_high", "right.cp_high"),
     "sign_extend": ("cp_min", "cp_max", "cp_negative"),
@@ -157,6 +171,13 @@ def legal(flags, t, inputs):
 
 def step(top, flags, t, inputs, state):
     """DUT transition including exactly the fault selected by the case."""
+    if top == "boot":
+        r, en, d = inputs
+        if r:
+            return (d, 1) if en else state
+        if ("FIRST_ONLY" in flags and t) or ("KEEP_FULL" in flags and state == (1, 1)):
+            return state
+        return (state[0] if "KEEP_Q" in flags else 0, state[1] if "KEEP_VALID" in flags else 0)
     if top == "fifo_data":
         return fifo_model.step(flags, t, inputs, state)
     if top == "branches":
@@ -229,6 +250,13 @@ def step(top, flags, t, inputs, state):
 
 def violations(top, inputs, state, new, flags=()):
     """Check the specification on an observed edge, independent of fault flags."""
+    if top == "boot":
+        r, en, d = inputs
+        if not r:
+            return {key for key, value in zip(("ap_q", "ap_valid"), new) if value}
+        if en:
+            return {"ap_load"} if new != (d, 1) else set()
+        return {"ap_hold"} if new != state else set()
     if top == "fifo_data":
         return fifo_model.violations(flags, inputs, state, new)
     if not inputs[0]:
@@ -303,6 +331,12 @@ def violations(top, inputs, state, new, flags=()):
 
 
 def covers(top, t, inputs, state, flags=()):
+    if top == "boot":
+        if t == 0:
+            yield f"cp_{state[0]}{state[1]}"
+        elif not inputs[0] and all(state):
+            yield "cp_rereset"
+        return
     if top == "fifo_data":
         yield from fifo_model.covers(flags, t, inputs, state)
         return

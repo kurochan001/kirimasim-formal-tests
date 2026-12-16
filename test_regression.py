@@ -15,7 +15,7 @@ import run
 class Regression(unittest.TestCase):
     def test_initial_baseline(self):
         saved = json.loads((run.ROOT / "docs/baseline.json").read_text())
-        plan = run.matrix(False)
+        plan = run.matrix()
         run.check_inventory(plan, saved["results"])
         self.assertEqual(len(saved["results"]), 42)
         for row in saved["results"]:
@@ -25,8 +25,8 @@ class Regression(unittest.TestCase):
                 self.assertEqual(len(row["hits"]), row["witnesses"])
 
     def test_extended_inventory(self):
-        plan = run.matrix(True)
-        self.assertLessEqual(set(run.matrix(False)), set(plan))
+        plan = run.matrix("extended")
+        self.assertLessEqual(set(run.matrix()), set(plan))
         self.assertEqual(len(set(plan)), 60)
         outcomes = [run.reference(top, flags, depth)
                     for _, depth, top, flags in plan for _ in run.BACKENDS]
@@ -36,7 +36,7 @@ class Regression(unittest.TestCase):
         self.assertEqual(sum(len(hits) for _, hits in outcomes), 164)
 
     def test_duplicate_cannot_replace_missing_run(self):
-        plan = run.matrix(False)
+        plan = run.matrix()
         results = [dict(case=case, depth=depth, backend=backend)
                    for case, depth, _, _ in plan for backend in run.BACKENDS]
         run.check_inventory(plan, results)

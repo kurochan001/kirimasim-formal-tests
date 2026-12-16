@@ -53,13 +53,18 @@ class Aggregate(unittest.TestCase):
             commands.append(cmd)
             return subprocess.CompletedProcess(cmd, 2 if "--fifo" in cmd else 0)
 
+        def verify(name, path):
+            if name == "vectors":
+                raise ValueError("wrong totals")
+            return {}
+
         with patch("sys.argv", self.args), patch("regression.os.access", return_value=True), \
                 patch("pathlib.Path.is_file", return_value=True), patch("sweep.digest", return_value="test"), \
                 patch("regression.subprocess.run", side_effect=runner), \
-                patch("regression.verify", side_effect=[{}, ValueError("wrong totals"), {}, {}]), \
+                patch("regression.verify", side_effect=verify), \
                 contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(regression.main(), 1)
-        self.assertEqual(len(commands), 5)
+        self.assertEqual(len(commands), len(regression.SUITES))
         self.assertTrue(all("--sim" in cmd for cmd in commands))
         report = json.loads((self.path / "all/summary.json").read_text())
         self.assertFalse(report["passed"])

@@ -87,7 +87,7 @@ class DataQueue(unittest.TestCase):
                              ("INCONCLUSIVE", {}))
 
     def test_inventory(self):
-        plan = run.matrix(False, fifo=True)
+        plan = run.matrix("fifo")
         self.assertEqual(len(set(plan)), 88)
         results = [oracle.reference(top, flags, d) for _, d, top, flags in plan]
         self.assertEqual(Counter(s for s, _ in results),

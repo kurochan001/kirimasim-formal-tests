@@ -18,6 +18,7 @@ from evidence import check, unique_keys
 SUITES = {
     "extended": ("run.py", "--extended"),
     "fifo": ("run.py", "--fifo"),
+    "reset": ("run.py", "--reset"),
     "vectors": ("run.py", "--vectors"),
     "machines": ("sweep.py", "--stop", "8"),
     "hierarchy": ("hierarchy.py",),
@@ -26,7 +27,7 @@ SUITES = {
 
 def verify_matrix(name, path, data):
     """The original 42 runs are already in the extended suite."""
-    plan = run.matrix(name == "extended", vectors=name == "vectors", fifo=name == "fifo")
+    plan = run.matrix(name)
     rows = data["results"]
     run.check_inventory(plan, rows)
     expected = {(case, depth): run.reference(top, flags, depth) for case, depth, top, flags in plan}

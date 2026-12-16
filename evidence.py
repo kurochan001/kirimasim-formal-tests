@@ -2,7 +2,7 @@
 """Decode the pinned InFormal waveforms and native JSON evidence."""
 import re
 
-from oracle import FIELDS, INPUTS, OUTPUTS, WIDTHS, port_type, step, width
+from oracle import FIELDS, INPUTS, OUTPUTS, REPLAY_INITIAL, WIDTHS, port_type, step, width
 
 
 def check(condition, msg):
@@ -173,7 +173,8 @@ def vcd_rows(path, top, length, goal=None):
 def check_sim_wave(path, top, flags, frames, *, mutant):
     """kirimasim emits shortened vectors and updates registers after the sampling edge."""
     ports = INPUTS[top]
-    state = None
+    initial = frames[0][len(ports):]
+    state = initial if top in REPLAY_INITIAL else None
     values = {}
     last = len(frames) * 10000
     now = None
@@ -195,8 +196,8 @@ def check_sim_wave(path, top, flags, frames, *, mutant):
                 check(not rising, f"input changed on sampling edge: {name}")
             else:
                 check(now == 0 or rising, f"state changed between edges: {name}")
-            if now == 0 and name in OUTPUTS[top]:
-                # No arbitrary initial state is forced onto the four-state DUT.
+            if now == 0 and name in OUTPUTS[top] and state is None:
+                # Ordinary reset tests still require genuine Xs at power-up.
                 check(set(bits.lower()) == {"x"}, f"expected uninitialized {name}")
                 values[name] = None
             else:
@@ -204,8 +205,7 @@ def check_sim_wave(path, top, flags, frames, *, mutant):
         check(set(FIELDS[top]) <= values.keys(), "missing replay signal")
         check(tuple(values[name] for name in ports) == inputs, f"wrong replay input at sample {t}")
         if rising:
-            # All current designs require initial reset. It determines the first update.
-            state = step(top, flags, t, inputs, state if state is not None else frames[0][len(ports):])
+            state = step(top, flags, t, inputs, state if state is not None else initial)
         elif mutant and t:
             check(state == frames[t][len(ports):], f"replay differs from witness at sample {t}")
         if state is not None:

@@ -14,7 +14,7 @@ import run
 
 class VectorOracle(unittest.TestCase):
     def test_inventory(self):
-        plan = run.matrix(False, vectors=True)
+        plan = run.matrix("vectors")
         self.assertEqual(len(plan), 100)
         self.assertEqual(len(set(plan)), 100)
         outcomes = [oracle.reference(top, flags, d) for _, d, top, flags in plan]
