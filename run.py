@@ -3,6 +3,7 @@
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -136,7 +137,31 @@ def inspect(folder, backend, top, flags, depth, status, first):
     return traces
 
 
-def replay(sim, parent, source, top, frames, sample):
+def check_failures(stderr, source, top, frames, goal):
+    """Match each simulator diagnostic to its labeled assertion and sampling edge."""
+    width = len(INPUTS[top])
+    expected = []
+    for sample, (prev, row) in enumerate(zip(frames, frames[1:]), 1):
+        for label in violations(top, prev[:width], prev[width:], row[width:]):
+            expected.append((label, sample * 10000 + 5000))
+    check((goal, (len(frames) - 1) * 10000 + 5000) in expected, "missing target violation")
+    lines = source.splitlines()
+    actual = []
+    for line in stderr.splitlines():
+        if "Assertion failed" not in line:
+            continue
+        match = re.fullmatch(r"(?:.*/)?dut\.sv:(\d+):(?:\d+:)? error: Assertion failed "
+                             r"\[tb\.dut @ (\d+)ps\]", line)
+        check(match is not None, f"unrecognized assertion diagnostic: {line}")
+        lineno, time = map(int, match.groups())
+        check(1 <= lineno <= len(lines), f"invalid assertion line {lineno}")
+        label = re.match(r"\s*(\w+)\s*:\s*assert\s+property\b", lines[lineno - 1])
+        check(label is not None, f"missing assertion label at line {lineno}")
+        actual.append((label[1], time))
+    check(sorted(actual) == sorted(expected), f"expected violations {expected}, got {actual}")
+
+
+def replay(sim, parent, source, top, frames, goal):
     # Exercise the original SVA on the four-state simulator, with a clean control.
     inputs = INPUTS[top]
     for name, content, code in (("mutant", source, 1), ("control", (ROOT/"rtl"/(top+".sv")).read_text(), 0)):
@@ -155,8 +180,9 @@ def replay(sim, parent, source, top, frames, sample):
         (where/"sim.log").write_text(res.stdout+res.stderr)
         check(res.returncode == code, "simulator status in "+str(where))
         if code:
-            check("Assertion failed" in res.stderr and f"@ {sample*10000+5000}ps" in res.stderr,
-                  "wrong assertion time")
+            check_failures(res.stderr, content, top, frames, goal)
+        else:
+            check("Assertion failed" not in res.stderr, "unexpected control failure")
 
 
 def matrix(extended):
@@ -234,10 +260,13 @@ def main():
                 traces = inspect(folder, backend, top, flags, depth, status, first)
                 row["witnesses"] = len(traces)
                 if options.sim and status == "FAILED":
-                    for key in assertions(top, flags):
-                        if key in traces:
-                            replay(options.sim.resolve(), folder, source, top, traces[key], first[key])
-                            row["replay"] += 1
+                    failures = [key for key in assertions(top, flags) if key in traces]
+                    for key in failures:
+                        dest = folder if len(failures) == 1 else folder / key
+                        if dest != folder:
+                            dest.mkdir()
+                        replay(options.sim.resolve(), dest, source, top, traces[key], key)
+                        row["replay"] += 1
                 row["passed"] = True
             except Exception as ex:
                 row["error"] = str(ex)

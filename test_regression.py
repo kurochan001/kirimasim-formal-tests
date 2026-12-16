@@ -101,9 +101,12 @@ class Regression(unittest.TestCase):
         frames = [(0, 0, 1, 1), (1, 1, 0, 0), (0, 0, 1, 1), (0, 0, 0, 1)]
         with tempfile.TemporaryDirectory() as tmp, patch("run.subprocess.run") as sim:
             parent = Path(tmp)
-            sim.side_effect = [subprocess.CompletedProcess([], 1, "", "Assertion failed @ 35000ps"),
+            source = run.source_for(top, flags)
+            line = next(i for i, s in enumerate(source.splitlines(), 1) if "ap_reset:" in s)
+            diagnostic = f"dut.sv:{line}: error: Assertion failed [tb.dut @ 35000ps]"
+            sim.side_effect = [subprocess.CompletedProcess([], 1, "", diagnostic),
                                subprocess.CompletedProcess([], 0, "", "")]
-            run.replay("sim", parent, run.source_for(top, flags), top, frames, 3)
+            run.replay("sim", parent, source, top, frames, "ap_reset")
             mutant, control = parent / "mutant", parent / "control"
             tb = (mutant / "tb.sv").read_text()
             self.assertEqual(tb, (control / "tb.sv").read_text())
@@ -113,3 +116,22 @@ class Regression(unittest.TestCase):
             self.assertEqual(tb.count("#5; clk = 1;"), 4)
             self.assertIn("`define MISS_RERESET", (mutant / "dut.sv").read_text())
             self.assertNotIn("`define MISS_RERESET", (control / "dut.sv").read_text())
+
+    def test_replay_must_match_assertion_label_and_time_together(self):
+        source = "ap_set: assert property (p);\nap_clear: assert property (q);"
+        frames = [(0, 0, 0, 0), (1, 1, 1, 0), (1, 0, 0, 0)]
+        good = "dut.sv:1: error: Assertion failed [tb.dut @ 25000ps]"
+        run.check_failures(good, source, "irq", frames, "ap_set")
+        for bad in ("", good.replace(":1:", ":2:"), good.replace("dut.sv", "tb.sv"),
+                    good.replace("25000", "15000") + "\ninfo @ 25000ps", good + "\n" + good):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                run.check_failures(bad, source, "irq", frames, "ap_set")
+
+    def test_replay_checks_every_violation_in_trace(self):
+        source = "ap_set: assert property (p);\nap_hold: assert property (q);"
+        frames = [(0, 0, 0, 0), (1, 1, 1, 0), (1, 0, 0, 0), (1, 0, 0, 1)]
+        first = "dut.sv:1: error: Assertion failed [tb.dut @ 25000ps]"
+        last = "dut.sv:2: error: Assertion failed [tb.dut @ 35000ps]"
+        run.check_failures(first + "\n" + last, source, "irq", frames, "ap_hold")
+        with self.assertRaises(ValueError):
+            run.check_failures(last, source, "irq", frames, "ap_hold")

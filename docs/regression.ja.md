@@ -95,7 +95,7 @@ PY
 1. 条件ディレクトリの `design.sv` で有効なマクロを調べ、`informal.log` または `native.log` で終了値の原因を確認します。終了値2のときは `report.json` の有無と仮定の整合性を確認します。
 2. `report.json` の `top`、`depth`、`assumptions`、`properties` を照合します。初回の仮定矛盾は独自版の `first_illegal=0` で確認します。フォークの `assumption_depth_raw=0` 単独からは、サンプル0だけが合法な場合と区別できません。
 3. `edge_repeat-d4` なら、フォークの `informal/work/rise_detector.ap_quiet.vcd` または独自版の `native/report.json` の `ap_quiet` の `trace` を確認します。固定版の VCD のサンプルは時刻 0、10、20、30 です。末尾の 40 は波形の終端です。
-4. 再生した場合は各方式の `mutant/sim.log` と `control/sim.log` を見ます。再生用テストベンチの最初の立ち上がりは 5 ns です。VCD のサンプル3は再生時の 35 ns に対応します。ランナーは不具合版の終了値とアサーション違反時刻、正常版の終了値を確認します。
+4. 再生した場合は各方式の `mutant/sim.log` と `control/sim.log` を見ます。再生用テストベンチの最初の立ち上がりは 5 ns です。VCD のサンプル3は再生時の 35 ns に対応します。ランナーは不具合版の診断にある `dut.sv` の行番号からラベルを読み、反例の各遷移で期待したラベルと時刻の組を全件照合します。正常版では終了値0と違反がないことを確認します。複数の assert に反例があるときは、各方式の下にラベル別のディレクトリを作り、それぞれに `mutant/` と `control/` を残します。
 
 ## 4. 試験を追加するとき
 
