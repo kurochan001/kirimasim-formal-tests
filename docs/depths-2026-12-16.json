@@ -14,19 +14,19 @@
     "upstream": "2016b29e25b82c89abda3781168b437171ae69edf0f6c5ed0ec46abb171c2d51"
   },
   "counts": {
-    "cases": 73,
-    "tests": 37230,
+    "cases": 80,
+    "tests": 40800,
     "failures": 0,
-    "bounded": 32130,
+    "bounded": 35700,
     "rejections": 5100,
-    "witnesses": 154867,
-    "replay_pairs": 19472
+    "witnesses": 182229,
+    "replay_pairs": 22506
   },
   "statuses": {
-    "BOUNDED_SAFE": 7111,
+    "BOUNDED_SAFE": 7621,
     "COVERED": 508,
-    "FAILED": 17699,
-    "INCONCLUSIVE": 4272,
+    "FAILED": 20227,
+    "INCONCLUSIVE": 4804,
     "INCONSISTENT": 2540,
     "UNSUPPORTED": 5100
   },
@@ -167,6 +167,25 @@
       },
       "summary_sha256": "ea117539b0b6b3b62457b973d1ba4e03e59618163785807ac5008dacb231345c",
       "junit_sha256": "9a3f6cda946612f99cb70dfd1058eeee6c8f24eb11e4f31d8581fcd9d1b69242"
+    },
+    "burst": {
+      "source": "395cb0ec1a3bd920a79ddf5fb20287efb9732017",
+      "counts": {
+        "cases": 7,
+        "tests": 3570,
+        "failures": 0,
+        "bounded": 3570,
+        "rejections": 0,
+        "witnesses": 27362,
+        "replay_pairs": 3034
+      },
+      "statuses": {
+        "BOUNDED_SAFE": 510,
+        "FAILED": 2528,
+        "INCONCLUSIVE": 532
+      },
+      "summary_sha256": "ceb0386060006c39fe62603c2c86df0995c5d085f400cdffc9c4f8793d055f8e",
+      "junit_sha256": "41339a14ff963723f4ecd0c053c779b84a555915ed4b9b5810ccee9b1cf47c1a"
     }
   }
 }

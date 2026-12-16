@@ -4,32 +4,39 @@
 
 ## 通常の回帰
 
-[GitHub Actions の実行記録（5942442、Ubuntu 24.04）](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/49716349097)で単体試験101件が合格し、9試験群の件数が macOS arm64 での結果と一致しました。通常の両 CLI に渡す試験と、上流シェルを直接調べる試験は分けています。
+[GitHub Actions の実行記録（395cb0e、Ubuntu 24.04）](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/49730089439)で単体試験105件が合格し、10試験群の件数が macOS arm64 での結果と一致しました。通常の両 CLI に渡す試験と、上流シェルを直接調べる試験は分けています。
 
 | 検査 | 期待と一致した件数 | 証拠 | 不具合版と正常版の再生 |
 |---|---:|---:|---:|
-| 両方式の有界検査。多ビットはフォークだけを含む | 712 | 3,001 | 298組 |
+| 両方式の有界検査。多ビットはフォークだけを含む | 782 | 3,363 | 332組 |
 | 独自版が多ビットを明示的に拒否 | 100 | 0 | 0組 |
 | 上流シェルの階層ラベル | 12 | 32 | 8組 |
 
 上表の有界検査には、[状態機械](machines.ja.md)の先頭8表・48実行を含みます。[階層ラベル](hierarchy.ja.md)の行では両 CLI の未対応も確認しています。[帰納法と IC3 の外部検査](induction.ja.md)は任意実行です。
 
+### 別の版での照合
+
+macOS arm64 で、[フォーク 8cc1215](https://github.com/kurochan001/kirimasim-formal/commit/8cc12152f4d1ff3f4ee51ffefc796ae7693ada7e)、[独自版 ccab7a2](https://github.com/kurochan001/kirimasim-formal-native/commit/ccab7a2e9ebba880eaf019edd54daff927a8ccb6)、[kirimasim 0.6.2 dd31846](https://github.com/kurochan001/kirimasim/commit/dd31846ae5478205726ec67747fafb3d396b7a4b) を組み合わせました。シミュレータにはこの版が指定する slang `6a300f1` を使いました。
+
+10試験群の合否と件数は固定版と一致しました。個別の8試験群は保存した RTL、証拠と再生結果も再検査しました。別途、帰納法と IC3 の例でそれぞれ証明1件とトレース2件を外部検査しました。CI の [固定版](../versions.json)は変更していません。
+
 ## すべての深さで照合した結果
 
-macOS arm64 上で [固定版](../versions.json) の両検証器とシミュレータを使い、深さ2〜256を各条件で1つずつ指定しました。73条件 × 255通り × 2方式の **37,230件で期待値との不一致は0件** でした。深さ256の結果を浅い検査に流用していません。保存後に全件を [audit_results.py](../audit_results.py) で再検査しました。
+macOS arm64 上で [固定版](../versions.json) の両検証器とシミュレータを使い、深さ2〜256を各条件で1つずつ指定しました。80条件 × 255通り × 2方式の **40,800件で期待値との不一致は0件** でした。深さ256の結果を浅い検査に流用していません。保存後に全件を [audit_results.py](../audit_results.py) で再検査しました。
 
 | 試験群 | 条件 | 有界検査 | 拒否試験 | 証拠 | 再生 |
 |---|---:|---:|---:|---:|---:|
 | [拡張回帰](regression.ja.md) | 15 | 7,650 | 0 | 13,216 | 3,550組 |
 | [FIFO データ](fifo.ja.md) | 11 | 5,610 | 0 | 30,880 | 3,536組 |
 | [バス](bus.ja.md) | 14 | 7,140 | 0 | 65,776 | 5,032組 |
+| [読み出しバースト](burst.ja.md) | 7 | 3,570 | 0 | 27,362 | 3,034組 |
 | [初期値とリセット](reset.ja.md) | 5 | 2,550 | 0 | 15,794 | 3,052組 |
 | [深さの上限](bounds.ja.md) | 2 | 1,020 | 0 | 12 | 2組 |
 | [途中の仮定矛盾](prefix.ja.md) | 6 | 3,060 | 0 | 9,670 | 1,016組 |
 | [多ビット](vectors.ja.md) | 20 | 5,100 | 5,100 | 19,519 | 3,284組 |
-| **計** | **73** | **32,130** | **5,100** | **154,867** | **19,472組** |
+| **計** | **80** | **35,700** | **5,100** | **182,229** | **22,506組** |
 
-有界検査32,130件の内訳は BOUNDED_SAFE 7,111件、FAILED 17,699件、INCONCLUSIVE 4,272件、INCONSISTENT 2,540件、COVERED 508件です。FAILED は意図した違反を検出した結果です。同じ実行で複数のプロパティが破れる場合や、後で仮定が矛盾する前の違反も再生するため、再生組数は FAILED 件数を上回ります。
+有界検査35,700件の内訳は BOUNDED_SAFE 7,621件、FAILED 20,227件、INCONCLUSIVE 4,804件、INCONSISTENT 2,540件、COVERED 508件です。FAILED は意図した違反を検出した結果です。同じ実行で複数のプロパティが破れる場合や、後で仮定が矛盾する前の違反も再生するため、再生組数は FAILED 件数を上回ります。
 
 ### 再現する
 
@@ -38,7 +45,7 @@ macOS arm64 上で [固定版](../versions.json) の両検証器とシミュレ�
 ```bash
 set -eu
 root="runs/depths-$(date -u +%Y%m%dT%H%M%SZ)-$$"
-for suite in extended fifo bus reset bounds prefix vectors; do
+for suite in extended fifo bus burst reset bounds prefix vectors; do
   python3 run.py "--$suite" --depths 2..256 \
     --informal "$INFORMAL" --native "$NATIVE" --sim "$KIRIMASIM" --out "$root/$suite"
   python3 audit_results.py "$suite" "$root/$suite" --depths 2..256
