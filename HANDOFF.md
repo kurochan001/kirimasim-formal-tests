@@ -37,6 +37,8 @@ PY
 
 [状態機械の生成試験](docs/machines.ja.md)には3つの実行ファイルが必要です。CI は `python3 sweep.py --stop 8 --out runs/machines` を実行します。長い検査は `--start` と `--stop` で分割します。完走前の集計は部分結果です。
 
+[階層ラベルの調査](docs/hierarchy.ja.md)は `python3 hierarchy.py --out runs/hierarchy-01` で実行します。両 CLI の未対応とシェルでの検算を分けます。将来の対応時に同名のアサーションを末尾の名前だけで比較しないでください。
+
 ## 不一致を調べる順序
 
 1. `summary.json` の `passed`、`error` と `junit.xml` から対象を選びます。例えば `irq_bug-d3` の `design.sv` は両方式に渡した同一の入力です。対応する `informal.log` と `native.log` で終了値の原因を追います。

@@ -108,13 +108,14 @@ def check_failures(stderr, source, top, frames, goal, flags=()):
         if "Assertion failed" not in line:
             continue
         match = re.fullmatch(r"(?:.*/)?dut\.sv:(\d+):(?:\d+:)? error: Assertion failed "
-                             r"\[tb\.dut @ (\d+)ps\]", line)
+                             r"\[tb\.dut((?:\.\w+)*) @ (\d+)ps\]", line)
         check(match is not None, f"unrecognized assertion diagnostic: {line}")
-        lineno, time = map(int, match.groups())
+        lineno, time = int(match[1]), int(match[3])
         check(1 <= lineno <= len(lines), f"invalid assertion line {lineno}")
         label = re.match(r"\s*(\w+)\s*:\s*assert\s+property\b", lines[lineno - 1])
         check(label is not None, f"missing assertion label at line {lineno}")
-        actual.append((label[1], time))
+        instance = match[2].lstrip(".")
+        actual.append((f"{instance}.{label[1]}" if instance else label[1], time))
     check(sorted(actual) == sorted(expected), f"expected violations {expected}, got {actual}")
 
 

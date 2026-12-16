@@ -70,6 +70,15 @@ def _declarations(header, top, scope):
         elif fields[0] == "$var":
             check(len(fields) >= 6, "invalid VCD declaration")
             symbol, name = fields[3:5]
+            # kirimasim aliases child input ports to their parent connections.
+            # InFormal assigns distinct symbols to each signal.
+            if (symbol in declared and top == "branches" and scope == ["tb", "dut"]
+                    and active in (scope + ["left"], scope + ["right"])):
+                parent = "clk" if symbol == clock else symbols.get(symbol)
+                aliases = {"clk": "clk", "rst_n": "rst_n", "d": "a" if active[-1] == "left" else "b"}
+                check(fields[2] == "1" and name in aliases and aliases[name] == parent,
+                      "invalid child input alias")
+                continue
             check(symbol not in declared, "duplicate VCD symbol")
             declared.add(symbol)
             if active != scope:
@@ -130,6 +139,8 @@ def _read(path, top, scope, scale, half_period, comment=None):
     check(re.findall(r"\$timescale\s+1\s*(\w+)\s+\$end", header) == [scale],
           "wrong VCD timescale")
     if comment:
+        if top == "branches":
+            check(comment in header.splitlines(), "missing hierarchical VCD identity")
         for line in header.splitlines():
             if line.startswith("$comment informal trace of "):
                 check(line == comment, "wrong VCD property or length")

@@ -73,6 +73,7 @@ def control_flags(flags):
 
 
 INPUTS = {
+    "branches": ("rst_n", "a", "b"),
     "sign_extend": ("rst_n", "d"),
     "asc2": ("rst_n", "d"),
     "patch4": ("rst_n", "high", "d"),
@@ -87,6 +88,7 @@ INPUTS = {
     "occupancy": ("rst_n", "push", "pop"),
 }
 OUTPUTS = {
+    "branches": ("first", "second"),
     **dict.fromkeys(("sign_extend", "asc2", "patch4", "wide65"), ("q",)),
     "packed_fsm": ("q",),
     "split_fsm": ("hi", "lo"),
@@ -100,6 +102,7 @@ OUTPUTS = {
 }
 FIELDS = {top: INPUTS[top] + OUTPUTS[top] for top in INPUTS}
 ASSERTS = {
+    "branches": ("ap_reset", "left.ap_sample", "right.ap_sample"),
     "sign_extend": ("ap_reset", "ap_sign"),
     "asc2": ("ap_reset", "ap_copy"),
     "patch4": ("ap_reset", "ap_high", "ap_low"),
@@ -115,6 +118,7 @@ ASSERTS = {
                   "ap_idle", "ap_first", "ap_both"),
 }
 COVERS = {
+    "branches": ("cp_both", "left.cp_high", "right.cp_high"),
     "sign_extend": ("cp_min", "cp_max", "cp_negative"),
     "asc2": ("cp_left", "cp_right"),
     "patch4": ("cp_high", "cp_low", "cp_mixed"),
@@ -148,6 +152,9 @@ def legal(flags, t, inputs):
 
 def step(top, flags, t, inputs, state):
     """DUT transition including exactly the fault selected by the case."""
+    if top == "branches":
+        r, a, b = inputs
+        return (a ^ ("LEFT_BAD" in flags), b ^ ("RIGHT_BAD" in flags)) if r else (0, 0)
     if top in machines.TOPS:
         value = flags.next_state(machines.decode(state), inputs[1]) if inputs[0] else 0
         return machines.encode(top, value)
@@ -217,6 +224,8 @@ def violations(top, inputs, state, new, flags=()):
     """Check the specification on an observed edge, independent of fault flags."""
     if not inputs[0]:
         return {"ap_reset"} if any(new) else set()
+    if top == "branches":
+        return {label for label, src, out in zip(ASSERTS[top][1:], inputs[1:], new) if src != out}
     if top in machines.TOPS:
         expected = flags.next_state(machines.decode(state), inputs[1], actual=False)
         return {"ap_next"} if machines.decode(new) != expected else set()
@@ -285,6 +294,14 @@ def violations(top, inputs, state, new, flags=()):
 
 
 def covers(top, t, inputs, state, flags=()):
+    if top == "branches":
+        if inputs[0]:
+            if all(state):
+                yield "cp_both"
+            for label, out in zip(COVERS[top][1:], state):
+                if out:
+                    yield label
+        return
     if top in machines.TOPS:
         if inputs[0]:
             yield machines.GOALS[machines.decode(state)]

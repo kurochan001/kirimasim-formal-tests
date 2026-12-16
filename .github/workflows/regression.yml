@@ -94,6 +94,12 @@ jobs:
           python3 sweep.py --stop 8 --out runs/machines || rc=1
           python3 audit_sweep.py --stop 8 runs/machines || rc=1
           exit "$rc"
+      - name: Probe hierarchical labels in the upstream shell separately
+        run: |
+          export INFORMAL="$RUNNER_TEMP/kirimasim-formal/target/release/kirimasim-formal"
+          export NATIVE="$RUNNER_TEMP/kirimasim-formal-native/build/kirimasim-formal-native"
+          export KIRIMASIM="$RUNNER_TEMP/kirimasim/build/src/driver/kirimasim"
+          python3 hierarchy.py --out runs/hierarchy
       - name: Show diagnostics for failed public examples
         if: failure()
         run: |
@@ -102,6 +108,10 @@ jobs:
           from pathlib import Path
           for summary in Path("runs").glob("*/summary.json"):
               for row in json.loads(summary.read_text()).get("results", []):
+                  if summary.parent.name == "hierarchy":
+                      if "error" in row:
+                          print(row["case"], row["depth"], row["error"])
+                      continue
                   if row["passed"]:
                       continue
                   base = summary.parent / f"{row['case']}-d{row['depth']}" / row["backend"]
@@ -131,6 +141,12 @@ jobs:
               for row in data["results"]:
                   if not row["passed"]:
                       print(f"- {row['case']} d{row['depth']} {row['backend']} — {row['error']}")
+          hierarchy = Path("runs/hierarchy/summary.json")
+          if hierarchy.is_file():
+              data = json.loads(hierarchy.read_text())
+              print("## Hierarchy probe (upstream shell only, both CLIs unsupported)")
+              for key in ("probes", "errors", "witnesses", "replay_pairs"):
+                  print(f"- {key} = {data[key]}")
           machines = Path("runs/machines/summary.json")
           if machines.is_file():
               data = json.loads(machines.read_text())
