@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from audit_sweep import audit
+from audit_sweep import audit, mutation_result
 import machines
 import oracle
 import run
@@ -45,6 +45,18 @@ class GeneratedMachines(unittest.TestCase):
                 mutant = run.source_for(top, b).split("  as_initial_reset:")
                 self.assertNotEqual(control[0], mutant[0])
                 self.assertEqual(control[1], mutant[1])
+
+    def test_every_destination_bit(self):
+        for index in (0, 1, 1234, 65535):
+            normal, *faults = sweep.designs(index, all_flips=True)
+            self.assertEqual([m.flip for m in faults], list(range(16)))
+            control = sweep.shortest_paths(normal)[1]
+            for machine in faults:
+                self.assertEqual(machine.table, normal.table)
+                expected = mutation_result(normal.table, machine.flip, control)
+                self.assertEqual(sweep.shortest_paths(machine), expected)
+                for top in machines.TOPS:
+                    self.assertEqual(oracle.reference(top, machine, 6), expected)
 
     def test_output_and_failure_retention(self):
         def checker(options, parent, top, spec, row):
@@ -96,17 +108,37 @@ class Audit(unittest.TestCase):
         self.a = self.make("a", 0, 2)
         self.b = self.make("b", 2, 4)
 
-    def make(self, name, start, stop):
+    def make(self, name, start, stop, *, all_flips=False):
         def mock_run(options, parent, top, flags, row):
             row.update(passed=True, witnesses=len(row["hits"]), replay=int("ap_next" in row["hits"]))
 
         path = self.root / name
         args = ["sweep.py", "--out", str(path), "--start", str(start), "--stop", str(stop),
                 "--informal", sys.executable, "--sim", sys.executable, "--native", sys.executable]
+        if all_flips:
+            args.append("--all-flips")
         with patch("sys.argv", args), patch("run.execute", side_effect=mock_run), \
                 patch("sweep.digest", return_value="a" * 64), contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(sweep.main(), 0)
         return path
+
+    def test_all_flips_require_one_control_and_each_position_once(self):
+        group = self.make("group", 0, 2, all_flips=True)
+        result = audit([group], 0, 2, all_flips=True)
+        self.assertEqual(result["counts"], dict(tests=102, failures=0, witnesses=321,
+                         replay_pairs=60, INCONCLUSIVE=39, FAILED=60, BOUNDED_SAFE=3))
+        with self.assertRaisesRegex(ValueError, "fault selection"):
+            audit([group], 0, 2)
+        with self.assertRaisesRegex(ValueError, "fault selection"):
+            audit([group, self.b], 0, 4, all_flips=True)
+        path = group / "results.jsonl"
+        first, second = path.read_text().splitlines()
+        record = json.loads(first)
+        changes = record["mutations"]
+        for bad in [changes[1:], changes + changes[:1], changes[:1] + changes[:-1], changes[::-1]]:
+            path.write_text(json.dumps(record | {"mutations": bad}) + "\n" + second + "\n")
+            with self.assertRaisesRegex(ValueError, "inconsistent table"):
+                audit([group], 0, 2, all_flips=True)
 
     def test_ranges(self):
         result = audit([self.b, self.a], 0, 4)

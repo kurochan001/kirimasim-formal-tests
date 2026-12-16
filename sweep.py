@@ -21,10 +21,11 @@ SOURCES = ("run.py", "evidence.py", "oracle.py", "machines.py", "sweep.py",
            "fifo_model.py", "lite_model.py", "burst_model.py")
 
 
-def designs(index):
+def designs(index, all_flips=False):
     # An odd multiplier permutes the 16-bit tables and mixes early prefixes.
     table = (index * 0x9E37) % COUNT
-    return machines.Machine(table), machines.Machine(table, (index ^ (index >> 8)) % 16)
+    bits = range(16) if all_flips else ((index ^ (index >> 8)) % 16,)
+    return (machines.Machine(table), *(machines.Machine(table, bit) for bit in bits))
 
 
 def shortest_paths(spec):
@@ -49,13 +50,15 @@ def shortest_paths(spec):
     return ("BOUNDED_SAFE" if len(hits) == 4 else "INCONCLUSIVE"), hits
 
 
-def exercise(options, root, index):
+def exercise(options, root, specs):
     rows = []
-    for spec in designs(index):
+    for spec in specs:
         expected = shortest_paths(spec)
         for top in machines.TOPS:
             run.check(run.reference(top, spec, DEPTH) == expected, f"reference disagrees for {spec}")
             case = top + ("-ok" if spec.flip is None else "-flip")
+            if options.all_flips and spec.flip is not None:
+                case += f"-{spec.flip:02d}"
             parent = root / case
             parent.mkdir()
             (parent / "design.sv").write_text(run.source_for(top, spec))
@@ -69,7 +72,7 @@ def exercise(options, root, index):
                     row["passed"] = False
                     row["error"] = str(exc)
                 rows.append(row)
-    run.check(len(rows) == 6, "incomplete sweep case")
+    run.check(len(rows) == 3 * len(specs), "incomplete sweep case")
     return rows
 
 
@@ -81,6 +84,7 @@ def arguments():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--start", type=int, default=0, help="first index (inclusive)")
     parser.add_argument("--stop", type=int, default=8, help=f"exclusive end, at most {COUNT}")
+    parser.add_argument("--all-flips", action="store_true", help="test each of the 16 single-bit faults per table")
     parser.add_argument("--seconds", type=int, help="finish the current index when the time budget expires")
     parser.add_argument("--out", type=Path, required=True)
     for arg, env in [("informal", "INFORMAL"), ("native", "NATIVE"), ("sim", "KIRIMASIM")]:
@@ -109,6 +113,8 @@ def main():
                    started_utc=datetime.now(timezone.utc).isoformat(),
                    sha256={k: digest(path) for k, path in binaries.items()},
                    sources={name: digest(run.ROOT / name) for name in SOURCES})
+    if options.all_flips:
+        summary["all_flips"] = True
     root.mkdir(parents=True)
     counts = Counter()
     next_index = options.start
@@ -128,12 +134,19 @@ def main():
                 if options.seconds and time.monotonic() - started >= options.seconds:
                     save("partial")
                     return 2
-                _, mutation = designs(index)
-                item = dict(index=index, table=f"{mutation.table:04x}", flip=mutation.flip)
+                specs = designs(index, options.all_flips)
+                item = dict(index=index, table=f"{specs[0].table:04x}")
                 with tempfile.TemporaryDirectory(dir=root) as tmp:
                     path = Path(tmp)
-                    rows = exercise(options, path, index)
+                    rows = exercise(options, path, specs)
                     failed = [row for row in rows if not row["passed"]]
+                    item.update(control=rows[0]["expected"], failures=len(failed))
+                    changes = [dict(flip=spec.flip, mutation=row["expected"], hits=row["hits"])
+                               for spec, row in zip(specs[1:], rows[3::3], strict=True)]
+                    if options.all_flips:
+                        item["mutations"] = changes
+                    else:
+                        item.update(changes[0])
                     if failed:
                         dest = root / f"failure-{index}"
                         shutil.copytree(path, dest)
@@ -145,8 +158,6 @@ def main():
                         counts["witnesses"] += row.get("witnesses", 0)
                         counts["replay_pairs"] += row["replay"]
                         counts[row["expected"]] += 1
-                    item.update(control=rows[0]["expected"], mutation=rows[3]["expected"],
-                                hits=rows[3]["hits"], failures=len(failed))
                     log.write(json.dumps(item) + "\n")
                     log.flush()
                 next_index = index + 1
