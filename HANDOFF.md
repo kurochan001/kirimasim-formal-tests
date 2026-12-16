@@ -2,7 +2,7 @@
 
 2026年12月16日更新。初期実装は `f44b73d` です。ここで2つの検証器の共通仕様、独立した期待値、初期の検証記録を管理します。
 
-**直近の実測**　[検証結果と再現手順](docs/results.ja.md)に Linux の CI と macOS の深さ2〜256の検査をまとめました。[全深さの集計](docs/depths-2026-12-16.json) と [初期の基準結果](docs/baseline.json) は別の記録です。
+**直近の実測**　[検証結果と再現手順](docs/results.ja.md)に Linux の CI、macOS の深さ2〜256の検査、状態機械の全表検査と証明書の再検査をまとめました。[全深さの集計](docs/depths-2026-12-16.json) と [状態機械の集計](docs/machines-2026-12-16.json) は [初期の基準結果](docs/baseline.json) と分けて保存しています。
 
 **一括実行**　3つの実行ファイルを指定して `./check.sh --all runs/ci-local` で CI の試験群を実行します。[regression.py](regression.py) は各方式の証拠、期待した再生数、JUnit の試験名、生成試験の範囲を照合します。個別の切り分けは下記を参照してください。
 

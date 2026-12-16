@@ -1,0 +1,179 @@
+{
+  "date": "2026-12-16",
+  "platform": "Darwin arm64",
+  "python": "3.14.7",
+  "versions_sha256": "b0aef4426c5459aff3006d030806c924b75ac39b6617d4e3d09073d6bf7035d7",
+  "audit_source": "0e9f78fd7e605500d0d66429df20e11124817755",
+  "bmc": {
+    "depth": 6,
+    "programs_sha256": {
+      "informal": "369fe8929c160ccad54bd179790884fce694a73528df52f2d36c78915ab5ad82",
+      "upstream": "2016b29e25b82c89abda3781168b437171ae69edf0f6c5ed0ec46abb171c2d51",
+      "native": "1d9e93987462b9072d79e3b24095dde72831c0960aaa83c23401c7dad402013c",
+      "sim": "e1854615cf74951c1f93f60b554ce57c0f877f53b253bb2c4302fbf39bfa9773"
+    },
+    "one_bit_per_table": {
+      "source": "14ddeb1437f0b5c2adc28827d7945e933a7b90d7",
+      "tables": 65536,
+      "all_flips": false,
+      "counts": {
+        "failures": 0,
+        "INCONCLUSIVE": 141078,
+        "tests": 393216,
+        "witnesses": 1421346,
+        "replay_pairs": 157674,
+        "FAILED": 157674,
+        "BOUNDED_SAFE": 94464
+      },
+      "fault_effects": {
+        "unreachable_source": 12978,
+        "changed_states": 17696,
+        "changed_samples_only": 7439,
+        "unchanged_covers": 27423
+      },
+      "first_failure": {
+        "2": 16384,
+        "3": 21504,
+        "4": 12208,
+        "5": 2462,
+        "unobservable": 12978
+      },
+      "shards": [
+        {
+          "start": 0,
+          "stop": 43008,
+          "results_jsonl_sha256": "81410d02417f8041cc35c27ea29192b1ff8508bdad9788c8a05e2c29cc3e8a81"
+        },
+        {
+          "start": 43008,
+          "stop": 65536,
+          "results_jsonl_sha256": "3cc952eb9c376ae3fffb7bb7f2bf2a33aa6bfe7c75ce0c7216f8dba0b21484ae"
+        }
+      ]
+    },
+    "all_bits_per_table": {
+      "source": "70789bfc050b5e5a6bec0e9bfbe8788393255bda",
+      "tables": 4096,
+      "all_flips": true,
+      "counts": {
+        "failures": 0,
+        "INCONCLUSIVE": 45072,
+        "tests": 208896,
+        "witnesses": 829350,
+        "replay_pairs": 157932,
+        "FAILED": 157932,
+        "BOUNDED_SAFE": 5892
+      },
+      "fault_effects": {
+        "unreachable_source": 12892,
+        "changed_states": 17802,
+        "changed_samples_only": 7433,
+        "unchanged_covers": 27409
+      },
+      "first_failure": {
+        "2": 16384,
+        "3": 21504,
+        "4": 12220,
+        "5": 2536,
+        "unobservable": 12892
+      },
+      "shards": [
+        {
+          "start": 0,
+          "stop": 1024,
+          "results_jsonl_sha256": "b1dd6d91ca5630ccf0d3c06d1afd7436a09ad5f4520a87e75754049ef8e19e1d"
+        },
+        {
+          "start": 1024,
+          "stop": 2048,
+          "results_jsonl_sha256": "d7adb9ab5d1a35cc51c0d16a681bcb295dc30b2999a6c9780141cc50f13dde6a"
+        },
+        {
+          "start": 2048,
+          "stop": 3072,
+          "results_jsonl_sha256": "ebe0978bc93df57e40ffc113f0b6eb062e6afad1393043ba5abf85736e831b9e"
+        },
+        {
+          "start": 3072,
+          "stop": 4096,
+          "results_jsonl_sha256": "d25884766563a410082972ac08adc12c5c207142f276c8801991c9ea92b9f694"
+        }
+      ]
+    },
+    "overlapping_faults": 4096,
+    "distinct_faults": 126976,
+    "distinct_detectable_faults": 101941
+  },
+  "ic3": {
+    "source": "5942442d580844e2199e1e6e560254ac44050e54",
+    "engine": "informal-ic3",
+    "counts": {
+      "tables": 65536,
+      "covered": 210688,
+      "unreachable": 51456,
+      "longer_than_shortest": 3584,
+      "different_lengths": 3584
+    },
+    "external_recheck": true,
+    "checker_sources": {
+      "aiger": "039ec1a2cc37d3093ac35c4b6df65336b346f409",
+      "certifaiger": "b540f0c595f07fc4e66c2f7e12de9ad97ce56888",
+      "kissat": "8af8e56f174b778aef3aa45af9f739b2a5f492c2"
+    },
+    "programs_sha256": {
+      "informal": "369fe8929c160ccad54bd179790884fce694a73528df52f2d36c78915ab5ad82",
+      "shell": "2016b29e25b82c89abda3781168b437171ae69edf0f6c5ed0ec46abb171c2d51",
+      "CERTIFAIGER": "e7c44406d8f3a76268ff9ea668ba70af97c72fa67bc2dd81ae73ae43eb78baa2",
+      "KISSAT": "2fb95884ef64ac655f0cf11167ec717b54216d55dc86bb610880ff7becf52f63",
+      "AIGSIM": "94404fbdd28540946bd4e66ad44b0bfad509b7f239514ac97bb9ecaaf5989dff",
+      "AIGSPLIT": "261a69dee5a8bad7262196b921b980a69cd3522a5c834267f7d2d810e448b39f",
+      "AIGTOCNF": "f1a262cd717951b7e7c8b46a7f6f690dfbcf7add1d9b48d18d9ad490edd88d2a",
+      "driver": "cef20e2d3e408209a741c99d6afc4e87e5321c6b6ff76f56d514c707e4bb1b65"
+    },
+    "tables_by_number_of_reached_states": {
+      "1": 4096,
+      "2": 9216,
+      "3": 20736,
+      "4": 31488
+    },
+    "lengths": [
+      {
+        "shortest": 1,
+        "bit_level": 1,
+        "rtl": 1,
+        "count": 65536
+      },
+      {
+        "shortest": 2,
+        "bit_level": 2,
+        "rtl": 2,
+        "count": 82432
+      },
+      {
+        "shortest": 2,
+        "bit_level": 3,
+        "rtl": 2,
+        "count": 3584
+      },
+      {
+        "shortest": 3,
+        "bit_level": 3,
+        "rtl": 3,
+        "count": 49056
+      },
+      {
+        "shortest": 4,
+        "bit_level": 4,
+        "rtl": 4,
+        "count": 10080
+      }
+    ],
+    "shards": [
+      {
+        "start": 0,
+        "stop": 65536,
+        "results_jsonl_sha256": "42ec777fd3b9531b6a067e5dfe6ef0658188f9ccbc324af4729cb00a23a40a92"
+      }
+    ]
+  }
+}
