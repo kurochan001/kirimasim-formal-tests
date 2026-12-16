@@ -2,6 +2,7 @@
 """Exhaustive finite-state models. States are tuples in output-port order."""
 import itertools
 
+import burst_model
 import fifo_model
 import lite_model
 import machines
@@ -37,7 +38,7 @@ PREFIX_CASES = {
 LIMITS = {"STOP_1": 1, "STOP_2": 2, "STOP_3": 3}
 # For these models only, all future behavior after the first edge is a
 # function of the current state and inputs, with legal inputs at every step.
-STATIONARY_AFTER_RESET = {"fifo_data", "lite", "timer"}
+STATIONARY_AFTER_RESET = {"fifo_data", "lite", "timer", "burst"}
 BOUND_CASES = {
     "timer_ok": ("timer", ()),
     "timer_skip": ("timer", ("SKIP_LAST",)),
@@ -103,6 +104,7 @@ def control_flags(flags):
 INPUTS = {
     "guard": ("rst_n", "sel"),
     "lite": lite_model.INPUTS,
+    "burst": burst_model.INPUTS,
     "prefix": ("rst_n", "d"),
     "timer": ("rst_n",),
     "boot": ("rst_n", "en", "d"),
@@ -124,6 +126,7 @@ INPUTS = {
 OUTPUTS = {
     "guard": ("hi", "lo"),
     "lite": lite_model.State._fields,
+    "burst": burst_model.State._fields,
     "prefix": ("first", "second", "third", "q"),
     "timer": tuple(f"q{i}" for i in range(8)),
     "boot": ("q", "valid"),
@@ -144,6 +147,7 @@ FIELDS = {top: INPUTS[top] + OUTPUTS[top] for top in INPUTS}
 ASSERTS = {
     "guard": ("ap_safe",),
     "lite": lite_model.ASSERTS,
+    "burst": burst_model.ASSERTS,
     "prefix": ("ap_reset", "ap_data"),
     "timer": ("ap_reset", "ap_last"),
     "boot": ("ap_q", "ap_valid", "ap_load", "ap_hold"),
@@ -166,6 +170,7 @@ ASSERTS = {
 COVERS = {
     "guard": (),
     "lite": lite_model.COVERS,
+    "burst": burst_model.COVERS,
     "prefix": ("cp_initial", "cp_start", "cp_data", "cp_end"),
     "timer": ("cp_before", "cp_last"),
     "boot": ("cp_00", "cp_01", "cp_10", "cp_11", "cp_rereset"),
@@ -227,6 +232,8 @@ def step(top, flags, t, inputs, state):
         return hi or (lo & sel & ("ESCAPE" in flags)), hi or sel
     if top == "lite":
         return lite_model.step(flags, inputs, state)
+    if top == "burst":
+        return burst_model.step(flags, inputs, state)
     if top == "prefix":
         r, d = inputs
         return 1, int(t >= 1), int(t >= 2), (d ^ ("INVERT_DATA" in flags)) if r else 0
@@ -318,6 +325,8 @@ def violations(top, inputs, state, new, flags=()):
         return {"ap_safe"} if all(new) else set()
     if top == "lite":
         return lite_model.violations(flags, inputs, state, new)
+    if top == "burst":
+        return burst_model.violations(flags, inputs, state, new)
     if top == "prefix":
         if not inputs[0]:
             return {"ap_reset"} if new[-1] else set()
@@ -409,6 +418,9 @@ def covers(top, t, inputs, state, flags=()):
         return
     if top == "lite":
         yield from lite_model.covers(flags, t, inputs, state)
+        return
+    if top == "burst":
+        yield from burst_model.covers(flags, t, inputs, state)
         return
     if top == "prefix":
         if not t and not inputs[0]:
@@ -536,8 +548,8 @@ def reference_depths(top, flags, depths):
     # wide65: at t=0 reset is mandatory, all covers require rst_n, and no
     # active obligation reads q. All initial words therefore have the same
     # successors and observations. Do not materialize 2**65 initial states.
-    # fifo_data and lite clear all ports and history on the mandatory first edge.
-    if top in ("wide65", "fifo_data", "lite"):
+    # The queue and bus examples clear all ports on the mandatory first edge.
+    if top in ("wide65", "fifo_data", "lite", "burst"):
         states = {(0,) * len(OUTPUTS[top])}
     else:
         states = set(assignments(OUTPUTS[top]))

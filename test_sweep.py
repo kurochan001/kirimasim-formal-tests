@@ -119,7 +119,7 @@ class Audit(unittest.TestCase):
     def test_prior_source_inventories_cannot_be_mixed(self):
         path = self.a / "summary.json"
         summary = json.loads(path.read_text())
-        for module in ("lite_model.py", "fifo_model.py"):
+        for module in ("burst_model.py", "lite_model.py", "fifo_model.py"):
             del summary["sources"][module]
             path.write_text(json.dumps(summary))
             self.assertEqual(audit([self.a], 0, 2)["tables"], 2)

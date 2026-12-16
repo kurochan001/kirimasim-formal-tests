@@ -31,8 +31,7 @@ puts "KF_LEGAL [check_assumptions -depth {sweep.DEPTH - 1}]"
 prove -property {{{GOALS}}} -time_limit 3s -total_time_limit 20s
 report -detail
 """
-SOURCES = ("proof_sweep.py", "induction.py", "sweep.py", "machines.py", "run.py", "evidence.py",
-           "oracle.py", "fifo_model.py", "lite_model.py")
+SOURCES = ("proof_sweep.py", "induction.py", *sweep.SOURCES)
 
 
 def check_cover_report(raw, log, shortest):

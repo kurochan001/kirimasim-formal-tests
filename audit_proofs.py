@@ -83,7 +83,9 @@ def audit(paths, start, stop, checker=None):
         check(meta["schema"] == "kirimasim-formal-tests/ic3-covers/1" and meta["engine"] == induction.IC3
               and meta["status"] == ("complete" if last == limit else "partial"), "unsettled IC3 results")
         current = (meta["sources"], meta["programs_sha256"])
-        check(set(current[0]) == set(proof_sweep.SOURCES)
+        # The first IC3 sweeps predate burst_model.py.
+        sources = set(proof_sweep.SOURCES)
+        check(set(current[0]) in (sources, sources - {"burst_model.py"})
               and set(current[1]) == {"informal", "shell", "driver", *induction.TOOLS}
               and all(re.fullmatch("[a-f0-9]{64}", h) for group in current for h in group.values())
               and current[1]["driver"] == induction.DRIVER_SHA256, "wrong fingerprint inventory")

@@ -17,6 +17,8 @@ import run
 
 DEPTH = 6
 COUNT = 4 ** 8
+SOURCES = ("run.py", "evidence.py", "oracle.py", "machines.py", "sweep.py",
+           "fifo_model.py", "lite_model.py", "burst_model.py")
 
 
 def designs(index):
@@ -106,9 +108,7 @@ def main():
     summary = dict(start=options.start, stop=options.stop, seconds=options.seconds,
                    started_utc=datetime.now(timezone.utc).isoformat(),
                    sha256={k: digest(path) for k, path in binaries.items()},
-                   sources={name: digest(run.ROOT / name) for name in
-                            ("run.py", "evidence.py", "oracle.py", "fifo_model.py", "lite_model.py",
-                             "machines.py", "sweep.py")})
+                   sources={name: digest(run.ROOT / name) for name in SOURCES})
     root.mkdir(parents=True)
     counts = Counter()
     next_index = options.start

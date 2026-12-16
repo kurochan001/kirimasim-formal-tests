@@ -99,6 +99,15 @@ class Archive(unittest.TestCase):
                 audit_proofs.audit([path], 0, 1)
             with patch("audit_proofs.verify_bundle", return_value=counts):
                 self.assertEqual(audit_proofs.audit([path], 0, 1)["counts"], counts)
+                before_burst = summary["sources"].copy()
+                del before_burst["burst_model.py"]
+                meta.write_text(json.dumps(summary | {"sources": before_burst}))
+                self.assertEqual(audit_proofs.audit([path], 0, 1)["counts"], counts)
+                del before_burst["lite_model.py"]
+                meta.write_text(json.dumps(summary | {"sources": before_burst}))
+                with self.assertRaisesRegex(ValueError, "fingerprint"):
+                    audit_proofs.audit([path], 0, 1)
+                meta.write_text(json.dumps(summary))
                 for shards, stop in [([path], 2), ([path, path], 1)]:
                     with self.assertRaises(ValueError):
                         audit_proofs.audit(shards, 0, stop)

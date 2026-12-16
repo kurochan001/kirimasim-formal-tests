@@ -19,6 +19,7 @@ SUITES = {
     "extended": ("run.py", "--extended"),
     "fifo": ("run.py", "--fifo"),
     "bus": ("run.py", "--bus"),
+    "burst": ("run.py", "--burst"),
     "reset": ("run.py", "--reset"),
     "bounds": ("run.py", "--bounds"),
     "prefix": ("run.py", "--prefix"),

@@ -9,6 +9,7 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+import burst_model
 import fifo_model
 import lite_model
 import machines
@@ -188,6 +189,7 @@ MATRICES = {
     "extended": (CASES | EXTRA_CASES, (2, 3, 4, 5)),
     "fifo": (fifo_model.CASES, (2, 3, 4, 5, 6, 8, 9, 10)),
     "bus": (lite_model.CASES, (3, 4, 5, 6, 7, 12)),
+    "burst": (burst_model.CASES, (2, 3, 4, 5, 12)),
     "reset": (RESET_CASES, (2, 3, 4, 5)),
     "bounds": (BOUND_CASES, (254, 255, 256)),
     "prefix": (PREFIX_CASES, (2, 3, 4, 5)),
@@ -293,6 +295,7 @@ def main():
         ("extended", "add depth 4 and register/edge cases"),
         ("fifo", "compare FIFO data and ordering"),
         ("bus", "compare write pairing, delayed responses and read snapshots"),
+        ("burst", "compare read burst order, IDs, stalls and last beats"),
         ("reset", "check all power-up states and replay reset failures"),
         ("bounds", "check the last observable sample at the maximum depth"),
         ("prefix", "check earlier evidence when assumptions later conflict"),
