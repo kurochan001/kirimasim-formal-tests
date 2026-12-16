@@ -99,7 +99,8 @@ class Regression(unittest.TestCase):
         # Capture the generated simulator inputs without claiming a real SVA replay.
         top, flags = run.EXTRA_CASES["edge_reset"]
         frames = [(0, 0, 1, 1), (1, 1, 0, 0), (0, 0, 1, 1), (0, 0, 0, 1)]
-        with tempfile.TemporaryDirectory() as tmp, patch("run.subprocess.run") as sim:
+        with tempfile.TemporaryDirectory() as tmp, patch("run.subprocess.run") as sim, \
+                patch("run.check_sim_wave") as check_wave:
             parent = Path(tmp)
             source = run.source_for(top, flags)
             line = next(i for i, s in enumerate(source.splitlines(), 1) if "ap_reset:" in s)
@@ -107,6 +108,7 @@ class Regression(unittest.TestCase):
             sim.side_effect = [subprocess.CompletedProcess([], 1, "", diagnostic),
                                subprocess.CompletedProcess([], 0, "", "")]
             run.replay("sim", parent, source, top, frames, "ap_reset")
+            self.assertEqual([c.kwargs["mutant"] for c in check_wave.call_args_list], [True, False])
             mutant, control = parent / "mutant", parent / "control"
             tb = (mutant / "tb.sv").read_text()
             self.assertEqual(tb, (control / "tb.sv").read_text())

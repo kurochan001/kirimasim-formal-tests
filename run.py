@@ -9,7 +9,7 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from evidence import check, native_rows, native_signals, unique_keys, vcd_rows
+from evidence import check, check_sim_wave, native_rows, native_signals, unique_keys, vcd_rows
 from oracle import (ASSERTS, CASES, COVERS, EXTRA_CASES, FIELDS, INPUTS, OUTPUTS, VECTOR_CASES,
                     WIDTHS, assertions, assumptions, control_flags, covers, legal, reference,
                     step, violations, width as bit_width)
@@ -150,6 +150,8 @@ def replay(sim, parent, source, top, frames, goal, flags=()):
             check_failures(res.stderr, content, top, frames, goal, flags)
         else:
             check("Assertion failed" not in res.stderr, "unexpected control failure")
+        check_sim_wave(where / "trace.vcd", top, flags if code else control_flags(flags),
+                       frames, mutant=bool(code))
 
 
 def matrix(extended, vectors=False):

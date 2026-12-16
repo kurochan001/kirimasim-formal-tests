@@ -33,8 +33,8 @@ flowchart TD
     N -->|report.json と trace| C
     O["Python で状態と入力を全列挙"] -->|期待値| C
     C -->|反例の入力列| S["kirimasim で4値再生"]
-    S --> M["不具合版で違反時刻を確認"]
-    S --> G["正常版で違反がないことを確認"]
+    S --> M["不具合版の違反ラベル・時刻と波形を確認"]
+    S --> G["正常版の波形と違反がないことを確認"]
 ```
 
 [InFormal フォーク](https://github.com/kurochan001/kirimasim-formal)と[独自版](https://github.com/kurochan001/kirimasim-formal-native)が、それぞれ別の反例を返しても構いません。[参照モデル](oracle.py)が仮定、状態遷移、該当する違反・到達を1サンプルずつ検算します。[kirimasim](https://github.com/kurochan001/kirimasim) による再生では、反例ごとに不具合版と正常版へ同じ入力を与えます。

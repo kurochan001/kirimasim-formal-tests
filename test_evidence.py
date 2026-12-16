@@ -138,3 +138,101 @@ class Evidence(unittest.TestCase):
         (self.folder / "report.json").write_text(data)
         with self.assertRaisesRegex(ValueError, "duplicate JSON"):
             run.inspect(self.folder, "native", "irq", (), 2, "BOUNDED_SAFE", {"cp_both": 1})
+
+
+# The testbench and DUT have separate clock symbols. The final falling edge
+# may reach only tb before $finish. count loses its value on the third edge.
+SIM_VCD = """$timescale
+ 1 ps
+$end
+$scope module tb $end
+$var reg 1 ! clk $end
+$scope module dut $end
+$var wire 1 % clk $end
+$var wire 1 & rst_n $end
+$var wire 1 ' en $end
+$var reg 2 ( count [1:0] $end
+$var reg 1 ) at_start $end
+$upscope $end
+$upscope $end
+$enddefinitions $end
+#0
+$dumpvars
+0!
+0%
+0&
+0'
+bx (
+1)
+$end
+#5000
+1!
+1%
+b0 (
+0)
+#10000
+0!
+0%
+1&
+1'
+#15000
+1!
+1%
+b1 (
+#20000
+0!
+0%
+0'
+#25000
+1!
+1%
+b0 (
+#30000
+0!
+0%
+#35000
+1!
+1%
+#40000
+0!
+"""
+
+
+class SimulationWave(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.path = Path(tmp.name) / "trace.vcd"
+        self.frames = [(0, 0, 3), (1, 1, 0), (1, 0, 1), (1, 0, 0)]
+
+    def verify(self, data, mutant=True):
+        self.path.write_text(data)
+        flags = ("LOSE_HOLD",) if mutant else ()
+        run.check_sim_wave(self.path, "counter2", flags, self.frames, mutant=mutant)
+
+    def test_uninitialized_sample_and_control(self):
+        self.verify(SIM_VCD)
+        self.verify(SIM_VCD + "0%\n")
+        self.verify(SIM_VCD.replace("b1 (", "b01 ("))
+        control = SIM_VCD.replace("#25000\n1!\n1%\nb0 (", "#25000\n1!\n1%")
+        self.verify(control, mutant=False)
+        with self.assertRaisesRegex(ValueError, "state"):
+            self.verify(control)
+        with self.assertRaisesRegex(ValueError, "state"):
+            self.verify(SIM_VCD, mutant=False)
+
+    def test_corrupted_replay(self):
+        for old, new in [
+            ("1 ps", "1 ns"), ("#5000", "#4999"), ("1%", "0%"), ("#40000", "#45000"),
+            ("#40000\n0!", ""), ("#40000", "#40000\n1&"), ("0'", "1'"),
+            ("bx (", "b0 ("), ("bx (", ""), ("b1 (", "bx ("), ("b1 (", "b001 ("),
+            ("b1 (", "b10 ("), ("#20000", "#20000\nb0 ("), ("#15000", "#15000\n0'"),
+            ("0)", "1)"), ("[1:0]", "[0:1]"), ("module dut", "module other"),
+        ]:
+            with self.subTest(change=(old, new)), self.assertRaises(ValueError):
+                self.verify(SIM_VCD.replace(old, new))
+        with self.assertRaises(ValueError):
+            self.verify(SIM_VCD + "#45000\n1%\n")
+        self.frames[-1] = (1, 0, 1)
+        with self.assertRaisesRegex(ValueError, "witness"):
+            self.verify(SIM_VCD)
