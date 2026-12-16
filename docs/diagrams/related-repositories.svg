@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="590" viewBox="0 0 960 590" role="img" aria-labelledby="title desc" lang="en"
+     font-family="Helvetica Neue, Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" font-size="18" fill="#19334a">
+  <title id="title">How kirimasim-formal-tests uses the other repositories</title>
+  <desc id="desc">The suite draws on the handbook and UNR build instructions. It runs the fork, native checker and simulator. Direct integration with kirima-meta and kirimasim-regress is future work.</desc>
+  <style>
+    .bold { font-weight: 700; font-size: 21px }
+    .small { font-size: 16px; fill: #435b70 }
+    .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace }
+    .white { fill: #fff }
+    .teal { fill: #00695e }
+    .blue { fill: #214fb4 }
+    .line { fill: none; stroke: #425f78; stroke-width: 2.5; stroke-linejoin: round }
+  </style>
+  <rect width="960" height="590" rx="16" fill="#f5f8fc"/>
+  <g text-anchor="middle">
+    <rect x="24" y="22" width="381" height="86" rx="12" fill="#fff" stroke="#8da2ba"/>
+    <text x="214" y="55" class="bold">lsi-verification-handbook</text>
+    <text x="214" y="86" class="small">Reference designs for FIFO and bus tests</text>
+    <rect x="555" y="22" width="381" height="86" rx="12" fill="#fff" stroke="#8da2ba"/>
+    <text x="745" y="55" class="bold">kirimasim-unr</text>
+    <text x="745" y="86" class="small">Build instructions for proof checkers</text>
+
+    <path class="line" stroke-dasharray="6 5" d="M214 108v25h96v22 M745 108v25h-95v22"/>
+    <path fill="#425f78" d="M302 151h16l-8 12z M642 151h16l-8 12z"/>
+    <rect x="178" y="163" width="604" height="96" rx="14" fill="#16354f"/>
+    <text x="480" y="202" class="white" style="font-size:26px;font-weight:700">kirimasim-formal-tests</text>
+    <text x="480" y="235" class="white">Shared RTL, expected results and evidence checks</text>
+
+    <path class="line" d="M480 259v63 M167 322v-32h626v32"/>
+    <path fill="#425f78" d="M159 318h16l-8 12z M472 318h16l-8 12z M785 318h16l-8 12z"/>
+    <g stroke-width="1.5">
+      <rect x="24" y="330" width="286" height="124" rx="12" fill="#ebf1ff" stroke="#7092cf"/>
+      <rect x="337" y="330" width="286" height="124" rx="12" fill="#ebf1ff" stroke="#7092cf"/>
+      <rect x="650" y="330" width="286" height="124" rx="12" fill="#dff5ef" stroke="#55a89c"/>
+    </g>
+    <text x="167" y="365" class="bold blue">kirimasim-formal</text>
+    <text x="480" y="365" class="bold blue">kirimasim-formal-native</text>
+    <text x="793" y="365" class="bold teal">kirimasim</text>
+    <text x="167" y="399">InFormal fork</text>
+    <text x="480" y="399">Native checker</text>
+    <text x="793" y="399">Four-state simulator</text>
+    <text x="167" y="430" class="small mono">svlang + CaDiCaL</text>
+    <text x="480" y="430" class="small mono">slang + Z3</text>
+    <text x="793" y="430" class="small">Replay on both circuit versions</text>
+  </g>
+  <path class="line" d="M40 488h48"/>
+  <path fill="#425f78" d="M87 481v14l11-7z"/>
+  <path class="line" d="M314 488h48" stroke-dasharray="6 5"/>
+  <path fill="#425f78" d="M361 481v14l11-7z"/>
+  <text x="110" y="494" class="small">Standard regression</text>
+  <text x="386" y="494" class="small">Design reference or optional test</text>
+  <rect x="24" y="520" width="912" height="50" rx="10" fill="#e5edf6"/>
+  <text x="480" y="552" text-anchor="middle">Future integration   ·   Track revisions in kirima-meta and send results to kirimasim-regress</text>
+</svg>

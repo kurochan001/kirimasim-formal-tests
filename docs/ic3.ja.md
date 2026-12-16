@@ -1,5 +1,7 @@
 # 4状態の到達可能性と IC3 の証明書
 
+[English](ic3.md) · [README](../README.ja.md) · [資料案内](README.ja.md) · [入門実習](getting-started.ja.md) · [用語集](glossary.ja.md) · [FAQ](faq.ja.md)
+
 [生成試験](machines.ja.md)の各表について、リセット後に4状態のどこへ到達できるかを調べます。対象は1ビットのレジスタ2本で表した正常版 `split_fsm` です。初回に同期リセットを仮定し、以後は再リセットを許します。検査対象は4つの cover です。2つの assert はこの実験では実行せず、通常の生成試験で扱います。
 
 ## 有界検査との関係

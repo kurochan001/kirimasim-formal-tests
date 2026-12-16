@@ -1,52 +1,58 @@
 # kirimasim-formal-tests
 
+[日本語](README.ja.md)
+
+[Your first counterexample](docs/getting-started.md) · [Documentation guide](docs/README.md) · [Glossary](docs/glossary.md) · [FAQ](docs/faq.md)
+
 [![Formal regression](https://github.com/kurochan001/kirimasim-formal-tests/actions/workflows/regression.yml/badge.svg?branch=main)](https://github.com/kurochan001/kirimasim-formal-tests/actions/workflows/regression.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue)](LICENSE)
 
-同じ SystemVerilog 回路を2つの検証器に渡し、**どの入力で、何サイクル目に、どのプロパティが破れるか**を調べます。Python で仕様から期待値を求め、検証器が返した反例を kirimasim で再生します。
+We give the same SystemVerilog design to two formal checkers and ask **which inputs break which property, and on which cycle?** A Python model derives expected results from the specification. The kirimasim simulator replays each counterexample.
 
-[まず試す](#まず試す) ・ [関連リポジトリ](#関連リポジトリ) ・ [検証結果](docs/results.ja.md) ・ [用語集](docs/glossary.ja.md) ・ [FAQ](docs/faq.ja.md) ・ [開発引き継ぎ](HANDOFF.md)
+[Quick start](#quick-start) · [Related repositories](#related-repositories) · [Results](docs/results.md) · [Developer handoff](HANDOFF.md)
 
-## まず試す
+## Quick start
 
-リポジトリのルートで実行します。最初の2コマンドには Linux または macOS、Bash、Python 3.10 以上の標準ライブラリを使います。検証器のビルドは後からでも構いません。
+New to formal verification? [Follow an interrupt circuit for three clock edges](docs/getting-started.md) to learn how to read a counterexample.
+
+Run these commands from the repository root on Linux or macOS. They require Bash and Python 3.10 or later with its standard library. You can build the checkers later.
 
 ```bash
 ./check.sh --self-test
 python3 run.py --extended --depths 3..4 --plan
 ```
 
-`--plan` は、指定した条件で期待する判定と最初の観測時点を表示します。例えば立ち上がり検出器の不具合版 `edge_repeat` では、次の2行に注目してください。
+`--plan` prints the expected verdict and first sample for each observed event. Look for these two lines for `edge_repeat`, a faulty rising edge detector.
 
 ```text
 edge_repeat       3    BOUNDED_SAFE    cp_flush=2 cp_high=2
 edge_repeat       4    FAILED          ap_quiet=3 cp_flush=2 cp_high=2
 ```
 
-深さ3の観測範囲はサンプル0〜2です。深さ4にすると、パルスが下がるはずのサンプル3で違反が見えます。[タイミング図と15条件の判定表](docs/regression.ja.md)でこの例を追えます。
+Depth 3 covers samples 0 through 2. Depth 4 includes sample 3, when the pulse should have gone low. See the [timing diagram and all 15 cases](docs/regression.md).
 
-| 次にしたいこと | 入口 |
+| Next task | Where to start |
 |---|---|
-| 両検証器とシミュレータを使う | [実行ファイルを指定](#ビルド済みの検証器を使う)して `./check.sh --all runs/ci-local` |
-| FIFO やバスの期待値を見る | [試験群の一覧](#回帰の規模)から選び、例えば `python3 run.py --fifo --plan` |
-| 以前の実行を検算する | [保存した結果の再検査](#保存した結果を再検査する) |
-| 判定の意味や対応範囲を調べる | [用語集](docs/glossary.ja.md) ・ [共通仕様 0.2](docs/spec.ja.md) ・ [0.3 案](docs/spec-0.3.ja.md) |
+| Run both checkers and the simulator | [Set the executable paths](#use-prebuilt-tools) and run `./check.sh --all runs/ci-local` |
+| Preview a FIFO or bus test | Pick a [suite](#regression-scope) and try a command such as `python3 run.py --fifo --plan` |
+| Audit a previous run | [Recheck saved results](#recheck-saved-results) |
+| Understand the verdicts and supported features | [Glossary](docs/glossary.md) · [Shared specification 0.2](docs/spec.md) · [Draft 0.3](docs/spec-0.3.md) |
 
-## 検証の流れ
+## How the checks work
 
-[![共通の回路を両検証器に渡し、各方式の判定と証拠を Python の期待値と照合する。反例ごとに同じ入力を正常版と不具合版で再生する。](docs/diagrams/verification-flow.ja.svg)](docs/diagrams/verification-flow.ja.svg)
+[![Two checkers read one design. Python checks each verdict and witness. The same counterexample drives the correct and faulty circuits.](docs/diagrams/verification-flow.svg)](docs/diagrams/verification-flow.svg)
 
-両方式が別の反例を返しても構いません。[参照モデル](oracle.py)に沿って仮定、状態遷移、違反・到達を1サンプルずつ検算します。**意図して入れた不具合を期待どおり検出すれば、その試験は合格**です。[判定と合否の違い](docs/faq.ja.md#failed-でも回帰が合格するのはなぜですか)も参照してください。
+The checkers can return different counterexamples. We check the assumptions, state transitions and violations or cover hits against the [reference model](oracle.py) sample by sample. **A test passes when the checker catches an intentional fault as expected.** See [why FAILED can pass a test](docs/faq.md#why-can-a-test-pass-with-failed).
 
-## 関連リポジトリ
+## Related repositories
 
-[![このリポジトリが呼び出す2つの検証器と kirimasim、参考にした教材、証明検査器の準備、今後の連携先](docs/diagrams/related-repositories.ja.svg)](docs/related-repositories.ja.md)
+[![Two checkers and kirimasim run in the standard suite. The handbook and UNR supply examples and build instructions.](docs/diagrams/related-repositories.svg)](docs/related-repositories.md)
 
-通常回帰では [InFormal フォーク](https://github.com/kurochan001/kirimasim-formal) と [独自版](https://github.com/kurochan001/kirimasim-formal-native) に同じ回路を渡し、[kirimasim](https://github.com/kurochan001/kirimasim) で反例を再生します。[各リポジトリの役割と受け渡すファイル](docs/related-repositories.ja.md)に、教材、UNR、regress、kirima-meta との関係もまとめました。
+The standard regression sends identical designs to the [InFormal fork](https://github.com/kurochan001/kirimasim-formal) and the [native checker](https://github.com/kurochan001/kirimasim-formal-native), then replays counterexamples in [kirimasim](https://github.com/kurochan001/kirimasim). See [repository roles and file exchange](docs/related-repositories.md) for the handbook, UNR, regress and kirima-meta.
 
-### ビルド済みの検証器を使う
+### Use prebuilt tools
 
-各リポジトリをこのリポジトリと同じ親ディレクトリに置く場合の例です。各リポジトリの手順で [固定版](versions.json) をビルドしてください。ローカルでは指定した実行ファイルをそのまま使います。
+This example assumes sibling checkouts. Build the [pinned revisions](versions.json) using the instructions in each repository. Local runs use the executables you specify.
 
 ```bash
 export INFORMAL="$PWD/../kirimasim-formal/target/release/kirimasim-formal"
@@ -55,82 +61,82 @@ export KIRIMASIM="$PWD/../kirimasim/build/src/driver/kirimasim"
 ./check.sh --all runs/ci-local
 ```
 
-| 環境変数 | `check.sh` で省略したとき | 注意点 |
+| Variable | Default in `check.sh` | Details |
 |---|---|---|
-| `INFORMAL` | 上の例と同じ相対位置 | 同じディレクトリに上流の `informal` も必要 |
-| `NATIVE` | 上の例と同じ相対位置 | ビルド場所が異なるときはパスを変更 |
-| `KIRIMASIM` | 個別の有界検査では再生を省略 | `--all` は4値再生が必須 |
+| `INFORMAL` | Same relative location as above | Keep upstream `informal` in the same directory |
+| `NATIVE` | Same relative location as above | Adjust for a different build directory |
+| `KIRIMASIM` | Skip replay in individual bounded suites | `--all` requires four-state replay |
 
-出力先は新しいディレクトリを指定します。省略すると `runs/` 以下に毎回新しい名前を作ります。全体の合否は `runs/ci-local/summary.md`、実行ファイルの SHA-256 は `runs/ci-local/summary.json` で確認できます。
+Choose a new output directory or let the script generate a name under `runs/`. Check the overall outcome in `runs/ci-local/summary.md` and executable SHA-256 hashes in `runs/ci-local/summary.json`.
 
-## 回帰の規模
+## Regression scope
 
-2026年12月16日の [Linux CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/49773650383) で単体試験112件と通常の10試験群が通り、macOS でも件数が一致しました。試験範囲ごとの[実測と再現手順](docs/results.ja.md)を掲載しています。下表の検査範囲には重複があります。
+On December 16, 2026, [Linux CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/49773650383) passed 112 unit tests and all 10 standard suites. Counts matched on macOS. The [measurements and reproduction steps](docs/results.md) cover several overlapping campaigns.
 
-| 範囲 | 確認した内容 |
+| Scope | Checks performed |
 |---|---|
-| 通常の `--all` | 有界検査782件、独自版の多ビット拒否100件、上流シェルの階層調査12件 |
-| [全深さ](docs/results.ja.md#すべての深さで照合した結果) | 80条件 × 深さ2〜256 × 2方式。固定版と比較用の版で各40,800件 |
-| [状態機械](docs/machines.ja.md) | 全65,536表で各1か所を変更して393,216実行。先頭4,096表の各16か所で208,896実行 |
-| [IC3 の証明と到達例](docs/ic3.ja.md) | 全65,536表 × 4状態。トレース210,688件、不変条件51,456件を外部で検査 |
+| Standard `--all` | 782 bounded checks, 100 native vector rejections, 12 upstream hierarchy probes |
+| [All depths](docs/results.md#all-depths) | 80 cases × depths 2–256 × 2 backends. 40,800 runs each for the pinned and comparison builds |
+| [State machines](docs/machines.md) | 393,216 runs with one bit flipped per table across 65,536 tables. 208,896 runs with every bit flipped individually in the first 4,096 tables |
+| [IC3 proofs and witnesses](docs/ic3.md) | 65,536 tables × 4 states. External checks of 210,688 traces and 51,456 invariants |
 
-### 個別の試験を選ぶ
+### Choose an individual suite
 
-次の表の再生数は `KIRIMASIM` を指定した場合の値です。1組につき正常版と不具合版を各1回再生します。初期の42実行は拡張回帰に含まれ、`--all` では1回だけ数えます。
+Replay counts assume `KIRIMASIM` is set. A pair runs the faulty and correct designs once each. The extended suite includes the 42 initial runs, which count only once in `--all`.
 
-| コマンド | 回路と条件 | 深さ | 両方式の合計 | 期待する証拠 | 再生する反例 |
+| Command | Cases | Depths | Runs across both checkers | Witnesses | Replay pairs |
 |---|---|---|---:|---:|---:|
-| `./check.sh` | IRQ・1段バッファの7条件 | 2・3・5 | 42実行 | 26件 | 6組 |
-| `./check.sh --extended` | [書き込みレジスタ・立ち上がり検出器を含む15条件](docs/regression.ja.md) | 2・3・4・5 | 120実行 | 164件 | 36組 |
-| `./check.sh --fifo` | [1ビットデータ、1段・3段の FIFO の11条件](docs/fifo.ja.md) | 2・3・4・5・6・8・9・10 | 176実行 | 752件 | 78組 |
-| `./check.sh --bus` | [バスの独立受付と応答遅延0・2の14条件](docs/bus.ja.md) | 3・4・5・6・7・12 | 168実行 | 1,272件 | 72組 |
-| `./check.sh --burst` | [読み出しバーストの応答順と最終ビートの7条件](docs/burst.ja.md) | 2・3・4・5・12 | 70実行 | 362件 | 34組 |
-| `./check.sh --reset` | [電源投入時の全4状態とリセット漏れの5条件](docs/reset.ja.md) | 2・3・4・5 | 40実行 | 232件 | 40組 |
-| `./check.sh --bounds` | [深さ上限で初めて違反が見えるカウンターの2条件](docs/bounds.ja.md) | 254・255・256 | 12実行 | 12件 | 2組 |
-| `./check.sh --prefix` | [途中で仮定が矛盾する場合を含む6条件](docs/prefix.ja.md) | 2・3・4・5 | 48実行 | 132件 | 12組 |
+| `./check.sh` | 7 interrupt and single-entry buffer cases | 2, 3, 5 | 42 | 26 | 6 |
+| `./check.sh --extended` | [15 including a register and edge detector](docs/regression.md) | 2, 3, 4, 5 | 120 | 164 | 36 |
+| `./check.sh --fifo` | [11 with one-bit data and 1 or 3 entries](docs/fifo.md) | 2, 3, 4, 5, 6, 8, 9, 10 | 176 | 752 | 78 |
+| `./check.sh --bus` | [14 with independent channels and delays of 0 or 2](docs/bus.md) | 3, 4, 5, 6, 7, 12 | 168 | 1,272 | 72 |
+| `./check.sh --burst` | [7 for read ordering and the final beat](docs/burst.md) | 2, 3, 4, 5, 12 | 70 | 362 | 34 |
+| `./check.sh --reset` | [5 covering four power-up states and missing resets](docs/reset.md) | 2, 3, 4, 5 | 40 | 232 | 40 |
+| `./check.sh --bounds` | [2 for a counter at the depth limit](docs/bounds.md) | 254, 255, 256 | 12 | 12 | 2 |
+| `./check.sh --prefix` | [6 including assumptions that become inconsistent](docs/prefix.md) | 2, 3, 4, 5 | 48 | 132 | 12 |
 
-通常回帰では上の `--extended` から `--prefix` までの7試験群に、次の3試験群を加えます。
+The standard regression runs the seven suites from `--extended` through `--prefix` and the three below.
 
-### 検証器ごとの対応範囲を調べる
+### Check feature support
 
-| 試験 | 確認できること |
+| Suite | What it checks |
 |---|---|
-| [多ビット](docs/vectors.ja.md) · `--vectors` | 加算器、カウンター、FIFO の占有数、符号拡張、添字の方向、部分更新、65ビットの桁上がり。フォークの有界検査100件と独自版の拒否試験100件を分けて集計し、証拠269件、再生34組を確認します。 |
-| [状態機械](docs/machines.ja.md) | 同じ遷移表を2ビットのレジスタと1ビットのレジスタ2本で表し、各状態への最短距離と1ビットの故障を調べます。CI は8表を使います。 |
-| [階層ラベル](docs/hierarchy.ja.md) | 上流シェルで、子回路の同名ラベルをインスタンスごとに検査します。両 CLI は階層ラベルに未対応です。 |
+| [Vectors](docs/vectors.md) · `--vectors` | Addition, counting, FIFO occupancy, sign extension, index direction, partial updates and a 65-bit carry. 100 bounded checks on the fork and 100 separate native rejection tests, with 269 witnesses and 34 replay pairs. |
+| [State machines](docs/machines.md) | Compare a two-bit register with two single-bit registers, shortest distances and single-bit faults. CI uses eight tables. |
+| [Hierarchical labels](docs/hierarchy.md) | The upstream shell distinguishes identical labels in child instances. Both CLIs lack hierarchical label support. |
 
-多ビット試験の FIFO は、満杯時の同時要求で1件入れ替えます。データ試験では同じ条件で読み出しだけを受け付けます。
+With simultaneous requests when full, the vector FIFO replaces one item. The FIFO data test accepts only the read.
 
-### 帰納法と証明書を試す
+### Try induction and certificates
 
-[任意実行の帰納法・IC3 試験](docs/induction.ja.md)では、1段の帰納検査が到達不能な状態から失敗する例を使い、2段の証明とリセット後の実反例を区別します。上流シェルが出した証明書と反例は別途ビルドした検査器で確認します。両 CLI の判定は有界のままです。この試験は `--all` の集計には入りません。
+The [optional induction and IC3 experiment](docs/induction.md) contrasts a one-step failure from an unreachable state, a two-step proof and a real counterexample after reset. Separately built tools check the upstream shell's certificates and counterexamples. Both CLIs still report bounded results. `--all` excludes these experiments.
 
-[状態機械の到達可能性と証明書](docs/ic3.ja.md)では、各状態に到達するトレースと、到達できない状態に対する不変条件を IC3 で求めます。各表の設計、モデル、検査結果を ZIP に保存し、あとから証明書を再検査できます。
+[State reachability and certificates](docs/ic3.md) uses IC3 to obtain traces for reachable states and invariants for unreachable states. ZIP archives retain the design, models and results for each table so you can recheck the certificates.
 
-[証明した性質の前提を確かめる試験](docs/vacuity.ja.md)では、FIFO とバスの各 assert に対し、前提を満たす経路があるかを別に調べます。1段 FIFO は全 cover に到達しても、2件目の移動を検査する前提には到達できません。
+[Checking antecedents](docs/vacuity.md) asks whether each FIFO and bus assertion can trigger. The one-entry FIFO reaches every cover but can never trigger the rule for moving a second item.
 
-### GitHub Actions で実行する
+### Run on GitHub Actions
 
-[Formal regression](https://github.com/kurochan001/kirimasim-formal-tests/actions/workflows/regression.yml) の **Run workflow** から実行できます。`main` に試験コード、RTL、`versions.json`、`docs/baseline.json`、`docs/spec-0.3.ja.md`、ワークフローのいずれかの変更をプッシュした場合も、両検証器とシミュレータをビルドして `./check.sh --all` を実行します。保存後に JUnit がある8試験群を再検査します。プルリクエストでは Python の単体試験を実行します。
+Select **Run workflow** in [Formal regression](https://github.com/kurochan001/kirimasim-formal-tests/actions/workflows/regression.yml). Pushes to `main` that change Python code, RTL, `check.sh`, `versions.json`, `docs/baseline.json`, `docs/spec-0.3.ja.md` or the workflow also build both checkers and the simulator, run `./check.sh --all` and audit the eight suites with JUnit reports. Pull requests run the Python unit tests.
 
-## 結果を調べる
+## Inspect results
 
-`--all` の場合は全体の出力先の下に `extended/` などの試験群別ディレクトリがあります。例えば `runs/ci-local/extended/edge_repeat-d4/native/report.json` には、冒頭の例を独自版で検査した実際の結果が入ります。
+`--all` creates a directory for each suite, such as `extended/`. For the opening example, look in `runs/ci-local/extended/edge_repeat-d4/native/report.json` for the native result.
 
-| 出力先 | 確認できること |
+| Output | Contents |
 |---|---|
-| `summary.md`、`summary.json`（全体） | 試験群ごとの合否と件数。個別試験が失敗しても後続の試験を実行します。 |
-| `summary.json`（個別） | 合否、期待値、最初の違反・到達サンプル、終了値、証拠数、再生数、エラー |
-| `junit.xml` | 条件・方式・深さ別の合否 |
-| `条件名-d深さ/design.sv` | 不具合や仮定の切り替えを埋め込んだ共通入力 |
-| `条件名-d深さ/informal/report.json`、`条件名-d深さ/native/report.json` | 実際の判定とプロパティ別の結果。フォークは `work/*.vcd`、独自版は JSON 内の `trace` に証拠を保存します。 |
-| 各方式の `mutant/`、`control/`（複数の違反ではラベル別） | 再生時のテストベンチ、ログ、波形 |
+| Top-level `summary.md` and `summary.json` | Counts and outcomes by suite. Later suites continue after a failure. |
+| Per-suite `summary.json` | Outcome, expectation, first violation or cover hit, exit code, witness count, replays and errors |
+| `junit.xml` | Results for each case, backend and depth |
+| `CASE-dN/design.sv` | Common input including fault and assumption switches |
+| `CASE-dN/informal/report.json` and `CASE-dN/native/report.json` | Verdict and per-property results. The fork writes witnesses in `work/*.vcd` and the native checker embeds `trace` in JSON. |
+| `mutant/` and `control/` under each backend, grouped by label for multiple violations | Replay testbench, logs and waves |
 
-[反例を読む例と切り分け手順](docs/regression.ja.md)では、深さの境界、過剰な仮定、`INCONCLUSIVE` の読み方も扱います。ログと波形には設計情報が含まれるため、`runs/` は Git の追跡対象外です。
+The [counterexample walkthrough](docs/regression.md) covers depth boundaries, excessive assumptions and `INCONCLUSIVE`. Logs and waves may contain design data. Git ignores `runs/`.
 
-### 保存した結果を再検査する
+### Recheck saved results
 
-両検証器とシミュレータを使って保存した結果は、同じ試験コードと Python だけで再検査できます。
+For saved runs with both checkers and the simulator, you only need Python and the matching test code.
 
 ```bash
 python3 audit_results.py extended runs/ci-local/extended
@@ -139,10 +145,10 @@ python3 audit_results.py bus runs/ci-local/bus --summary-only
 python3 audit_sweep.py --stop 8 runs/ci-local/machines
 ```
 
-[audit_results.py](audit_results.py) は期待値を計算し直し、集計、JUnit、入力 RTL、プロパティ単位の報告と証拠、再生用 RTL とテストベンチ、診断、両波形を照合します。多ビットの拒否例では終了値の記録、拒否理由、報告がないことを確認します。`--summary-only` は集計と JUnit だけを検査します。別の深さを指定した実行は[同じ区間を指定](docs/bounds.ja.md)してください。生成試験の集計には [audit_sweep.py](docs/machines.ja.md) を使います。
+[audit_results.py](audit_results.py) recomputes expectations and checks summaries, JUnit, input RTL, per-property reports and witnesses, replay RTL and testbenches, diagnostics and both waveforms. For vector rejections it checks the recorded exit code, reason and absence of a verdict. `--summary-only` checks just the summary and JUnit. Match [custom depths](docs/bounds.md) to the saved run. Use [audit_sweep.py](docs/machines.md) for generated cases.
 
-## 開発範囲
+## Scope and license
 
-両方式で照合済みの範囲は単一クロック、各信号が1ビットの同期回路です。有界検査で反例がない場合も、指定した深さより先は未確認です。[初期の検証記録](docs/validation.ja.md)と[現在の検証結果](docs/results.ja.md)を分けて保存しています。多ビットや非有界証明の計画は[共通仕様](docs/spec.ja.md)、開発時の注意点は[引き継ぎ](HANDOFF.md)にまとめています。
+Both checkers have been cross-checked on single-clock synchronous designs with one bit per signal. A bounded result leaves later samples open. We keep [initial validation](docs/validation.md) and [current results](docs/results.md) separately. See the [specification](docs/spec.md) for vectors and unbounded proofs, and the [handoff](HANDOFF.md) for development notes.
 
-本リポジトリの新規部分は [Apache-2.0 WITH LLVM-exception](LICENSE) です。外部エンジンのソースと実行ファイルは含みません。
+New work in this repository uses [Apache-2.0 WITH LLVM-exception](LICENSE). External engine sources and executables are distributed separately.

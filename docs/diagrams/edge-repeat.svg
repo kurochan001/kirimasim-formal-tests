@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="508" viewBox="0 0 960 508" role="img" aria-labelledby="title desc" lang="en"
+     font-family="Helvetica Neue, Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" font-size="18" fill="#19334a">
+  <title id="title">Why edge_repeat fails at depth 4</title>
+  <desc id="desc">Both level and prev are high at sample 2. The next pulse must be low. Only the faulty design keeps pulse high at sample 3 (35 ns).</desc>
+  <style>
+    .bold { font-weight: 700; font-size: 21px }
+    .small { font-size: 16px; fill: #435b70 }
+    .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace }
+    .white { fill: #fff }
+    .teal { fill: #00695e }
+    .blue { fill: #214fb4 }
+    .line { fill: none; stroke: #425f78; stroke-width: 2.5; stroke-linejoin: round }
+  </style>
+  <rect width="960" height="508" rx="16" fill="#f5f8fc"/>
+  <g text-anchor="middle">
+    <rect x="204" y="18" width="546" height="48" rx="10" fill="#16354f"/>
+    <text x="477" y="49" class="bold white">Samples visible at depth 3</text>
+    <rect x="754" y="18" width="178" height="48" rx="10" fill="#ffdfaa"/>
+    <text x="843" y="49" style="fill:#753c00;font-weight:700">Added at depth 4</text>
+    <rect x="204" y="78" width="728" height="340" rx="10" fill="#fff"/>
+    <rect x="568" y="78" width="182" height="340" fill="#eaf1ff"/>
+    <rect x="750" y="78" width="182" height="340" rx="10" fill="#fff1da"/>
+    <path d="M204 146h728 M204 201h728 M204 255h728 M204 309h728 M204 363h728" stroke="#d6e0ed"/>
+    <path d="M386 85v333 M568 85v333 M750 85v333" stroke="#b2c2d3" stroke-dasharray="5 5"/>
+    <g class="bold">
+      <text x="295" y="105" class="bold">0</text><text x="477" y="105" class="bold">1</text>
+      <text x="659" y="105" class="bold blue">2</text><text x="841" y="105" class="bold" style="fill:#8c4300">3</text>
+    </g>
+    <g class="small">
+      <text x="295" y="132">5 ns</text><text x="477" y="132">15 ns</text>
+      <text x="659" y="132">25 ns</text><text x="841" y="132">35 ns</text>
+    </g>
+  </g>
+  <text x="30" y="106" style="font-weight:700">Sample</text>
+  <text x="30" y="133" class="small">Replay time</text>
+  <g class="mono" style="font-weight:700">
+    <text x="30" y="181">rst_n</text><text x="30" y="235">level</text><text x="30" y="289">prev</text>
+  </g>
+  <text x="30" y="343" class="teal" style="font-weight:700">Correct pulse</text>
+  <text x="30" y="397" style="fill:#914100;font-weight:700">Faulty pulse</text>
+  <g fill="none" stroke-width="3.5" stroke-linejoin="round">
+    <path stroke="#345975" d="M212 187h174v-25h538 M212 241h174v-25h364v25h174 M386 295h182v-25h356"/>
+    <path stroke="#007967" d="M386 349h182v-25h182v25h174"/>
+    <path stroke="#ad4e00" d="M386 403h182v-25h356"/>
+    <path stroke="#91a2b8" d="M212 283h164 M212 337h164 M212 391h164" stroke-dasharray="5 6" stroke-width="2"/>
+  </g>
+  <g text-anchor="middle" font-size="17">
+    <path stroke="#fff" stroke-width="73" d="M295 268v30 M295 322v30 M295 376v30"/>
+    <text x="295" y="288" class="small">Either</text><text x="295" y="342" class="small">Either</text>
+    <text x="295" y="396" class="small">Either</text>
+    <text x="295" y="176">0</text><text x="477" y="186">1</text><text x="659" y="186">1</text><text x="841" y="186">1</text>
+    <text x="295" y="230">0</text><text x="477" y="240">1</text><text x="659" y="240">1</text><text x="841" y="230">0</text>
+    <text x="477" y="285">0</text><text x="659" y="294">1</text><text x="841" y="294">1</text>
+    <text x="477" y="339">0</text><text x="659" y="348">1</text><text x="841" y="339" class="teal" font-weight="700">0</text>
+    <text x="477" y="393">0</text><text x="659" y="402">1</text><text x="841" y="402" fill="#914100" font-weight="700">1</text>
+  </g>
+  <rect x="764" y="369" width="154" height="42" rx="8" fill="none" stroke="#ad4e00" stroke-width="2"/>
+  <g text-anchor="middle">
+    <text x="265" y="455" class="blue" font-weight="700">Sample 2 triggers the rule</text>
+    <text x="265" y="484">Both level and prev are high</text>
+    <path class="line" d="M425 465h98"/>
+    <path fill="#425f78" d="M519 457v16l12-8z"/>
+    <text x="707" y="455" fill="#914100" font-weight="700">Sample 3 reveals the failure</text>
+    <text x="707" y="484">ap_quiet requires pulse = 0</text>
+  </g>
+</svg>

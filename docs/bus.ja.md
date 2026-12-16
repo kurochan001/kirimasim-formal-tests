@@ -1,5 +1,7 @@
 # 書き込みの独立受付と読み出し値の保持
 
+[English](bus.md) · [README](../README.ja.md) · [資料案内](README.ja.md) · [入門実習](getting-started.ja.md) · [用語集](glossary.ja.md) · [FAQ](faq.ja.md)
+
 [AXI4-Lite 教材のレジスタ仕様](https://github.com/kurochan001/lsi-verification-handbook/blob/7293e382044ef74973b57f02519b1575e7a05e9e/examples/local-axi/README.ja.md) と [バスの有界検査](https://github.com/kurochan001/lsi-verification-handbook/blob/7293e382044ef74973b57f02519b1575e7a05e9e/examples/local-bus-formal/README.ja.md) から、要求の到着順、応答待ち、同じ場所への読み書き、リセットを取り出しました。[lite.sv](../rtl/lite.sv) は両検証器で扱える単一クロックの同期回路です。
 
 ```bash

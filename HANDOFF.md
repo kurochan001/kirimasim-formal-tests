@@ -1,32 +1,34 @@
-# kirimasim-formal-tests 開発引き継ぎ
+# kirimasim-formal-tests developer handoff
 
-2026年12月16日更新。初期実装は `f44b73d` です。ここで2つの検証器の共通仕様、独立した期待値、初期の検証記録を管理します。
+[日本語](HANDOFF.ja.md) · [README](README.md) · [Documentation guide](docs/README.md) · [Getting started](docs/getting-started.md)
 
-[関連リポジトリと実行環境](docs/related-repositories.ja.md) ・ [用語集](docs/glossary.ja.md) ・ [FAQ と切り分け](docs/faq.ja.md) ・ [仕様と実装状況](docs/spec.ja.md#実装状況と仕様の読み分け)
+Updated December 16, 2026. The initial implementation was `f44b73d`. This repository owns the shared specification for two checkers, independent expectations and the initial validation record.
 
-**直近の実測**　[検証結果と再現手順](docs/results.ja.md)に Linux の CI、macOS の深さ2〜256の検査、状態機械の全表検査と証明書の再検査をまとめました。[全深さの集計](docs/depths-2026-12-16.json) と [状態機械の集計](docs/machines-2026-12-16.json) は [初期の基準結果](docs/baseline.json) と分けて保存しています。
+[Repositories and setup](docs/related-repositories.md) · [Glossary](docs/glossary.md) · [FAQ and troubleshooting](docs/faq.md) · [Implementation status](docs/spec.md#implementation-status)
 
-**一括実行**　3つの実行ファイルを指定して `./check.sh --all runs/ci-local` で CI の試験群を実行します。[regression.py](regression.py) は各方式の証拠、期待した再生数、JUnit の試験名、生成試験の範囲を照合します。個別の切り分けは下記を参照してください。
+**Recent measurements.** [Results and reproduction](docs/results.md) cover Linux CI, depths 2–256 on macOS, all transition tables and certificate rechecks. The [depth summary](docs/depths-2026-12-16.json) and [machine summary](docs/machines-2026-12-16.json) are separate from the [initial baseline](docs/baseline.json).
 
-**保存結果の再検査**　`python3 audit_results.py extended runs/ci-local/extended` などで、個別の試験群の記録を読み取ります。初期42実行の試験群名は `initial` です。反例があるときは両版の再生記録が必要です。検査対象は信頼できるローカルの記録です。検査時のプロセス終了値を再現したり、ファイルの出所を認証したりする機能はありません。CI では JUnit がある各試験群を再検査します。
+**Standard run.** Set the three executable paths and run `./check.sh --all runs/ci-local` for the CI suites. [regression.py](regression.py) checks evidence per backend, expected replay counts, JUnit names and generated test ranges. See below to narrow a problem.
 
-**最初の作業**　[共通仕様](docs/spec.ja.md) と [初期検証の記録](docs/validation.ja.md) を読み、初期の42実行を再現してください。その後、[拡張回帰](docs/regression.ja.md)で深さ4と追加の2回路を確認します。[多ビット試験](docs/vectors.ja.md)は `./check.sh --vectors` で実行します。多ビットの独自版を実際に検証するには `--vectors-both` で両方式の証拠を要求します。
+**Audit saved outputs.** Use `python3 audit_results.py extended runs/ci-local/extended` for an individual suite. The first 42 runs use suite name `initial`. Counterexamples need both replays. Audit only trusted local records. The auditor cannot reproduce original process exit codes or authenticate provenance. CI audits each suite that emits JUnit.
 
-**過去の引き継ぎとその後の進捗**　[12月14日のノート](docs/notes/claude-code-handoff-2026-12-14.ja.md)にある多ビットの `trace`、時間予算、非有界判定の受け入れ条件は [0.3 案](docs/spec-0.3.ja.md) にまとめました。現行の共通判定は 0.2 のままです。等価性の結果の契約は後続の検討事項です。
+**First steps.** Read the [specification](docs/spec.md) and [initial validation](docs/validation.md), then reproduce the 42 runs. The [extended regression](docs/regression.md) adds depth 4 and two circuits. Run [vectors](docs/vectors.md) with `./check.sh --vectors`. Actual native vector verification requires evidence from both backends via `--vectors-both`.
 
-コミットの trailer は `Assisted-by: <ツール>:<モデル>` で、`Co-Authored-By` は付けません。
+**Earlier handoff and progress.** [Draft 0.3](docs/spec-0.3.md) covers the vector `trace`, budgets and unbounded acceptance conditions in the [December 14 note](docs/notes/claude-code-handoff-2026-12-14.md). The current shared verdicts remain at 0.2. An equivalence result contract is future work.
 
-## 再現方法
+Use the commit trailer `Assisted-by: <tool>:<model>` and omit `Co-Authored-By`.
 
-[README](README.md) と [versions.json](versions.json) を確認します。既定では親ディレクトリの下に3リポジトリを並べます。`versions.json` は初期検証の記録です。実行時のバイナリを自動で切り替える機能はありません。
+## Reproduce a run
 
-| 環境変数 | 指定する実行ファイル |
+Read the [README](README.md) and [versions.json](versions.json). The default layout places the three other repositories beside this checkout. `versions.json` records the initial revisions. Local runs do not automatically switch binaries.
+
+| Variable | Executable |
 |---|---|
-| `INFORMAL` | [フォーク](https://github.com/kurochan001/kirimasim-formal) の `target/release/kirimasim-formal`。同じ場所に上流の `informal` も必要です。 |
-| `NATIVE` | [独自版](https://github.com/kurochan001/kirimasim-formal-native) の `build/kirimasim-formal-native` |
-| `KIRIMASIM` | [シミュレータ](https://github.com/kurochan001/kirimasim) の `kirimasim`。個別の有界検査では省略時に再生をスキップし、`--all` では必須です。 |
+| `INFORMAL` | [Fork](https://github.com/kurochan001/kirimasim-formal) `target/release/kirimasim-formal` with upstream `informal` beside it |
+| `NATIVE` | [Native](https://github.com/kurochan001/kirimasim-formal-native) `build/kirimasim-formal-native` |
+| `KIRIMASIM` | [Simulator](https://github.com/kurochan001/kirimasim) `kirimasim`. Individual bounded suites skip replay if omitted. Required for `--all`. |
 
-リポジトリのルートで実行します。既定以外の場所は絶対パスで指定できます。下記は再生込みの確認です。事前に `KIRIMASIM` を設定します。例は `export KIRIMASIM="$PWD/../kirimasim/build/src/driver/kirimasim"` です。
+Run from the repository root. Use absolute paths for custom layouts. For this example with replay, first set `KIRIMASIM`, for example with `export KIRIMASIM="$PWD/../kirimasim/build/src/driver/kirimasim"`.
 
 ```bash
 set -eu
@@ -41,48 +43,48 @@ print({k: s[k] for k in ("tests", "failures", "witnesses", "replay_pairs")})
 PY
 ```
 
-初期の7条件 × 深さ2・3・5 × 2方式は42実行、失敗0件が期待値です。26件の証拠を照合し、6件の反例をそれぞれ不具合版と正常版で再生します。`replay_pairs` が0なら再生の有無を確認してください。ローカルの実行入口は [check.sh](check.sh) です。GitHub Actions の夜間実行は未設定です。
+The seven initial cases × depths 2, 3 and 5 × two checkers should give 42 runs and zero failures. Verify 26 witnesses and replay six counterexamples on both the mutant and control. If `replay_pairs` is 0, check the simulator setting. Use [check.sh](check.sh) locally. There is no scheduled nightly workflow.
 
-拡張回帰では、上記のコマンドを `./check.sh --extended "$out"` に変えます。初期版を含む120実行、証拠164件、再生36組を見込みます。`./check.sh --self-test` は単体試験、`python3 run.py --extended --plan` は期待値の表示だけを行います。いずれも両検証器の実行ファイルは不要です。
+For the extended suite, use `./check.sh --extended "$out"` with a fresh path. Expect 120 runs including initial cases, 164 witnesses and 36 replay pairs. `./check.sh --self-test` runs unit tests and `python3 run.py --extended --plan` prints expectations. Neither needs checker executables.
 
-[CI](.github/workflows/regression.yml) はプルリクエストで単体試験を行います。対象ファイルの main へのプッシュと手動実行では、さらに両検証器とシミュレータをビルドし、通常の10試験群を実行して JUnit のある8試験群を再検査します。[0e9f78f の実行](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/49773650383)では単体試験112件と全10試験群が合格しました。
+[CI](.github/workflows/regression.yml) runs unit tests on pull requests. Relevant pushes to main and manual runs also build both checkers and the simulator, run ten standard suites and audit the eight that emit JUnit. The [run at 0e9f78f](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/49773650383) passed 112 unit tests and all ten suites.
 
-[状態機械の生成試験](docs/machines.ja.md)には3つの実行ファイルが必要です。CI は `python3 sweep.py --stop 8 --out runs/machines` を実行します。各表の16か所を1つずつ反転するときは生成と集計の両方に `--all-flips` を付けます。長い検査は `--start` と `--stop` で分割します。完走前の集計は部分結果です。
+[Generated machines](docs/machines.md) require all three binaries. CI runs `python3 sweep.py --stop 8 --out runs/machines`. To flip each of 16 bits separately, add `--all-flips` to both generation and audit. Split long runs with `--start` and `--stop`. Summaries remain partial until completion.
 
-[階層ラベルの調査](docs/hierarchy.ja.md)は `python3 hierarchy.py --out runs/hierarchy-01` で実行します。両 CLI の未対応とシェルでの検算を分けます。将来の対応時に同名のアサーションを末尾の名前だけで比較しないでください。
+Run [hierarchy probes](docs/hierarchy.md) with `python3 hierarchy.py --out runs/hierarchy-01`. Distinguish limitations of the CLIs from shell evidence checks. Preserve instance paths when comparing repeated labels once hierarchy support arrives.
 
-[FIFO のデータ試験](docs/fifo.ja.md)は `./check.sh --fifo` で両方式を比較します。[参照キュー](fifo_model.py)で先頭から順に内容を検算します。満杯時に同時要求があるとき、こちらは読み出しのみ、`occupancy` は入れ替えです。
+The [FIFO data suite](docs/fifo.md) compares both checkers via `./check.sh --fifo`. The [reference queue](fifo_model.py) checks contents in order. Simultaneous requests when full accept only the read here. The `occupancy` design replaces an entry.
 
-[バス教材の縮小例](docs/bus.ja.md)は `./check.sh --bus` です。固定アドレス1個、データとストローブ各1ビットに絞り、書き込み要求の組み合わせ、応答保持、同時読み書きとリセットを確認します。遅延2の再生では正常版にも `DELAY2` を残します。
+The [small bus example](docs/bus.md) uses `./check.sh --bus`. One fixed address, one data bit and one strobe bit isolate write request combinations, response stability, concurrent reads and writes and reset. Keep `DELAY2` in the control for delayed replay.
 
-[読み出しバースト](docs/burst.ja.md)は `./check.sh --burst` です。各1〜2ビートの要求を2件まで保持し、ID と最終ビートの通知を検査します。満杯だったエッジは、先頭の要求を完了しても次を受け付けません。
+The [read burst suite](docs/burst.md) runs with `./check.sh --burst`. Hold up to two requests of one or two beats each. Check ID and last-beat signaling. A full queue rejects new requests even when the head completes on that edge.
 
-[電源投入時のリセット試験](docs/reset.ja.md)は `./check.sh --reset` で実行します。`REPLAY_INITIAL` に入れた `boot` だけは、最初のクロック前に反例の初期状態を設定して直ちに解放します。ほかの回路は初期値が X であることを引き続き検査します。
+Use `./check.sh --reset` for [power-up tests](docs/reset.md). Only `boot` in `REPLAY_INITIAL` sets and immediately releases the initial witness state before the first clock. Continue checking for initial X values on other circuits.
 
-[深さの上限試験](docs/bounds.ja.md)は `./check.sh --bounds` で実行します。個別の深さを再現する場合は `python3 run.py --bounds --depths 256 --plan` のように指定します。範囲指定の両端を含みます。
+Use `./check.sh --bounds` for the [depth limit](docs/bounds.md). A single-depth preview is `python3 run.py --bounds --depths 256 --plan`. Depth intervals include both endpoints.
 
-[途中で仮定が矛盾する試験](docs/prefix.ja.md)は `./check.sh --prefix` です。全体が INCONSISTENT でも合法な区間での反例を再生します。今の参照モデルでは、仮定がサンプル番号と当該入力だけで決まります。直前の入力や状態に依存する制約を追加するときは、次の観測が可能かを状態ごとに調べる必要があります。
+Use `./check.sh --prefix` for [later assumption conflicts](docs/prefix.md). Replay counterexamples on legal prefixes even when the overall verdict is INCONSISTENT. Here assumptions depend on sample index and current input. Constraints depending on earlier inputs or states would require per-state checks that the next observation is possible.
 
-[帰納法の独立検査](docs/induction.ja.md)は `python3 induction.py --out runs/induction-01` で実行します。通常の3本に加え、`PROOF_TOOLS` と `CERT_CHECK` が必要です。CI では検査器を必要としない単体試験を実行します。上流シェルの結果は実験用の別スキーマに保存し、0.2 の有界判定に混ぜません。
+Run [independent induction checks](docs/induction.md) with `python3 induction.py --out runs/induction-01`. Along with the three executables set `PROOF_TOOLS` and `CERT_CHECK`. CI runs unit tests without the external checkers. Keep upstream shell experiments in their own schema outside 0.2 bounded verdicts.
 
-[状態機械の IC3 試験](docs/ic3.ja.md)は `python3 proof_sweep.py --out runs/ic3` で先頭8表を確認し、`python3 audit_proofs.py --stop 8 --recheck runs/ic3` で証明書とトレースを再検査します。IC3 のビットレベルのトレースと表示用の VCD は異なる長さになり得ます。BMC の最初の観測時点の検査は変更していません。
+For [IC3 state machines](docs/ic3.md), use `python3 proof_sweep.py --out runs/ic3` for eight tables and `python3 audit_proofs.py --stop 8 --recheck runs/ic3` for external validation. IC3 bit-level traces and display VCDs may have different lengths. BMC still checks earliest observations.
 
-[前提の到達性](docs/vacuity.ja.md)は同じ外部検査器を用意し、`python3 vacuity.py --out runs/vacuity-01` で確認します。1段 FIFO の `ap_shift` と、常時リセット時の `ap_reset` 以外のすべての assert は、前提が成立しないことまで検査します。
+For [antecedent reachability](docs/vacuity.md), use the same external tools and `python3 vacuity.py --out runs/vacuity-01`. Confirm unreachable premises for `ap_shift` in the one-entry FIFO and every assertion except `ap_reset` under continuous reset.
 
-## 不一致を調べる順序
+## Investigate discrepancies
 
-1. `summary.json` の `passed`、`error` と `junit.xml` から対象を選びます。例えば `irq_bug-d3` の `design.sv` は両方式に渡した同一の入力です。対応する `informal.log` と `native.log` で終了値の原因を追います。
-2. 各方式の `report.json` でトップ、深さ、仮定、プロパティ ID と種別、状態、最初の違反時点を比較します。`FAILED` が期待値の変異試験は、正しい違反を検出すれば試験として合格です。
-3. フォークの `work/*.vcd` と独自版の `trace` は別の合法入力列を返すことがあります。各々の制約、状態遷移、最後の違反または到達を独立に検算します。未達時の `INCONCLUSIVE` と `NOT_REACHED` の意味を区別します。
-4. `mutant/sim.log` と `control/sim.log` を確認します。IRQ のクリア優先バグはサンプル2、25 ns、バッファの保持漏れはサンプル3、35 ns が初期例の違反時点です。初回は0で、深さ N の観測は N−1 までです。
+1. Select cases using `passed` and `error` in `summary.json` and the JUnit results. Both checkers receive the same `design.sv`, for example under `irq_bug-d3`. Inspect `informal.log` and `native.log` for exit reasons.
+2. Compare top, depth, assumptions, property IDs and kinds, status and first violation sample in each `report.json`. A mutation test expecting `FAILED` passes when the checker finds the right violation.
+3. Fork `work/*.vcd` and native `trace` may contain different legal sequences. Check constraints, transitions and final violation or hit for each independently. Distinguish `INCONCLUSIVE` and `NOT_REACHED` for missed goals.
+4. Read `mutant/sim.log` and `control/sim.log`. The original IRQ clear-priority bug fails at sample 2 (25 ns) and the buffer hold bug at sample 3 (35 ns). Sampling starts at 0 and depth N ends at N−1.
 
-## 現行の試験定義と次の開発候補
+## Test definitions and development notes
 
-- [oracle.py](oracle.py) の `CASES` は初期の7条件、`EXTRA_CASES` は追加の8条件です。入出力、assert、cover はトップ別に定義します。[rtl](rtl) と独立に遷移を記述します。状態は出力順のタプルで、`WIDTHS` に宣言したポートは幅に応じた値域を列挙します。次の1サンプルまでの検査に対応しています。
-- `STATIONARY_AFTER_RESET` は初回の後で許される入力、遷移、判定が時刻に依存せず、どの時点にも合法入力がある回路用です。到達済み状態からは最初の遷移だけを調べます。新しい回路は既定の時刻ごとの全列挙から始め、両者の一致を確認してから追加してください。
-- [run.py](run.py) の `matrix` と `check_inventory` が条件・深さ・検証器の組の欠落と重複を調べます。[test_regression.py](test_regression.py) は初期の [baseline.json](docs/baseline.json) と全42実行の期待値を照合します。初期記録は保存し、追加の実測は別に記録します。
-- [evidence.py](evidence.py) の `vcd_rows` は固定版のスカラーとベクターの値、宣言、クロックを調べます。立ち上がりは10刻み、半周期は5、最後の空の時刻はサンプルに含めません。[test_evidence.py](test_evidence.py) で波形・JSONの破損、[test_cli.py](test_cli.py) でタイムアウト、終了値、ログ、JUnit、上書き拒否を検査します。
-- `replay` は `INPUTS` と `OUTPUTS` から接続を作ります。複数の assert に違反したときはラベルごとに再生先を分けます。診断の行番号で識別できるように、ラベルと `assert property` は同じ行に書きます。
-- [0.3 案](docs/spec-0.3.ja.md)の D4 は信号表と固定幅の 2 進文字列です。独自版の正例は合成データで確認した段階です。[多ビットの20条件](test_vectors.py) はフォークで実行し、固定版の独自版では終了値・拒否理由・判定がないことを検査します。
+- [oracle.py](oracle.py) defines the seven initial `CASES` and eight `EXTRA_CASES`. Define inputs, outputs, assertions and covers by top. Write transitions independently of [RTL](rtl). State is a tuple in output order. Enumerate ports listed in `WIDTHS` over the values allowed by their width. Checks can look ahead one sample.
+- `STATIONARY_AFTER_RESET` applies when allowed inputs, transitions and verdicts are time independent after the first sample and legal inputs always exist. Explore outgoing transitions on the first visit to each state. Start new circuits with default per-time enumeration and check agreement before adding them.
+- `matrix` and `check_inventory` in [run.py](run.py) detect missing and duplicate combinations of case, depth and checker. [test_regression.py](test_regression.py) compares expectations for the first 42 runs with [baseline.json](docs/baseline.json). Preserve that record and store new measurements separately.
+- `vcd_rows` in [evidence.py](evidence.py) checks scalar and vector values, declarations and clocks for the pinned builds. Rising edges are ten ticks apart, with a half-period of five. Ignore the empty final timestamp. [test_evidence.py](test_evidence.py) checks corrupted waves and JSON. [test_cli.py](test_cli.py) covers timeouts, exit codes, logs, JUnit and refusal to overwrite.
+- `replay` wires ports from `INPUTS` and `OUTPUTS`. Separate replays by label for multiple assertion failures. Put each label and `assert property` on the same line so diagnostics identify it by line number.
+- D4 in [draft 0.3](docs/spec-0.3.md) proposes a signal table and fixed-width binary strings. Native positive examples use synthetic data. Run the [20 vector cases](test_vectors.py) on the fork. Check exit codes, rejection reasons and absence of verdicts on the pinned native build.
 
-生の RTL や波形、再生ログを `runs/` に保持し、公開フォークへ転記する場合は公開可能な独立の最小例を作成します。先行評価での教材38課題と、このリポジトリの回帰は別の試験群です。
+Keep raw RTL, waves and replay logs under `runs/`. For a public fork, construct an independent minimal example suitable for publication. The 38 earlier exercises and these regressions are separate suites.

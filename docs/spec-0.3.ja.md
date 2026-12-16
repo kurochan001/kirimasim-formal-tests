@@ -1,5 +1,7 @@
 # 共通仕様 0.3 案　多ビットの証拠と探索範囲
 
+[English](spec-0.3.md) · [README](../README.ja.md) · [資料案内](README.ja.md) · [入門実習](getting-started.ja.md) · [用語集](glossary.ja.md) · [FAQ](faq.ja.md)
+
 2026年12月16日。対象は [0.2](spec.ja.md) の次の拡張です。現行の固定版の CLI と初期の [42実行](baseline.json) はそのまま使えます。予算指定、独自版のベクター出力、非有界証明は各検証器での実装と試験が必要です。
 
 ## 1. どの方式で何を確認したか

@@ -1,5 +1,7 @@
 # 証明した性質の前提は実際に成立するか
 
+[English](vacuity.md) · [README](../README.ja.md) · [資料案内](README.ja.md) · [入門実習](getting-started.ja.md) · [用語集](glossary.ja.md) · [FAQ](faq.ja.md)
+
 1段の FIFO で「2件目があれば、読み出し後にそれを先頭へ移す」という性質は、2件目を格納できないため、どの入力でも破れません。このように前提が一度も成立しないまま性質が成り立つことを空虚な成立（vacuity）と呼びます。これだけではデータを移す処理を検査できません。
 
 [vacuity.py](../vacuity.py) は [FIFO](fifo.ja.md)、[独立に読み書きできるバス](bus.ja.md)、[読み出しバースト](burst.ja.md) の正常版に対して、上流シェルの IC3 で次の3点を別々に確認します。

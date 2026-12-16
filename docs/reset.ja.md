@@ -1,5 +1,7 @@
 # 電源投入時の状態を使ってリセット漏れを再生する
 
+[English](reset.md) · [README](../README.ja.md) · [資料案内](README.ja.md) · [入門実習](getting-started.ja.md) · [用語集](glossary.ja.md) · [FAQ](faq.ja.md)
+
 [boot.sv](../rtl/boot.sv) はデータ `q` と有効フラグ `valid` の2ビットを保持します。両方とも初期値の指定がありません。最初の立ち上がりでは必ず `rst_n=0` とし、その後は任意のサイクルで再びリセットできます。リセットが有効なら両ビットをクリアし、無効なら `en` に従って書き込むか保持します。
 
 ```bash

@@ -1,5 +1,7 @@
 # 2件の読み出しバーストが重なるときの応答順
 
+[English](burst.md) · [README](../README.ja.md) · [資料案内](README.ja.md) · [入門実習](getting-started.ja.md) · [用語集](glossary.ja.md) · [FAQ](faq.ja.md)
+
 [AXI4 のフォーマル教材](https://github.com/kurochan001/lsi-verification-handbook/blob/7293e382044ef74973b57f02519b1575e7a05e9e/examples/local-axi4-formal/README.ja.md)から、読み出しを2件まで受け付け、各要求に1〜2ビートで応答する制御を取り出しました。[回路](../rtl/burst.sv)はすべて1ビットのポートを使うので、両検証器で同じ判定と反例の観測時点を調べられます。
 
 ```bash

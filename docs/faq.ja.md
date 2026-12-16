@@ -1,6 +1,6 @@
 # よくある質問（FAQ）
 
-[README](../README.md) ・ [用語集](glossary.ja.md) ・ [関連リポジトリ](related-repositories.ja.md) ・ [実測と再現手順](results.ja.md)
+[English](faq.md) · [README](../README.ja.md) · [資料案内](README.ja.md) · [入門実習](getting-started.ja.md) · [用語集](glossary.ja.md) · [関連リポジトリ](related-repositories.ja.md) · [実測と再現手順](results.ja.md)
 
 [実行準備](#実行準備) ・ [判定の読み方](#判定の読み方) ・ [反例と再生](#反例と再生) ・ [検証範囲と証明](#検証範囲と証明) ・ [保存した結果](#保存した結果)
 
@@ -15,7 +15,7 @@ Bash と Python 3.10 以上があれば、単体試験と参照モデルによ�
 python3 run.py --extended --depths 3..4 --plan
 ```
 
-`--plan` は検証器を起動しません。実測する場合は[3本の実行ファイルを設定](../README.md#ビルド済みの検証器を使う)します。教材やシリーズの全リポジトリを取得する必要はありません。
+`--plan` は検証器を起動しません。実測する場合は[3本の実行ファイルを設定](../README.ja.md#ビルド済みの検証器を使う)します。教材やシリーズの全リポジトリを取得する必要はありません。
 
 ### なぜ実行ファイルが見つからないのですか？
 

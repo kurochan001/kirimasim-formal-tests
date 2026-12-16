@@ -1,5 +1,7 @@
 # 到達できない状態からの帰納段階の失敗を区別する
 
+[English](induction.md) · [README](../README.ja.md) · [資料案内](README.ja.md) · [入門実習](getting-started.ja.md) · [用語集](glossary.ja.md) · [FAQ](faq.ja.md)
+
 [guard.sv](../rtl/guard.sv) は2ビットの小さな状態機械です。問う性質は、初回の同期リセットを経た後に状態 `11` に入らないことです。リセット直前のサンプル0では状態を制限しません。
 
 ## 1段と2段で何が変わるか
@@ -22,7 +24,7 @@
 
 ## 再現手順
 
-[通常の3本](../README.md#ビルド済みの検証器を使う) を設定します。以下では兄弟ディレクトリに [固定版](../versions.json) のフォークと [kirimasim-unr のビルド手順](https://github.com/kurochan001/kirimasim-unr/blob/e371ef27611cb7da0e1b5b29e99c6d020c7ecc3f/tools/build-proof-tools.sh) があるものとします。初回のビルドには Git、make、C と C++23 のコンパイラ、ネットワークが必要です。既に検査器をビルドした場合は `PROOF_TOOLS` をその場所に設定し、ビルドの行を省きます。
+[通常の3本](../README.ja.md#ビルド済みの検証器を使う) を設定します。以下では兄弟ディレクトリに [固定版](../versions.json) のフォークと [kirimasim-unr のビルド手順](https://github.com/kurochan001/kirimasim-unr/blob/e371ef27611cb7da0e1b5b29e99c6d020c7ecc3f/tools/build-proof-tools.sh) があるものとします。初回のビルドには Git、make、C と C++23 のコンパイラ、ネットワークが必要です。既に検査器をビルドした場合は `PROOF_TOOLS` をその場所に設定し、ビルドの行を省きます。
 
 ```bash
 export PROOF_TOOLS="$PWD/../proof-tools"

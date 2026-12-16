@@ -1,5 +1,7 @@
 # 同じラベルを持つ子回路の検査
 
+[English](hierarchy.md) · [README](../README.ja.md) · [資料案内](README.ja.md) · [入門実習](getting-started.ja.md) · [用語集](glossary.ja.md) · [FAQ](faq.ja.md)
+
 [branches.sv](../rtl/branches.sv) では同じモジュールを left と right の2か所に置き、同じ行の `ap_sample` と `cp_high` がそれぞれ2つの検査になります。インスタンスごとにパラメーター BAD を切り替えると、片方だけ、または両方のデータが反転します。
 
 ## 固定版の境界
@@ -15,7 +17,7 @@
 
 ## 手順
 
-[実行ファイルの設定](../README.md#ビルド済みの検証器を使う) に従い、INFORMAL、NATIVE、KIRIMASIM を設定します。
+[実行ファイルの設定](../README.ja.md#ビルド済みの検証器を使う) に従い、INFORMAL、NATIVE、KIRIMASIM を設定します。
 
 ```bash
 python3 hierarchy.py --out runs/hierarchy-01

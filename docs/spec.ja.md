@@ -1,5 +1,7 @@
 # kirimasim-formal 共通仕様 0.2
 
+[English](spec.md) · [README](../README.ja.md) · [資料案内](README.ja.md) · [入門実習](getting-started.ja.md) · [用語集](glossary.ja.md) · [FAQ](faq.ja.md)
+
 2026年12月13日。初期実装と将来の受け入れ条件を分けて記載します。
 
 [0.3 案](spec-0.3.ja.md) に、多ビットの信号表と trace、時間予算、非有界判定の受け入れ条件をまとめました。

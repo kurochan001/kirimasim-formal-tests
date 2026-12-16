@@ -1,6 +1,6 @@
 # 関連リポジトリとデータの受け渡し
 
-[README](../README.md) ・ [検証結果](results.ja.md) ・ [用語集](glossary.ja.md) ・ [FAQ](faq.ja.md)
+[English](related-repositories.md) · [README](../README.ja.md) · [資料案内](README.ja.md) · [入門実習](getting-started.ja.md) · [検証結果](results.ja.md) · [用語集](glossary.ja.md) · [FAQ](faq.ja.md)
 
 このリポジトリは **検証器をテストする側** です。小さな SystemVerilog 回路、回路の仕様から求めた期待値、出力と波形を検査する Python コードを管理します。実行する検証器とシミュレータは別々のリポジトリで開発しています。
 
@@ -15,13 +15,13 @@
 | 期待値を見る・単体試験を実行する | このリポジトリ、Python 3.10 以上、Bash | `python3 run.py --extended --plan`、`./check.sh --self-test` |
 | 回路を2方式で検査する | 上記と両検証器。フォークの CLI と同じ場所に上流の `informal` も置く | `./check.sh --extended` |
 | 反例を再生し、通常の CI と同じ範囲を調べる | 上記と [kirimasim](https://github.com/kurochan001/kirimasim) | `./check.sh --all` |
-| 保存済みの有界検査を再確認する | このリポジトリ、Python、検査時の出力一式 | [保存結果の再検査](../README.md#保存した結果を再検査する) |
+| 保存済みの有界検査を再確認する | このリポジトリ、Python、検査時の出力一式 | [保存結果の再検査](../README.ja.md#保存した結果を再検査する) |
 | IC3 で到達性・前提を検査する | フォークと上流シェル、証明検査スクリプト、外部検査器 | [状態機械](ic3.ja.md)、[前提の到達性](vacuity.ja.md) |
 | 帰納法の証明と実反例の再生を比べる | 通常回帰の実行ファイルと証明の検査環境 | [帰納法の手順](induction.ja.md#再現手順) |
 
 ## 通常回帰で呼び出す3本
 
-[実行ファイルの設定](../README.md#ビルド済みの検証器を使う)はローカルのパスです。[versions.json](../versions.json) は検証済みの組み合わせを記録しています。[CI](../.github/workflows/regression.yml) はこの版を取得し、ローカルでは指定された実行ファイルをそのまま使います。
+[実行ファイルの設定](../README.ja.md#ビルド済みの検証器を使う)はローカルのパスです。[versions.json](../versions.json) は検証済みの組み合わせを記録しています。[CI](../.github/workflows/regression.yml) はこの版を取得し、ローカルでは指定された実行ファイルをそのまま使います。
 
 | リポジトリ | 入力と役割 | このリポジトリで検査する出力 |
 |---|---|---|

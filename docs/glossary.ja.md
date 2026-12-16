@@ -1,6 +1,6 @@
 # 用語集
 
-[README](../README.md) ・ [FAQ](faq.ja.md) ・ [関連リポジトリ](related-repositories.ja.md) ・ [共通仕様 0.2](spec.ja.md)
+[English](glossary.md) · [README](../README.ja.md) · [資料案内](README.ja.md) · [入門実習](getting-started.ja.md) · [FAQ](faq.ja.md) · [関連リポジトリ](related-repositories.ja.md) · [共通仕様 0.2](spec.ja.md)
 
 [回路と検査項目](#回路と検査項目) ・ [時刻と探索範囲](#時刻と探索範囲) ・ [判定と合否](#判定と合否) ・ [証拠と再生](#証拠と再生) ・ [証明と到達性](#証明と到達性)
 

@@ -1,5 +1,7 @@
 # 初期検証の記録
 
+[English](validation.md) · [README](../README.ja.md) · [資料案内](README.ja.md) · [入門実習](getting-started.ja.md) · [用語集](glossary.ja.md) · [FAQ](faq.ja.md)
+
 このページは初期版の再現用です。その後の Linux・macOS の検査範囲、試験件数、再現手順は[最新の検証結果](results.ja.md)を参照してください。
 
 2026年12月13日、Debian 13 x86-64 で実行しました。[固定した版](../versions.json) と [集計 JSON](baseline.json) を収録しています。

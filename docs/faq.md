@@ -1,0 +1,133 @@
+# Frequently asked questions
+
+[日本語](faq.ja.md) · [README](../README.md) · [Documentation guide](README.md) · [Getting started](getting-started.md) · [Glossary](glossary.md) · [Related repositories](related-repositories.md) · [Results and reproduction](results.md)
+
+[Setup](#setup) · [Verdicts](#verdicts) · [Counterexamples and replay](#counterexamples-and-replay) · [Scope and proofs](#scope-and-proofs) · [Saved results](#saved-results)
+
+## Setup
+
+### What can I do with just this repository?
+
+With Bash and Python 3.10 or later you can run the unit tests and calculate expectations from the reference model. Run these commands from the repository root.
+
+```bash
+./check.sh --self-test
+python3 run.py --extended --depths 3..4 --plan
+```
+
+`--plan` leaves the checkers idle. For a measured run, [set three executable paths](../README.md#use-prebuilt-tools). You can skip the handbook and the other series repositories.
+
+### Why is an executable missing?
+
+`INFORMAL` points to the fork's added CLI, `kirimasim-formal`. Put upstream `informal` beside it. `NATIVE` points to the native checker and `KIRIMASIM` to the replay simulator. Check the configured paths in Bash.
+
+```bash
+for exe in "$INFORMAL" "$(dirname "$INFORMAL")/informal" "$NATIVE" "$KIRIMASIM"; do
+  if test -x "$exe"; then printf 'OK  %s\n' "$exe"; else printf 'NG  %s\n' "$exe"; fi
+done
+```
+
+Local runs use your binaries without switching to the revisions in [versions.json](../versions.json). `./check.sh --all` requires four-state replay. See [how the tools fit together](related-repositories.md).
+
+### What if the output directory already exists?
+
+To keep records separate, the runner requires a fresh path. Omit the directory with `./check.sh --all` to generate one under `runs/`. When calling `run.py` directly, choose a new path on each run.
+
+```bash
+out="runs/edges-$(date -u +%Y%m%dT%H%M%SZ)-$$"
+python3 run.py --extended --depths 3..4 \
+  --informal "$INFORMAL" --native "$NATIVE" --sim "$KIRIMASIM" --out "$out"
+python3 audit_results.py extended "$out" --depths 3..4
+```
+
+This runs 15 extended cases × 2 depths × 2 checkers. Expect 60 runs, 96 witnesses and 20 replay pairs with the pinned tools. Both endpoints of `--depths` are included.
+
+## Verdicts
+
+### Why can a test pass with FAILED?
+
+`FAILED` means a checker found a violation. The runner sets `passed: true` when it confirms the expected result and evidence. For example, `edge_repeat` deliberately keeps a pulse high too long.
+
+| Depth | Expected verdict | Observation | What makes the test pass |
+|---:|---|---|---|
+| 3 | `BOUNDED_SAFE` | No violation through sample 2. Both covers hit. | Verdict and witnesses match. |
+| 4 | `FAILED` | `ap_quiet` fails at sample 3. | Correct label, time and counterexample. During replay only the mutant fails. |
+
+See how one extra sample affects the result in the [waveform and RTL](regression.md#1-why-the-bug-first-appears-at-depth-4).
+
+### How do INCONCLUSIVE and INCONSISTENT differ?
+
+`INCONCLUSIVE` leaves a question open. For example, `irq_masked` forbids simultaneous requests, so the required `cp_both` is never hit. `INCONSISTENT` means no inputs satisfy the assumptions through the requested depth. For example, `irq_conflict` requires reset to be both asserted and released at the first sample.
+
+### Does exit code 2 mean conflicting assumptions?
+
+Check the report directories and logs for both CLIs. The code alone is ambiguous.
+
+| Observation | Where to look |
+|---|---|
+| `INCONSISTENT` in `report.json` | Assumptions and first impossible sample, recorded as `first_illegal` by the native checker |
+| Native diagnostic names a rejected vector port and there is no report | The [vector rejection tests](vectors.md). `--vectors` verifies the exact reason. |
+| Invalid input, wrong executable or existing output directory | Runner stderr and backend logs. These do not count as an expected rejection. |
+
+### Why keep a counterexample after the assumptions conflict?
+
+In [`prefix_stop3`](prefix.md), the violation is established at sample 2. The assumptions become impossible at sample 3. At depth 4 the overall verdict is `INCONSISTENT`, but the inputs through sample 2 are legal. The runner replays this counterexample too.
+
+## Counterexamples and replay
+
+### Can the two checkers return different inputs?
+
+Yes. Several sequences may reach the same earliest violation. For each sequence we check the assumptions, every state transition, the label and the first observation. A replay pair uses identical inputs on both the mutant and control.
+
+### Where are the counterexamples and diagnostics?
+
+After `./check.sh --all runs/ci-local`, open `runs/ci-local/extended/edge_repeat-d4/`. Inspect the files in this order.
+
+| Relative path | What to check |
+|---|---|
+| `design.sv` | Common input and fault switches |
+| `native/report.json` | `sample` is 3 for `ap_quiet` and `trace` includes samples 0–3 |
+| `informal/report.json` | The `work/*.vcd` file referenced by `vcd` for the same label |
+| `native/mutant/sim.log` and `native/control/sim.log` | Only the mutant reports the failure at 35 ns (35,000 ps) |
+| `trace.vcd` in each replay directory | Both versions receive the same inputs and visit the expected states |
+
+Multiple assertion violations have separate label directories, such as `native/ap_count/mutant/`. If a tool failed before writing `report.json`, read `native.log` or `informal.log`.
+
+### Why are there zero replay pairs or more pairs than FAILED verdicts?
+
+Individual suites skip replay when `KIRIMASIM` is unset. Cover hits alone also produce zero replays. If several assertions fail in one run, each label gets a replay. The [lost read request](burst.md) breaks both `ap_count` and `ap_enqueue`.
+
+## Scope and proofs
+
+### Does a passing rejection test mean both tools support vectors?
+
+No. The native build in [versions.json](../versions.json) explicitly rejects vector inputs. We count bounded checks on the fork and native rejection tests separately. When native support is available, `./check.sh --vectors-both` requires evidence from both.
+
+### Do all cover hits establish correctness?
+
+Cover hits alone leave transitions unchecked. In [table 78dc](machines.md#matching-first-visits-can-hide-a-bad-transition) every first visit matches despite a wrong transition. The [one-entry FIFO](vacuity.md) hits every cover but never triggers the assertion for moving a second item.
+
+### Is depth 256 without a counterexample an unbounded proof?
+
+Depth 256 observes samples 0 through 255. Later safety requires separate evidence. The [induction](induction.md) and [IC3](ic3.md) experiments use external tools to check bit-level evidence from the upstream shell. We still trust the RTL translation. Both shared CLIs report bounded verdicts.
+
+### Why can IC3 depth and VCD length differ?
+
+First check whether a number refers to a final sample index or a sample count. IC3's bit-level trace and the RTL waveform may also follow different legal paths. In [table 1](ic3.md#two-trace-lengths), the bit-level trace includes another reset. Standard BMC still requires matching first observations.
+
+## Saved results
+
+### Which audit command should I use?
+
+| Saved records | Example | Checks |
+|---|---|---|
+| Individual suite | `python3 audit_results.py extended runs/ci-local/extended` | Summary, JUnit, designs, evidence and both replays |
+| Summary only | Add `--summary-only` to the command above | Summary and JUnit without loading waves |
+| First eight generated tables | `python3 audit_sweep.py --stop 8 runs/ci-local/machines` | Range, counts, matching builds, verdicts and samples. Successful waves were checked at run time. |
+| First eight IC3 tables | `python3 audit_proofs.py --stop 8 runs/ic3` | [Saved archives](ic3.md) and check results. Add `--recheck` to rerun external checkers. |
+
+Match custom `--depths` when auditing an individual suite. Generated tests exclude the `--stop` endpoint. Repeat `--all-flips` in the audit if the run used it.
+
+### Can I add all the counts together?
+
+The extended suite includes the initial 42 runs. The standard and all-depth runs share cases, and the two generated campaigns overlap in fault positions. The [results](results.md) distinguish tool invocations from distinct faults.

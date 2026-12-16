@@ -1,6 +1,6 @@
 # 拡張回帰の期待値と反例の読み方
 
-[README](../README.md) ・ [用語集](glossary.ja.md) ・ [FAQ](faq.ja.md) ・ [現在の検証結果](results.ja.md) ・ [参照モデル](../oracle.py)
+[English](regression.md) · [README](../README.ja.md) · [資料案内](README.ja.md) · [入門実習](getting-started.ja.md) · [用語集](glossary.ja.md) · [FAQ](faq.ja.md) · [現在の検証結果](results.ja.md) · [参照モデル](../oracle.py)
 
 ## 拡張回帰の範囲
 

@@ -1,5 +1,7 @@
 # 深さ256で初めて見える違反
 
+[English](bounds.md) · [README](../README.ja.md) · [資料案内](README.ja.md) · [入門実習](getting-started.ja.md) · [用語集](glossary.ja.md) · [FAQ](faq.ja.md)
+
 [共通仕様 0.2](spec.ja.md) の深さは2〜256です。最初の観測をサンプル0とするので、深さ256での最後の観測はサンプル255です。指定を1つ取り違えると、最後の違反を見逃したり、範囲外の結果を採用したりします。
 
 ```bash

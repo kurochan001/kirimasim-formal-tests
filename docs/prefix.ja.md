@@ -1,5 +1,7 @@
 # 途中で仮定が矛盾したときの反例
 
+[English](prefix.md) · [README](../README.ja.md) · [資料案内](README.ja.md) · [入門実習](getting-started.ja.md) · [用語集](glossary.ja.md) · [FAQ](faq.ja.md)
+
 [共通仕様 0.2](spec.ja.md) では、要求した深さまで合法な入力列がなければ全体を `INCONSISTENT` とします。矛盾より前の違反や cover 到達は有効です。
 
 ```bash

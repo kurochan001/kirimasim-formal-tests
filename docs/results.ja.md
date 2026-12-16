@@ -1,6 +1,6 @@
 # 検証結果と再現手順
 
-[README](../README.md) ・ [関連リポジトリ](related-repositories.ja.md) ・ [用語集](glossary.ja.md) ・ [FAQ](faq.ja.md) ・ [共通仕様 0.2](spec.ja.md)
+[English](results.md) · [README](../README.ja.md) · [資料案内](README.ja.md) · [入門実習](getting-started.ja.md) · [関連リポジトリ](related-repositories.ja.md) · [用語集](glossary.ja.md) · [FAQ](faq.ja.md) · [共通仕様 0.2](spec.ja.md)
 
 2026年12月16日の記録です。[初期の42実行](validation.ja.md)は保存し、その後に増やした検査をここに記録します。通常の CI と全深さの検査には重複があるため、合算していません。
 
@@ -51,7 +51,7 @@ macOS arm64 上で [固定版](../versions.json) の両検証器とシミュレ�
 
 ### 再現する
 
-[実行ファイルの環境変数](../README.md#ビルド済みの検証器を使う)を設定してから実行します。長時間かかり、各深さの RTL、証拠、再生波形を保存します。初めて試す場合は `./check.sh --all` で通常の範囲を確認できます。
+[実行ファイルの環境変数](../README.ja.md#ビルド済みの検証器を使う)を設定してから実行します。長時間かかり、各深さの RTL、証拠、再生波形を保存します。初めて試す場合は `./check.sh --all` で通常の範囲を確認できます。
 
 ```bash
 set -eu

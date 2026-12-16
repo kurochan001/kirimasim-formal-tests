@@ -1,5 +1,7 @@
 # 1段・3段の FIFO のデータと読み出し順序
 
+[English](fifo.md) · [README](../README.ja.md) · [資料案内](README.ja.md) · [入門実習](getting-started.ja.md) · [用語集](glossary.ja.md) · [FAQ](faq.ja.md)
+
 ```bash
 python3 run.py --fifo --plan
 # README の手順で両検証器と KIRIMASIM を設定

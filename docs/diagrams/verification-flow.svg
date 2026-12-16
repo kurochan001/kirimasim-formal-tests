@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="536" viewBox="0 0 960 536" role="img" aria-labelledby="title desc" lang="en"
+     font-family="Helvetica Neue, Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" font-size="18" fill="#19334a">
+  <title id="title">Cross-checking a design and replaying counterexamples</title>
+  <desc id="desc">Two checkers read the same RTL. A Python model calculates expectations independently. After checking each witness the runner simulates the same inputs on the faulty and correct designs.</desc>
+  <style>
+    .bold { font-weight: 700; font-size: 21px }
+    .small { font-size: 16px; fill: #435b70 }
+    .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace }
+    .white { fill: #fff }
+    .teal { fill: #00695e }
+    .blue { fill: #214fb4 }
+    .line { fill: none; stroke: #425f78; stroke-width: 2.5; stroke-linejoin: round }
+  </style>
+  <rect width="960" height="536" rx="16" fill="#f5f8fc"/>
+  <g text-anchor="middle">
+    <rect x="24" y="22" width="596" height="67" rx="10" fill="#16354f"/>
+    <text x="322" y="63" class="bold white">design.sv   ·   Circuit, assumptions and properties</text>
+    <path class="line" d="M166 89v29 M478 89v29"/>
+    <path fill="#425f78" d="M158 111h16l-8 12z M470 111h16l-8 12z"/>
+    <g stroke-width="1.5" stroke="#7799d6" fill="#e8f0ff">
+      <rect x="24" y="123" width="284" height="109" rx="12"/>
+      <rect x="336" y="123" width="284" height="109" rx="12"/>
+    </g>
+    <text x="166" y="161" class="bold blue">InFormal fork</text>
+    <text x="166" y="199" class="mono">report.json + VCD</text>
+    <text x="478" y="161" class="bold blue">Native checker</text>
+    <text x="478" y="199">trace in report.json</text>
+
+    <rect x="648" y="22" width="288" height="210" rx="12" fill="#fff" stroke="#94a9bf"/>
+    <text x="792" y="62" class="bold">Python reference model</text>
+    <text x="792" y="93" class="small mono">oracle.py</text>
+    <path d="M680 113h224" stroke="#c5d4e2"/>
+    <text x="792" y="146">Enumerate inputs and states</text>
+    <text x="792" y="174">to find the earliest violation</text>
+    <text x="792" y="202">or cover hit independently.</text>
+
+    <path class="line" d="M166 232v35 M478 232v35 M792 232v35"/>
+    <path fill="#425f78" d="M158 260h16l-8 12z M470 260h16l-8 12z M784 260h16l-8 12z"/>
+    <rect x="24" y="272" width="912" height="70" rx="12" fill="#16354f"/>
+    <text x="480" y="315" class="bold white">Check verdicts, labels, first samples and transitions against the model</text>
+
+    <path class="line" d="M166 342v56"/>
+    <path fill="#425f78" d="M158 391h16l-8 12z"/>
+    <text x="192" y="378" text-anchor="start" class="small">Replay each counterexample with the same inputs on both circuits</text>
+    <rect x="24" y="403" width="284" height="108" rx="12" fill="#dff5ef" stroke="#55a89c"/>
+    <text x="166" y="446" class="bold teal">kirimasim</text>
+    <text x="166" y="481">Check four-state waveforms</text>
+  </g>
+  <path class="line" d="M308 457h41v-33h39 M349 457v32h39"/>
+  <path fill="#425f78" d="M381 416v16l12-8z M381 481v16l12-8z"/>
+  <rect x="393" y="397" width="543" height="54" rx="10" fill="#fff0d9" stroke="#d29b49"/>
+  <rect x="393" y="462" width="543" height="54" rx="10" fill="#dff5ef" stroke="#55a89c"/>
+  <text x="417" y="431" style="font-weight:700;fill:#874600">Mutant</text>
+  <text x="525" y="431">Expected property fails at the expected time</text>
+  <text x="417" y="496" class="teal" style="font-weight:700">Correct label and time for the failure</text>
+  <text x="525" y="496">Same inputs produce no failure</text>
+</svg>
