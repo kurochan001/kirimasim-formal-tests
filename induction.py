@@ -94,16 +94,19 @@ def check_shell(path, mutant, engine):
 
 
 def certificates(path, mutant, engine):
+    required = {"prop_1.btor2": not mutant}
+    if not mutant:
+        required["prop_1.precondition.btor2"] = False
+    return check_certificates(path, required, engine)
+
+
+def check_certificates(path, required, engine):
     """Bind each result to the corresponding model and evidence in this fresh run."""
     directory = path / "cert"
-    stems = ["prop_1.btor2"]
-    if not mutant:
-        stems.append("prop_1.precondition.btor2")
-    check({p.name for p in directory.glob("*.cert.json")} == {s + ".cert.json" for s in stems},
+    check(required and {p.name for p in directory.glob("*.cert.json")} == {s + ".cert.json" for s in required},
           "missing or extra certificates")
     expected = []
-    for stem in stems:
-        proof = not mutant and stem == "prop_1.btor2"
+    for stem, proof in sorted(required.items()):
         verdict, evidence, checker, suffix = (("safe", EVIDENCE[engine], "certifaiger", ".cert.aig")
                                               if proof else ("unsafe", "trace", "aigsim", ".trace"))
         data = load(directory / (stem + ".cert.json"))
@@ -190,21 +193,20 @@ def source_revisions(root):
     return revisions
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--engine", choices=tuple(EVIDENCE), default=KIND)
-    for key, env in (("informal", "INFORMAL"), ("native", "NATIVE"), ("sim", "KIRIMASIM"),
-                     ("proof-tools", "PROOF_TOOLS"), ("driver", "CERT_CHECK")):
+def add_proof_options(parser):
+    for key, env in (("informal", "INFORMAL"), ("proof-tools", "PROOF_TOOLS"), ("driver", "CERT_CHECK")):
         parser.add_argument("--" + key, type=Path, default=os.getenv(env), help=f"path or ${env}")
     parser.add_argument("--out", type=Path, required=True)
-    options = parser.parse_args()
-    if not all((options.informal, options.native, options.sim, options.proof_tools, options.driver)):
-        parser.error("require both checkers, simulator, proof tools and certificate driver")
+
+
+def prepare(parser, options):
+    if not all((options.informal, options.proof_tools, options.driver)):
+        parser.error("require informal, proof tools and certificate driver")
     options.shell = options.informal.resolve().with_name("informal")
-    options.sim = options.sim.resolve()
     options.driver = options.driver.resolve()
     tools = {name: (options.proof_tools / rel).resolve() for name, rel in TOOLS.items()}
-    programs = {key: getattr(options, key) for key in ("informal", "native", "sim", "shell")} | tools
+    programs = {key: getattr(options, key) for key in ("informal", "native", "sim", "shell")
+                if hasattr(options, key)} | tools
     for exe in programs.values():
         if not exe.is_file() or not os.access(exe, os.X_OK):
             parser.error(f"missing executable {exe}")
@@ -212,11 +214,25 @@ def main():
         parser.error("require scripts/certificate_check.py from the pinned fork")
     if options.out.exists():
         parser.error(f"output already exists: {options.out}")
+    return tools, {k: digest(p) for k, p in programs.items()} | {"driver": DRIVER_SHA256}
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--engine", choices=tuple(EVIDENCE), default=KIND)
+    add_proof_options(parser)
+    parser.add_argument("--native", type=Path, default=os.getenv("NATIVE"))
+    parser.add_argument("--sim", type=Path, default=os.getenv("KIRIMASIM"))
+    options = parser.parse_args()
+    if not options.native or not options.sim:
+        parser.error("require native and simulator")
+    options.sim = options.sim.resolve()
+    tools, hashes = prepare(parser, options)
     options.out.mkdir(parents=True)
     report = dict(schema="kirimasim-formal-tests/induction/1", engine=options.engine,
                   top=TOP, property="ap_safe", assumptions=["as_initial_reset"], passed=False,
                   checker_sources=source_revisions(options.proof_tools),
-                  programs_sha256={k: digest(p) for k, p in programs.items()} | {"driver": DRIVER_SHA256})
+                  programs_sha256=hashes)
     try:
         for case, mutant in (("control", False), ("escape", True)):
             report[case] = exercise(options, options.out / case, mutant, tools)

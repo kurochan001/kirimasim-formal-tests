@@ -55,6 +55,8 @@ PY
 
 [帰納法の独立検査](docs/induction.ja.md)は `python3 induction.py --out runs/induction-01` で実行します。通常の3本に加え、`PROOF_TOOLS` と `CERT_CHECK` が必要です。CI では検査器を必要としない単体試験を実行します。上流シェルの結果は実験用の別スキーマに保存し、0.2 の有界判定に混ぜません。
 
+[状態機械の IC3 試験](docs/ic3.ja.md)は `python3 proof_sweep.py --out runs/ic3` で先頭8表を確認し、`python3 audit_proofs.py --stop 8 --recheck runs/ic3` で証明書とトレースを再検査します。IC3 のビットレベルのトレースと表示用の VCD は異なる長さになり得ます。BMC の最初の観測時点の検査は変更していません。
+
 ## 不一致を調べる順序
 
 1. `summary.json` の `passed`、`error` と `junit.xml` から対象を選びます。例えば `irq_bug-d3` の `design.sv` は両方式に渡した同一の入力です。対応する `informal.log` と `native.log` で終了値の原因を追います。
