@@ -2,6 +2,8 @@
 
 2026年12月16日更新。初期実装は `f44b73d` です。ここで2つの検証器の共通仕様、独立した期待値、初期の検証記録を管理します。
 
+[関連リポジトリと実行環境](docs/related-repositories.ja.md) ・ [用語集](docs/glossary.ja.md) ・ [FAQ と切り分け](docs/faq.ja.md) ・ [仕様と実装状況](docs/spec.ja.md#実装状況と仕様の読み分け)
+
 **直近の実測**　[検証結果と再現手順](docs/results.ja.md)に Linux の CI、macOS の深さ2〜256の検査、状態機械の全表検査と証明書の再検査をまとめました。[全深さの集計](docs/depths-2026-12-16.json) と [状態機械の集計](docs/machines-2026-12-16.json) は [初期の基準結果](docs/baseline.json) と分けて保存しています。
 
 **一括実行**　3つの実行ファイルを指定して `./check.sh --all runs/ci-local` で CI の試験群を実行します。[regression.py](regression.py) は各方式の証拠、期待した再生数、JUnit の試験名、生成試験の範囲を照合します。個別の切り分けは下記を参照してください。
@@ -10,7 +12,9 @@
 
 **最初の作業**　[共通仕様](docs/spec.ja.md) と [初期検証の記録](docs/validation.ja.md) を読み、初期の42実行を再現してください。その後、[拡張回帰](docs/regression.ja.md)で深さ4と追加の2回路を確認します。[多ビット試験](docs/vectors.ja.md)は `./check.sh --vectors` で実行します。多ビットの独自版を実際に検証するには `--vectors-both` で両方式の証拠を要求します。
 
-**2026年12月14日のハンドオフ**　シリーズ全体の調査からこのリポジトリに残った作業を、[2026年12月14日のノート](docs/notes/claude-code-handoff-2026-12-14.ja.md)にまとめました。多ビットの `trace` と非有界の判定を扱う共通仕様 0.3 の提案と、等価性の結果の契約です。コミットの trailer は `Assisted-by: <ツール>:<モデル>` で、`Co-Authored-By` は付けません（同じ日に保守者が、シリーズのすべてのリポジトリでそろえると決定）。
+**過去の引き継ぎとその後の進捗**　[12月14日のノート](docs/notes/claude-code-handoff-2026-12-14.ja.md)にある多ビットの `trace`、時間予算、非有界判定の受け入れ条件は [0.3 案](docs/spec-0.3.ja.md) にまとめました。現行の共通判定は 0.2 のままです。等価性の結果の契約は後続の検討事項です。
+
+コミットの trailer は `Assisted-by: <ツール>:<モデル>` で、`Co-Authored-By` は付けません。
 
 ## 再現方法
 
@@ -20,7 +24,7 @@
 |---|---|
 | `INFORMAL` | [フォーク](https://github.com/kurochan001/kirimasim-formal) の `target/release/kirimasim-formal`。同じ場所に上流の `informal` も必要です。 |
 | `NATIVE` | [独自版](https://github.com/kurochan001/kirimasim-formal-native) の `build/kirimasim-formal-native` |
-| `KIRIMASIM` | [シミュレータ](https://github.com/kurochan001/kirimasim) の `kirimasim`。省略すると4値シミュレーションでの再生をスキップします。 |
+| `KIRIMASIM` | [シミュレータ](https://github.com/kurochan001/kirimasim) の `kirimasim`。個別の有界検査では省略時に再生をスキップし、`--all` では必須です。 |
 
 リポジトリのルートで実行します。既定以外の場所は絶対パスで指定できます。下記は再生込みの確認です。事前に `KIRIMASIM` を設定します。例は `export KIRIMASIM="$PWD/../kirimasim/build/src/driver/kirimasim"` です。
 
@@ -37,9 +41,11 @@ print({k: s[k] for k in ("tests", "failures", "witnesses", "replay_pairs")})
 PY
 ```
 
-初期版はランナーの単体試験9件、7条件×深さ2・3・5×2方式の42実行、失敗0件です。26件の証拠を照合し、6件の反例をそれぞれ不具合版と正常版で再生します。`replay_pairs` が0なら再生の有無を確認してください。ローカルの実行入口は [check.sh](check.sh) です。GitHub Actions の夜間実行は未設定です。
+初期の7条件 × 深さ2・3・5 × 2方式は42実行、失敗0件が期待値です。26件の証拠を照合し、6件の反例をそれぞれ不具合版と正常版で再生します。`replay_pairs` が0なら再生の有無を確認してください。ローカルの実行入口は [check.sh](check.sh) です。GitHub Actions の夜間実行は未設定です。
 
-拡張回帰では、上記のコマンドを `./check.sh --extended "$out"` に変えます。初期版を含む120実行、証拠164件、再生36組を見込みます。`./check.sh --self-test` は単体試験、`python3 run.py --extended --plan` は期待値の表示だけを行います。いずれも両検証器の実行ファイルは不要です。[CI](.github/workflows/regression.yml) はプルリクエストで単体試験、対象ファイルの main へのプッシュと手動実行で両検証器・シミュレータを使った拡張回帰と多ビット試験まで行います。
+拡張回帰では、上記のコマンドを `./check.sh --extended "$out"` に変えます。初期版を含む120実行、証拠164件、再生36組を見込みます。`./check.sh --self-test` は単体試験、`python3 run.py --extended --plan` は期待値の表示だけを行います。いずれも両検証器の実行ファイルは不要です。
+
+[CI](.github/workflows/regression.yml) はプルリクエストで単体試験を行います。対象ファイルの main へのプッシュと手動実行では、さらに両検証器とシミュレータをビルドし、通常の10試験群を実行して JUnit のある8試験群を再検査します。[0e9f78f の実行](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/49773650383)では単体試験112件と全10試験群が合格しました。
 
 [状態機械の生成試験](docs/machines.ja.md)には3つの実行ファイルが必要です。CI は `python3 sweep.py --stop 8 --out runs/machines` を実行します。各表の16か所を1つずつ反転するときは生成と集計の両方に `--all-flips` を付けます。長い検査は `--start` と `--stop` で分割します。完走前の集計は部分結果です。
 

@@ -1,8 +1,12 @@
 # 拡張回帰の期待値と反例の読み方
 
-[README](../README.md) ・ [共通仕様 0.2](spec.ja.md) ・ [初期版の実測記録](validation.ja.md) ・ [参照モデル](../oracle.py)
+[README](../README.md) ・ [用語集](glossary.ja.md) ・ [FAQ](faq.ja.md) ・ [現在の検証結果](results.ja.md) ・ [参照モデル](../oracle.py)
 
-## 2026年12月15日の実測
+## 拡張回帰の範囲
+
+拡張回帰は現在の通常回帰に含まれる1試験群です。15条件を深さ2・3・4・5で両方式に渡します。[2026年12月16日の CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/49773650383) でも、この試験群は120実行、証拠164件、再生36組でした。単体試験112件と10試験群全体の内訳は[検証結果](results.ja.md)にあります。
+
+### 2026年12月15日の比較記録
 
 GitHub Actions の Ubuntu 24.04 で [versions.json](../versions.json) の版を使いました。先に従来の42実行を再現し、次に追加試験と4値再生を含む回帰を実行しました。
 
@@ -21,7 +25,9 @@ GitHub Actions の Ubuntu 24.04 で [versions.json](../versions.json) の版を�
 ap_quiet: assert property (@(posedge clk) rst_n && (!level || prev) |=> !pulse);
 ```
 
-`|=>` は前件が成立した**次のサンプル**で後件を調べます。下表は初回のリセット後に High を2回与える一例です。出力は各立ち上がりでアサーションが観測する値です。
+`|=>` は前件が成立した**次のサンプル**で後件を調べます。下図は初回のリセット後に High を2回与える一例です。各列はクロックの立ち上がりで観測した値を示します。サンプル間の変化時刻を表す実測波形ではありません。
+
+[![深さ3ではサンプル2で前件が成立したところまで観測する。深さ4では35 nsに正常版の pulse が0、不具合版の pulse が1になる。](diagrams/edge-repeat.ja.svg)](diagrams/edge-repeat.ja.svg)
 
 | サンプル | 再生時刻 | rst_n | level | prev | 正常版 pulse | 不具合版 pulse | 観測点 |
 |---:|---:|---:|---:|---:|---:|---:|---|
