@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from audit_sweep import audit, mutation_result
+from audit_sweep import audit, fault_effect, mutation_result
 import machines
 import oracle
 import run
@@ -57,6 +57,22 @@ class GeneratedMachines(unittest.TestCase):
                 self.assertEqual(sweep.shortest_paths(machine), expected)
                 for top in machines.TOPS:
                     self.assertEqual(oracle.reference(top, machine, 6), expected)
+
+    def test_wrong_transition_with_identical_cover_samples(self):
+        normal, fault = sweep.designs(4)
+        self.assertEqual((normal.table, fault.flip), (0x78DC, 4))
+        for spec, final in ((normal, 1), (fault, 0)):
+            q = 0
+            for sel in (1, 1, 0):
+                q = spec.next_state(q, sel)
+            self.assertEqual(q, final)
+        clean = {"cp_q0": 1, "cp_q3": 2, "cp_q1": 3}
+        failed = dict(clean, ap_next=4)
+        self.assertEqual(sweep.shortest_paths(normal), ("INCONCLUSIVE", clean))
+        self.assertEqual(sweep.shortest_paths(fault), ("FAILED", failed))
+        self.assertEqual(fault_effect(clean, failed), "unchanged_covers")
+        with self.assertRaisesRegex(ValueError, "unreachable fault"):
+            fault_effect(clean, {"cp_q0": 1})
 
     def test_output_and_failure_retention(self):
         def checker(options, parent, top, spec, row):
@@ -127,6 +143,8 @@ class Audit(unittest.TestCase):
         result = audit([group], 0, 2, all_flips=True)
         self.assertEqual(result["counts"], dict(tests=102, failures=0, witnesses=321,
                          replay_pairs=60, INCONCLUSIVE=39, FAILED=60, BOUNDED_SAFE=3))
+        self.assertEqual(result["fault_effects"], dict(unreachable_source=12, changed_states=6,
+                         changed_samples_only=4, unchanged_covers=10))
         with self.assertRaisesRegex(ValueError, "fault selection"):
             audit([group], 0, 2)
         with self.assertRaisesRegex(ValueError, "fault selection"):

@@ -38,7 +38,18 @@ def mutation_result(table, bit, control_hits):
     return verdict, hits
 
 
-def audit_table(record, index, counts, all_flips):
+def fault_effect(control, hits):
+    """Classify each fault once, regardless of how many backends replay it."""
+    if "ap_next" not in hits:
+        check(control == hits, "unreachable fault changed a cover")
+        return "unreachable_source"
+    covers = {key: hits[key] for key in GOALS if key in hits}
+    if control.keys() != covers.keys():
+        return "changed_states"
+    return "changed_samples_only" if control != covers else "unchanged_covers"
+
+
+def audit_table(record, index, counts, all_flips, effects):
     normal, selected = designs(index)
     control, control_hits = shortest_paths(normal)
     changes = []
@@ -53,6 +64,7 @@ def audit_table(record, index, counts, all_flips):
     # JSON numeric equality in Python would also accept true in place of 1.
     check(json.dumps(record, sort_keys=True) == json.dumps(expected, sort_keys=True),
           f"missing, reordered or inconsistent table at {index}")
+    effects.update(fault_effect(control_hits, change["hits"]) for change in changes)
     for verdict, first in [(control, control_hits)] + [(c["mutation"], c["hits"]) for c in changes]:
         counts[verdict] += 3
         counts["tests"] += 3
@@ -66,6 +78,7 @@ def audit(paths, start, stop, *, all_flips=False):
     index = start
     builds = None
     total = Counter(failures=0)
+    effects = Counter(unreachable_source=0, changed_states=0, changed_samples_only=0, unchanged_covers=0)
     for path, summary in sorted(shards, key=lambda item: item[1]["start"]):
         check(summary.get("all_flips", False) is all_flips, f"{path}: wrong fault selection")
         first, last, limit = (summary[k] for k in ("start", "next_index", "stop"))
@@ -80,15 +93,18 @@ def audit(paths, start, stop, *, all_flips=False):
         with (path / "results.jsonl").open() as log:
             for line in log:
                 check(index < last, f"{path}: extra results at index {index}")
-                audit_table(load(line), index, counts, all_flips)
+                audit_table(load(line), index, counts, all_flips, effects)
                 index += 1
         check(index == last, f"{path}: missing results at index {index}")
         check(all(type(v) is int for v in summary["counts"].values())
               and dict(counts) == summary["counts"], f"{path}: incorrect totals")
         total.update(counts)
     check(index == stop, f"expected [{start}, {stop}), found [{start}, {index})")
+    check(sum(effects.values()) == (stop - start) * (16 if all_flips else 1)
+          and 3 * (sum(effects.values()) - effects["unreachable_source"]) == total["replay_pairs"],
+          "fault and replay counts disagree")
     return dict(start=start, stop=stop, tables=stop - start, all_flips=all_flips, counts=dict(total),
-                sha256=builds[0], sources=builds[1])
+                fault_effects=dict(effects), sha256=builds[0], sources=builds[1])
 
 
 def main():
