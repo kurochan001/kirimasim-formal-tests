@@ -51,7 +51,7 @@
   <rect x="393" y="397" width="543" height="54" rx="10" fill="#fff0d9" stroke="#d29b49"/>
   <rect x="393" y="462" width="543" height="54" rx="10" fill="#dff5ef" stroke="#55a89c"/>
   <text x="417" y="431" style="font-weight:700;fill:#874600">Mutant</text>
-  <text x="525" y="431">Expected property fails at the expected time</text>
-  <text x="417" y="496" class="teal" style="font-weight:700">Correct label and time for the failure</text>
+  <text x="525" y="431">Fails at the expected label and time</text>
+  <text x="417" y="496" class="teal" style="font-weight:700">Control</text>
   <text x="525" y="496">Same inputs produce no failure</text>
 </svg>
