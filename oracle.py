@@ -25,6 +25,10 @@ EXTRA_CASES = {
     "edge_miss": ("rise_detector", ("MISS_RISE",)),
     "edge_reset": ("rise_detector", ("MISS_RERESET",)),
 }
+BOUND_CASES = {
+    "timer_ok": ("timer", ()),
+    "timer_skip": ("timer", ("SKIP_LAST",)),
+}
 RESET_CASES = {
     "boot_ok": ("boot", ()),
     "boot_q": ("boot", ("KEEP_Q",)),
@@ -84,6 +88,7 @@ def control_flags(flags):
 
 
 INPUTS = {
+    "timer": ("rst_n",),
     "boot": ("rst_n", "en", "d"),
     "fifo_data": fifo_model.INPUTS,
     "branches": ("rst_n", "a", "b"),
@@ -101,6 +106,7 @@ INPUTS = {
     "occupancy": ("rst_n", "push", "pop"),
 }
 OUTPUTS = {
+    "timer": tuple(f"q{i}" for i in range(8)),
     "boot": ("q", "valid"),
     "fifo_data": fifo_model.State._fields,
     "branches": ("first", "second"),
@@ -117,6 +123,7 @@ OUTPUTS = {
 }
 FIELDS = {top: INPUTS[top] + OUTPUTS[top] for top in INPUTS}
 ASSERTS = {
+    "timer": ("ap_reset", "ap_last"),
     "boot": ("ap_q", "ap_valid", "ap_load", "ap_hold"),
     "fifo_data": fifo_model.ASSERTS,
     "branches": ("ap_reset", "left.ap_sample", "right.ap_sample"),
@@ -135,6 +142,7 @@ ASSERTS = {
                   "ap_idle", "ap_first", "ap_both"),
 }
 COVERS = {
+    "timer": ("cp_before", "cp_last"),
     "boot": ("cp_00", "cp_01", "cp_10", "cp_11", "cp_rereset"),
     "fifo_data": fifo_model.COVERS,
     "branches": ("cp_both", "left.cp_high", "right.cp_high"),
@@ -169,8 +177,17 @@ def legal(flags, t, inputs):
                 or ("HOLD_RESET" in flags and r) or ("EXCLUDE_BOTH" in flags and all(inputs)))
 
 
+def timer_count(bits):
+    return sum(v << i for i, v in enumerate(bits))
+
+
 def step(top, flags, t, inputs, state):
     """DUT transition including exactly the fault selected by the case."""
+    if top == "timer":
+        count = (timer_count(state) + 1) % 256 if inputs[0] else 0
+        if count == 254 and "SKIP_LAST" in flags:
+            count = 255
+        return tuple(count >> i & 1 for i in range(8))
     if top == "boot":
         r, en, d = inputs
         if r:
@@ -261,6 +278,8 @@ def violations(top, inputs, state, new, flags=()):
         return fifo_model.violations(flags, inputs, state, new)
     if not inputs[0]:
         return {"ap_reset"} if any(new) else set()
+    if top == "timer":
+        return {"ap_last"} if timer_count(state) == 253 and timer_count(new) != 254 else set()
     if top == "branches":
         return {label for label, src, out in zip(ASSERTS[top][1:], inputs[1:], new) if src != out}
     if top in machines.TOPS:
@@ -331,6 +350,14 @@ def violations(top, inputs, state, new, flags=()):
 
 
 def covers(top, t, inputs, state, flags=()):
+    if top == "timer":
+        if inputs[0]:
+            count = timer_count(state)
+            if count == 253:
+                yield "cp_before"
+            if count == 254:
+                yield "cp_last"
+        return
     if top == "boot":
         if t == 0:
             yield f"cp_{state[0]}{state[1]}"

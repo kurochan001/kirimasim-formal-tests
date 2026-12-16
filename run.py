@@ -12,7 +12,7 @@ from pathlib import Path
 import fifo_model
 import machines
 from evidence import check, check_sim_wave, native_rows, native_signals, unique_keys, vcd_rows
-from oracle import (ASSERTS, CASES, COVERS, EXTRA_CASES, FIELDS, INPUTS, OUTPUTS, REPLAY_INITIAL,
+from oracle import (ASSERTS, BOUND_CASES, CASES, COVERS, EXTRA_CASES, FIELDS, INPUTS, OUTPUTS, REPLAY_INITIAL,
                     RESET_CASES, VECTOR_CASES, WIDTHS, assertions, assumptions, control_flags,
                     covers, legal, port_type, reference, step, violations, width as bit_width)
 
@@ -170,13 +170,26 @@ MATRICES = {
     "extended": (CASES | EXTRA_CASES, (2, 3, 4, 5)),
     "fifo": (fifo_model.CASES, (2, 3, 4, 5, 6, 8, 9, 10)),
     "reset": (RESET_CASES, (2, 3, 4, 5)),
+    "bounds": (BOUND_CASES, (254, 255, 256)),
     "vectors": (VECTOR_CASES, range(2, 7)),
 }
 
 
-def matrix(suite="initial"):
-    cases, depths = MATRICES[suite]
+def matrix(suite="initial", depths=None):
+    cases, defaults = MATRICES[suite]
+    if depths is None:
+        depths = defaults
     return [(name, depth, top, flags) for name, (top, flags) in cases.items() for depth in depths]
+
+
+def depth_range(value):
+    """Accept a single depth or an inclusive interval of supported depths."""
+    match = re.fullmatch(r"([0-9]{1,3})(?:\.\.([0-9]{1,3}))?", value)
+    if match:
+        first, last = int(match[1]), int(match[2] or match[1])
+        if 2 <= first <= last <= 256:
+            return range(first, last + 1)
+    raise argparse.ArgumentTypeError("expected N or FIRST..LAST within 2..256")
 
 
 def source_for(top, flags):
@@ -249,11 +262,13 @@ def main():
         ("extended", "add depth 4 and register/edge cases"),
         ("fifo", "compare FIFO data and ordering"),
         ("reset", "check all power-up states and replay reset failures"),
+        ("bounds", "check the last observable sample at the maximum depth"),
         ("vectors", "vector BMC and native rejection tests"),
         ("vectors-both", "require vector BMC from both engines"),
     ):
         suites.add_argument("--" + name, dest="suite", action="store_const", const=name, help=help_text)
     parser.set_defaults(suite="initial")
+    parser.add_argument("--depths", type=depth_range, help="override depths with N or FIRST..LAST inclusive")
     parser.add_argument("--plan", action="store_true", help="show expected results without running checkers")
     for key in (*BACKENDS, "out"):
         parser.add_argument("--" + key, type=Path)
@@ -261,7 +276,7 @@ def main():
     options = parser.parse_args()
     reject_native = options.suite == "vectors"
     name = "vectors" if options.suite == "vectors-both" else options.suite
-    plan = matrix(name)
+    plan = matrix(name, options.depths)
     if options.plan:
         if options.out or options.sim or options.informal or options.native:
             parser.error("--plan cannot be combined with execution options")

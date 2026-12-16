@@ -19,15 +19,16 @@ SUITES = {
     "extended": ("run.py", "--extended"),
     "fifo": ("run.py", "--fifo"),
     "reset": ("run.py", "--reset"),
+    "bounds": ("run.py", "--bounds"),
     "vectors": ("run.py", "--vectors"),
     "machines": ("sweep.py", "--stop", "8"),
     "hierarchy": ("hierarchy.py",),
 }
 
 
-def verify_matrix(name, path, data):
+def verify_matrix(name, path, data, depths=None):
     """The original 42 runs are already in the extended suite."""
-    plan = run.matrix(name)
+    plan = run.matrix(name, depths)
     rows = data["results"]
     run.check_inventory(plan, rows)
     expected = {(case, depth): run.reference(top, flags, depth) for case, depth, top, flags in plan}

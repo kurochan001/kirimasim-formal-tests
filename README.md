@@ -17,6 +17,7 @@ python3 run.py --extended --plan
 python3 run.py --vectors --plan
 python3 run.py --fifo --plan
 python3 run.py --reset --plan
+python3 run.py --bounds --plan
 ```
 
 `--plan` は検証器を起動せず、全列挙で求めた期待値を表示します。たとえば `edge_repeat` の深さ4で `ap_quiet=3` と表示されたら、最初の違反はサンプル3です。サンプルは0から数えます。
@@ -27,7 +28,7 @@ python3 run.py --reset --plan
 ./check.sh --all runs/ci-local
 ```
 
-`runs/ci-local/summary.md` で方式別の検査数と結果を確認できます。初期42実行は拡張回帰に含めて1回だけ数えます。6つの試験群について、有界検査484件、独自版の拒否試験100件、上流シェルの調査12件を区別します。生成試験は先頭8表を含みます。
+`runs/ci-local/summary.md` で方式別の検査数と結果を確認できます。初期42実行は拡張回帰に含めて1回だけ数えます。7つの試験群について、有界検査496件、独自版の拒否試験100件、上流シェルの調査12件を区別します。生成試験は先頭8表を含みます。
 
 ## 検証の流れ
 
@@ -53,6 +54,7 @@ flowchart TD
 | `./check.sh --extended` | [書き込みレジスタ・立ち上がり検出器を含む15条件](docs/regression.ja.md) | 2・3・4・5 | 120実行 | 164件 | 36組 |
 | `./check.sh --fifo` | [1ビットデータ、1段・3段の FIFO の11条件](docs/fifo.ja.md) | 2・3・4・5・6・8・9・10 | 176実行 | 752件 | 78組 |
 | `./check.sh --reset` | [電源投入時の全4状態とリセット漏れの5条件](docs/reset.ja.md) | 2・3・4・5 | 40実行 | 232件 | 40組 |
+| `./check.sh --bounds` | [深さ上限で初めて違反が見えるカウンターの2条件](docs/bounds.ja.md) | 254・255・256 | 12実行 | 12件 | 2組 |
 
 拡張回帰には初期の42実行も含まれます。証拠は反例と cover 到達例の合計です。再生1組につきシミュレーションを2回実行します。**意図して入れた不具合を期待どおり検出すれば、その試験は合格**です。
 
@@ -83,6 +85,7 @@ export KIRIMASIM="$PWD/../kirimasim/build/src/driver/kirimasim"
 ./check.sh --vectors runs/vectors-01
 ./check.sh --fifo runs/fifo-01
 ./check.sh --reset runs/reset-01
+./check.sh --bounds runs/bounds-01
 ```
 
 出力先は新しいディレクトリを指定します。省略すると `runs/` 以下に毎回新しい名前を作ります。ローカルでは実行ファイルの版を自動で切り替えません。`--all` の summary.json には両検証器、上流シェル、シミュレータの実行ファイルの SHA-256 を記録します。
