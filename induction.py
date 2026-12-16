@@ -20,14 +20,17 @@ EVIDENCE = {KIND: "k-induction", IC3: "invariant"}
 DRIVER_SHA256 = "cef20e2d3e408209a741c99d6afc4e87e5321c6b6ff76f56d514c707e4bb1b65"
 TOOLS = {"CERTIFAIGER": "certifaiger/bin/certifaiger", "KISSAT": "kissat/build/kissat",
          "AIGSIM": "aiger/aigsim", "AIGSPLIT": "aiger/aigsplit", "AIGTOCNF": "aiger/aigtocnf"}
-SCRIPT = f"""analyze -sv12 design.sv
-elaborate -top {TOP} -disable_auto_bbox
+
+
+def shell_script(top, engine, depth):
+    return f"""analyze -sv12 design.sv
+elaborate -top {top} -disable_auto_bbox
 clock clk
 reset -none
-set_engines {{engine}}
+set_engines {engine}
 set_prove_cache off
 puts "KF_ALL [get_property_list]"
-puts "KF_LEGAL [check_assumptions -depth {DEPTH - 1}]"
+puts "KF_LEGAL [check_assumptions -depth {depth - 1}]"
 prove -all -time_limit 3s -total_time_limit 20s
 report -detail
 """
@@ -157,7 +160,7 @@ def exercise(options, path, mutant, tools):
         run.execute(options, path, TOP, flags, row)
         bounded.append(row)
 
-    (path / "run.tcl").write_text(SCRIPT.format(engine=options.engine))
+    (path / "run.tcl").write_text(shell_script(TOP, options.engine, DEPTH))
     command = [options.shell, "shell", "run.tcl", "--report-json", "raw.json",
                "--workdir", "work", "--certificate", "cert"]
     with (path / "shell.log").open("w") as log:

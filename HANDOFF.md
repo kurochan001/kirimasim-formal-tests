@@ -61,6 +61,8 @@ PY
 
 [状態機械の IC3 試験](docs/ic3.ja.md)は `python3 proof_sweep.py --out runs/ic3` で先頭8表を確認し、`python3 audit_proofs.py --stop 8 --recheck runs/ic3` で証明書とトレースを再検査します。IC3 のビットレベルのトレースと表示用の VCD は異なる長さになり得ます。BMC の最初の観測時点の検査は変更していません。
 
+[前提の到達性](docs/vacuity.ja.md)は同じ外部検査器を用意し、`python3 vacuity.py --out runs/vacuity-01` で確認します。1段 FIFO の `ap_shift` と、常時リセット時の `ap_reset` 以外のすべての assert は、前提が成立しないことまで検査します。
+
 ## 不一致を調べる順序
 
 1. `summary.json` の `passed`、`error` と `junit.xml` から対象を選びます。例えば `irq_bug-d3` の `design.sv` は両方式に渡した同一の入力です。対応する `informal.log` と `native.log` で終了値の原因を追います。

@@ -35,6 +35,18 @@ def witness(folder, backend, p, top, flags, signals=None):
         path = folder / p["vcd"]
         check(path.resolve().is_relative_to(folder.resolve()), "VCD outside result directory")
         rows = vcd_rows(path, top, n, p["id"])
+    frames = checked_frames(top, flags, rows, n)
+    width = len(INPUTS[top])
+    if p["kind"] == "assert":
+        check(n > 1 and p["id"] in violations(top, frames[-2][:width], frames[-2][width:],
+                                              frames[-1][width:], flags), "false failure")
+    else:
+        check(p["id"] in covers(top, n - 1, frames[-1][:width], frames[-1][width:], flags), "false cover")
+    return frames
+
+
+def checked_frames(top, flags, rows, n):
+    """Validate a legal execution before checking the specific property it witnesses."""
     check(isinstance(rows, list) and len(rows) == n, "trace length")
     frames = []
     width = len(INPUTS[top])
@@ -51,11 +63,6 @@ def witness(folder, backend, p, top, flags, signals=None):
             expected = step(top, flags, t - 1, prev[:width], prev[width:])
             check(expected == frame[width:], f"wrong transition at sample {t}")
         frames.append(frame)
-    if p["kind"] == "assert":
-        check(n > 1 and p["id"] in violations(top, frames[-2][:width], frames[-2][width:],
-                                              frames[-1][width:], flags), "false failure")
-    else:
-        check(p["id"] in covers(top, n - 1, frames[-1][:width], frames[-1][width:], flags), "false cover")
     return frames
 
 
