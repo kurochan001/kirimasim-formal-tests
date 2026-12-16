@@ -9,6 +9,7 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+import fifo_model
 import machines
 from evidence import check, check_sim_wave, native_rows, native_signals, unique_keys, vcd_rows
 from oracle import (ASSERTS, CASES, COVERS, EXTRA_CASES, FIELDS, INPUTS, OUTPUTS, VECTOR_CASES,
@@ -158,7 +159,10 @@ def replay(sim, parent, source, top, frames, goal, flags=()):
                        frames, mutant=bool(code))
 
 
-def matrix(extended, vectors=False):
+def matrix(extended, vectors=False, fifo=False):
+    if fifo:
+        return [(name, depth, top, flags) for name, (top, flags) in fifo_model.CASES.items()
+                for depth in (2, 3, 4, 5, 6, 8, 9, 10)]
     if vectors:
         return [(name, depth, top, flags) for name, (top, flags) in VECTOR_CASES.items()
                 for depth in range(2, 7)]
@@ -234,6 +238,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     suites = parser.add_mutually_exclusive_group()
     suites.add_argument("--extended", action="store_true", help="add depth 4 and register/edge cases")
+    suites.add_argument("--fifo", action="store_true", help="compare FIFO data and ordering")
     suites.add_argument("--vectors", action="store_true", help="vector BMC and native rejection tests")
     suites.add_argument("--vectors-both", action="store_true", help="require vector BMC from both engines")
     parser.add_argument("--plan", action="store_true", help="show expected results without running checkers")
@@ -241,7 +246,7 @@ def main():
         parser.add_argument("--" + key, type=Path)
     parser.add_argument("--sim", type=Path, help="kirimasim executable for extra counterexample replay")
     options = parser.parse_args()
-    plan = matrix(options.extended, options.vectors or options.vectors_both)
+    plan = matrix(options.extended, options.vectors or options.vectors_both, options.fifo)
     if options.plan:
         if options.out or options.sim or options.informal or options.native:
             parser.error("--plan cannot be combined with execution options")

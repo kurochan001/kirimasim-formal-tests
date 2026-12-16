@@ -91,6 +91,7 @@ jobs:
           rc=0
           ./check.sh --extended runs/ci || rc=1
           ./check.sh --vectors runs/vectors || rc=1
+          ./check.sh --fifo runs/fifo || rc=1
           python3 sweep.py --stop 8 --out runs/machines || rc=1
           python3 audit_sweep.py --stop 8 runs/machines || rc=1
           exit "$rc"
@@ -129,7 +130,8 @@ jobs:
           import json
           from pathlib import Path
           for suite, title in [("ci", "Two-engine scalar regression"),
-                               ("vectors", "InFormal vectors and native rejection checks")]:
+                               ("vectors", "InFormal vectors and native rejection checks"),
+                               ("fifo", "Two-engine FIFO data and ordering")]:
               summary = Path("runs") / suite / "summary.json"
               if not summary.exists():
                   continue

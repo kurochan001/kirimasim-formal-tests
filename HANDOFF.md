@@ -39,6 +39,8 @@ PY
 
 [階層ラベルの調査](docs/hierarchy.ja.md)は `python3 hierarchy.py --out runs/hierarchy-01` で実行します。両 CLI の未対応とシェルでの検算を分けます。将来の対応時に同名のアサーションを末尾の名前だけで比較しないでください。
 
+[FIFO のデータ試験](docs/fifo.ja.md)は `./check.sh --fifo` で両方式を比較します。[参照キュー](fifo_model.py)で先頭から順に内容を検算します。満杯時に同時要求があるとき、こちらは読み出しのみ、`occupancy` は入れ替えです。
+
 ## 不一致を調べる順序
 
 1. `summary.json` の `passed`、`error` と `junit.xml` から対象を選びます。例えば `irq_bug-d3` の `design.sv` は両方式に渡した同一の入力です。対応する `informal.log` と `native.log` で終了値の原因を追います。

@@ -2,6 +2,7 @@
 """Exhaustive finite-state models. States are tuples in output-port order."""
 import itertools
 
+import fifo_model
 import machines
 
 
@@ -73,6 +74,7 @@ def control_flags(flags):
 
 
 INPUTS = {
+    "fifo_data": fifo_model.INPUTS,
     "branches": ("rst_n", "a", "b"),
     "sign_extend": ("rst_n", "d"),
     "asc2": ("rst_n", "d"),
@@ -88,6 +90,7 @@ INPUTS = {
     "occupancy": ("rst_n", "push", "pop"),
 }
 OUTPUTS = {
+    "fifo_data": fifo_model.State._fields,
     "branches": ("first", "second"),
     **dict.fromkeys(("sign_extend", "asc2", "patch4", "wide65"), ("q",)),
     "packed_fsm": ("q",),
@@ -102,6 +105,7 @@ OUTPUTS = {
 }
 FIELDS = {top: INPUTS[top] + OUTPUTS[top] for top in INPUTS}
 ASSERTS = {
+    "fifo_data": fifo_model.ASSERTS,
     "branches": ("ap_reset", "left.ap_sample", "right.ap_sample"),
     "sign_extend": ("ap_reset", "ap_sign"),
     "asc2": ("ap_reset", "ap_copy"),
@@ -118,6 +122,7 @@ ASSERTS = {
                   "ap_idle", "ap_first", "ap_both"),
 }
 COVERS = {
+    "fifo_data": fifo_model.COVERS,
     "branches": ("cp_both", "left.cp_high", "right.cp_high"),
     "sign_extend": ("cp_min", "cp_max", "cp_negative"),
     "asc2": ("cp_left", "cp_right"),
@@ -152,6 +157,8 @@ def legal(flags, t, inputs):
 
 def step(top, flags, t, inputs, state):
     """DUT transition including exactly the fault selected by the case."""
+    if top == "fifo_data":
+        return fifo_model.step(flags, t, inputs, state)
     if top == "branches":
         r, a, b = inputs
         return (a ^ ("LEFT_BAD" in flags), b ^ ("RIGHT_BAD" in flags)) if r else (0, 0)
@@ -222,6 +229,8 @@ def step(top, flags, t, inputs, state):
 
 def violations(top, inputs, state, new, flags=()):
     """Check the specification on an observed edge, independent of fault flags."""
+    if top == "fifo_data":
+        return fifo_model.violations(flags, inputs, state, new)
     if not inputs[0]:
         return {"ap_reset"} if any(new) else set()
     if top == "branches":
@@ -294,6 +303,9 @@ def violations(top, inputs, state, new, flags=()):
 
 
 def covers(top, t, inputs, state, flags=()):
+    if top == "fifo_data":
+        yield from fifo_model.covers(flags, t, inputs, state)
+        return
     if top == "branches":
         if inputs[0]:
             if all(state):
@@ -385,7 +397,11 @@ def reference(top, flags, depth):
     # wide65: at t=0 reset is mandatory, all covers require rst_n, and no
     # active obligation reads q. All initial words therefore have the same
     # successors and observations. Do not materialize 2**65 initial states.
-    states = {(0,)} if top == "wide65" else set(assignments(OUTPUTS[top]))
+    # fifo_data also clears all ports and history on the mandatory first edge.
+    if top in ("wide65", "fifo_data"):
+        states = {(0,) * len(OUTPUTS[top])}
+    else:
+        states = set(assignments(OUTPUTS[top]))
     stimuli = tuple(assignments(INPUTS[top]))
     goals = assertions(top, flags)
     first = {}
