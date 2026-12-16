@@ -35,7 +35,9 @@ class Aggregate(unittest.TestCase):
         junit.write_text(good)
         with patch("run.matrix", return_value=plan):
             self.assertEqual(regression.verify_matrix("extended", self.path, data)["replay_pairs"], 2)
-            for key, value in [("replay", 0), ("exit_code", 0), ("hits", {}), ("passed", False)]:
+            for key, value in [("replay", 0), ("exit_code", 0), ("hits", {}), ("passed", False),
+                               ("replay", True), ("hits", dict(cp_both=True, ap_set=2)),
+                               ("witnesses", 2.0), ("exit_code", True)]:
                 bad = copy.deepcopy(data)
                 bad["results"][0][key] = value
                 with self.subTest(key=key), self.assertRaises(ValueError):

@@ -39,17 +39,9 @@ python3 run.py --bounds --depths 2..256 --informal "$INFORMAL" --native "$NATIVE
 
 検証器には各深さで別々の検査を依頼します。参照モデルは条件ごとに最も長い深さまで1回だけ探索します。求めたい深さに到達するたびに、その時点までの判定と最初の観測点を保存します。例えば深さ255では、サンプル254が引き金になった `ap_last` の結果をまだ集計しません。深さ256で違反が確定しても、深さ255の判定は変わりません。[後で仮定が矛盾する場合](prefix.ja.md)も、それ以前の結果を保ちます。
 
-再生を含む実行の集計と JUnit は、実行ファイルを使わずに再照合できます。試験群、出力先、深さは検査時に指定したものを使います。波形の検算や再生そのものは検査時に行います。
+再生を含む実行の結果は、検証器を使わずに再照合できます。試験群、出力先、深さは検査時に指定したものを使います。1行目は保存した証拠と再生波形も読みます。2行目は集計と JUnit だけを読みます。
 
 ```bash
-python3 - bounds runs/bounds-full 2..256 <<'PY'
-import json, sys
-from pathlib import Path
-import regression, run
-
-name, directory, interval = sys.argv[1:]
-path = Path(directory)
-data = json.loads((path / "summary.json").read_text(), object_pairs_hook=run.unique_keys)
-print(regression.verify_matrix(name, path, data, run.depth_range(interval)))
-PY
+python3 audit_results.py bounds runs/bounds-full --depths 2..256
+python3 audit_results.py bounds runs/bounds-full --depths 2..256 --summary-only
 ```

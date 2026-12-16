@@ -122,49 +122,65 @@ def check_failures(stderr, source, top, frames, goal, flags=()):
     check(sorted(actual) == sorted(expected), f"expected violations {expected}, got {actual}")
 
 
+def testbench(top, frames):
+    inputs = INPUTS[top]
+    tb = ["`timescale 1ns/1ps", "module tb;"]
+    for kind, names in (("logic", ("clk", *inputs)), ("wire", OUTPUTS[top])):
+        scalars = []
+        for sig in names:
+            size = bit_width(top, sig)
+            if size == 1:
+                scalars.append(sig)
+            else:
+                left, right, signed = port_type(top, sig)
+                qualifier = " signed" if signed else ""
+                tb.append(f"{kind}{qualifier} [{left}:{right}] {sig};")
+        if scalars:
+            tb.append(f"{kind} {', '.join(scalars)};")
+    tb.extend([f"{top} dut(.*);", "initial begin", "clk = 0;"])
+    if top in REPLAY_INITIAL:
+        # Deposit the solver's concrete power-up state, releasing the
+        # variables before the first edge so the DUT alone updates them.
+        for sig, value in zip(OUTPUTS[top], frames[0][len(inputs):], strict=True):
+            tb.append(f"force dut.{sig} = {bit_width(top, sig)}'d{value};")
+        tb.extend(f"release dut.{sig};" for sig in OUTPUTS[top])
+    for row in frames:
+        tb.extend(f"{sig} = {val};" for sig, val in zip(inputs, row))
+        tb.append("#5; clk = 1; #5; clk = 0;")
+    tb.extend(["$finish;", "end", "endmodule"])
+    return "\n".join(tb) + "\n"
+
+
+def check_replay(where, log, content, top, frames, goal, flags, *, mutant):
+    if mutant:
+        check_failures(log, content, top, frames, goal, flags)
+    else:
+        check("Assertion failed" not in log, "unexpected control failure")
+    check_sim_wave(where / "trace.vcd", top, flags if mutant else control_flags(flags),
+                   frames, mutant=mutant)
+
+
 def replay(sim, parent, source, top, frames, goal, flags=()):
     # Exercise the original SVA on the four-state simulator, with a clean control.
-    inputs = INPUTS[top]
+    tb = testbench(top, frames)
     control = source_for(top, control_flags(flags))
     for name, content, code in (("mutant", source, 1), ("control", control, 0)):
         where = parent / name
         where.mkdir()
         (where/"dut.sv").write_text(content)
-        tb = ["`timescale 1ns/1ps", "module tb;"]
-        for kind, names in (("logic", ("clk", *inputs)), ("wire", OUTPUTS[top])):
-            scalars = []
-            for sig in names:
-                size = bit_width(top, sig)
-                if size == 1:
-                    scalars.append(sig)
-                else:
-                    left, right, signed = port_type(top, sig)
-                    qualifier = " signed" if signed else ""
-                    tb.append(f"{kind}{qualifier} [{left}:{right}] {sig};")
-            if scalars:
-                tb.append(f"{kind} {', '.join(scalars)};")
-        tb.extend([f"{top} dut(.*);", "initial begin", "clk = 0;"])
-        if top in REPLAY_INITIAL:
-            # Deposit the solver's concrete power-up state, releasing the
-            # variables before the first edge so the DUT alone updates them.
-            for sig, value in zip(OUTPUTS[top], frames[0][len(inputs):], strict=True):
-                tb.append(f"force dut.{sig} = {bit_width(top, sig)}'d{value};")
-            tb.extend(f"release dut.{sig};" for sig in OUTPUTS[top])
-        for row in frames:
-            tb.extend(f"{sig} = {val};" for sig, val in zip(inputs, row))
-            tb.append("#5; clk = 1; #5; clk = 0;")
-        tb.extend(["$finish;", "end", "endmodule"])
-        (where/"tb.sv").write_text("\n".join(tb)+"\n")
+        (where/"tb.sv").write_text(tb)
         res = subprocess.run([sim, "--top=tb", "--state=4", "--fail-on-error", "--wave=trace.vcd",
                               "dut.sv", "tb.sv"], cwd=where, capture_output=True, timeout=30, text=True)
         (where/"sim.log").write_text(res.stdout+res.stderr)
         check(res.returncode == code, "simulator status in "+str(where))
-        if code:
-            check_failures(res.stderr, content, top, frames, goal, flags)
-        else:
-            check("Assertion failed" not in res.stderr, "unexpected control failure")
-        check_sim_wave(where / "trace.vcd", top, flags if code else control_flags(flags),
-                       frames, mutant=bool(code))
+        check_replay(where, res.stderr, content, top, frames, goal, flags, mutant=bool(code))
+
+
+def replay_cases(folder, top, flags, traces):
+    """One replay directory per violated assertion, even on an inconsistent task."""
+    keys = [key for key in assertions(top, flags) if key in traces]
+    for key in keys:
+        yield key, folder if len(keys) == 1 else folder / key
 
 
 MATRICES = {
@@ -180,7 +196,7 @@ MATRICES = {
 
 
 def matrix(suite="initial", depths=None):
-    cases, defaults = MATRICES[suite]
+    cases, defaults = MATRICES["vectors" if suite == "vectors-both" else suite]
     if depths is None:
         depths = defaults
     return [(name, depth, top, flags) for name, (top, flags) in cases.items() for depth in depths]
@@ -262,9 +278,7 @@ def execute(options, parent, top, flags, row):
     row["witnesses"] = len(traces)
     # Even an INCONSISTENT task can have real violations on a legal prefix.
     if options.sim and not reject:
-        failures = [key for key in assertions(top, flags) if key in traces]
-        for key in failures:
-            dest = folder if len(failures) == 1 else folder / key
+        for key, dest in replay_cases(folder, top, flags, traces):
             if dest != folder:
                 dest.mkdir()
             replay(options.sim.resolve(), dest, sv.read_text(), top, traces[key], key, flags)
@@ -294,8 +308,7 @@ def main():
     parser.add_argument("--sim", type=Path, help="kirimasim executable for extra counterexample replay")
     options = parser.parse_args()
     reject_native = options.suite == "vectors"
-    name = "vectors" if options.suite == "vectors-both" else options.suite
-    plan = matrix(name, options.depths)
+    plan = matrix(options.suite, options.depths)
     if options.plan:
         if options.out or options.sim or options.informal or options.native:
             parser.error("--plan cannot be combined with execution options")
@@ -343,7 +356,7 @@ def main():
     ET.ElementTree(suite).write(options.out/"junit.xml", encoding="utf-8", xml_declaration=True)
     summary = dict(tests=len(results), failures=bad, witnesses=sum(r.get("witnesses", 0) for r in results),
                    replay_pairs=sum(r["replay"] for r in results), results=results)
-    if name == "vectors":
+    if options.suite in ("vectors", "vectors-both"):
         summary["bounded_tests"] = sum(row["expected"] != "UNSUPPORTED" for row in results)
         summary["rejection_tests"] = len(results) - summary["bounded_tests"]
         print(f"{summary['bounded_tests']} bounded tests, {summary['rejection_tests']} rejection tests")

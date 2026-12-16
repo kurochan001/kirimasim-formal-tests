@@ -89,6 +89,12 @@ jobs:
           export NATIVE="$RUNNER_TEMP/kirimasim-formal-native/build/kirimasim-formal-native"
           export KIRIMASIM="$RUNNER_TEMP/kirimasim/build/src/driver/kirimasim"
           ./check.sh --all runs/ci
+      - name: Recheck saved reports and replay waves without the engines
+        run: |
+          for junit in runs/ci/*/junit.xml; do
+            directory=${junit%/*}
+            python3 audit_results.py "${directory##*/}" "$directory"
+          done
       - name: Show diagnostics for failed public examples
         if: failure()
         run: |

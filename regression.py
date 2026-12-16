@@ -35,9 +35,11 @@ def verify_matrix(name, path, data, depths=None):
     run.check_inventory(plan, rows)
     expected = run.expectations(plan)
     assertions = {case: run.assertions(top, flags) for case, _, top, flags in plan}
+    for key in ("tests", "failures", "witnesses", "replay_pairs"):
+        check(type(data[key]) is int, f"invalid count for {key}")
     junit = ET.parse(path / "junit.xml").getroot()
     cases = junit.findall("testcase")
-    check(junit.get("tests") == str(len(rows)) and junit.get("failures") == "0"
+    check(junit.tag == "testsuite" and junit.get("tests") == str(len(rows)) and junit.get("failures") == "0"
           and all(not list(case) for case in cases), "incomplete or failing JUnit results")
     inventory = Counter((case.get("classname"), case.get("name")) for case in cases)
     totals = Counter(bounded=0, rejections=0, witnesses=0, replay_pairs=0)
@@ -48,7 +50,9 @@ def verify_matrix(name, path, data, depths=None):
         check(inventory.pop((case, f"{label}.d{depth}"), 0) == 1, f"JUnit mismatch for {case} {label}")
         status, hits = ("UNSUPPORTED", {}) if reject else expected[case, depth]
         pairs = sum(key in assertions[case] for key in hits)
-        check(row["passed"] is True and "error" not in row and row["expected"] == status
+        check(all(type(row[key]) is int for key in ("depth", "exit_code", "witnesses", "replay"))
+              and isinstance(row["hits"], dict) and all(type(t) is int for t in row["hits"].values())
+              and row["passed"] is True and "error" not in row and row["expected"] == status
               and row["exit_code"] == (2 if reject else run.RC[status])
               and row["hits"] == hits and row["witnesses"] == len(hits) and row["replay"] == pairs,
               f"incomplete result for {case} d{depth} {backend}")
@@ -58,8 +62,9 @@ def verify_matrix(name, path, data, depths=None):
     check(not inventory and data["tests"] == len(rows) and data["failures"] == 0 and
           data["witnesses"] == totals["witnesses"] and data["replay_pairs"] == totals["replay_pairs"],
           "inconsistent totals")
-    if name == "vectors":
-        check(data["bounded_tests"] == totals["bounded"] and data["rejection_tests"] == totals["rejections"],
+    if name in ("vectors", "vectors-both"):
+        check(type(data["bounded_tests"]) is int and type(data["rejection_tests"]) is int
+              and data["bounded_tests"] == totals["bounded"] and data["rejection_tests"] == totals["rejections"],
               "incorrect rejection count")
     return dict(totals)
 

@@ -11,6 +11,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from unittest.mock import patch
 
+import audit_results
 import run
 from test_evidence import VCD, irq_report
 
@@ -52,6 +53,25 @@ class CommandLine(unittest.TestCase):
         suite = ET.parse(self.out / "junit.xml").getroot()
         self.assertEqual(suite.get("failures"), "0")
         self.assertEqual(len(suite.findall("testcase")), 2)
+
+    def test_offline_audit_reopens_both_kinds_of_evidence(self):
+        self.assertEqual(self.invoke(self.checker), 0)
+        parent = self.out / "irq_ok-d2"
+        with patch("run.matrix", return_value=[("irq_ok", 2, "irq", ())]), \
+                patch("subprocess.run", side_effect=AssertionError("tools must not run")):
+            self.assertEqual(audit_results.audit("initial", self.out)["witnesses"], 2)
+            for name, old, new in [
+                ("design.sv", "module irq", "module other"),
+                ("informal/work/irq.cp_both.vcd", "#10", "#11"),
+                ("native/report.json", '"pending": 0', '"pending": 1'),
+            ]:
+                path = parent / name
+                saved = path.read_text()
+                path.write_text(saved.replace(old, new))
+                with self.subTest(name=name), self.assertRaisesRegex(ValueError, "irq_ok-d2"):
+                    audit_results.audit("initial", self.out)
+                self.assertEqual(audit_results.audit("initial", self.out, summary_only=True)["bounded"], 2)
+                path.write_text(saved)
 
     def test_timeout_keeps_log_and_runs_second_checker(self):
         def timeout(cmd, **kwargs):

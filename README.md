@@ -113,6 +113,18 @@ export KIRIMASIM="$PWD/../kirimasim/build/src/driver/kirimasim"
 
 [反例を読む例と切り分け手順](docs/regression.ja.md)では、深さの境界、過剰な仮定、`INCONCLUSIVE` の読み方も扱います。ログと波形には設計情報が含まれるため、`runs/` は Git の追跡対象外です。
 
+### 保存した結果を再検査する
+
+両検証器とシミュレータを使って保存した結果は、同じ試験コードと Python だけで再検査できます。
+
+```bash
+python3 audit_results.py extended runs/ci-local/extended
+python3 audit_results.py vectors runs/ci-local/vectors
+python3 audit_results.py bus runs/ci-local/bus --summary-only
+```
+
+[audit_results.py](audit_results.py) は期待値を計算し直し、集計、JUnit、入力 RTL、プロパティ単位の報告と証拠、再生用 RTL とテストベンチ、診断、両波形を照合します。多ビットの拒否例では終了値の記録、拒否理由、報告がないことを確認します。`--summary-only` は集計と JUnit だけを検査します。別の深さを指定した実行は[同じ区間を指定](docs/bounds.ja.md)してください。生成試験の集計には [audit_sweep.py](docs/machines.ja.md) を使います。
+
 ## 開発範囲
 
 両方式で照合済みの範囲は単一クロック、各信号が1ビットの同期回路です。先の例の「深さ3まで安全」から、その先も安全とは結論できません。多ビットや非有界証明の計画は[共通仕様](docs/spec.ja.md)、開発時の注意点は[引き継ぎ](HANDOFF.md)にまとめています。
