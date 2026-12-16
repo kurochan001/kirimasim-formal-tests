@@ -4,7 +4,7 @@
 
 ## 通常の回帰
 
-[GitHub Actions の実行記録（395cb0e、Ubuntu 24.04）](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/49730089439)で単体試験105件が合格し、10試験群の件数が macOS arm64 での結果と一致しました。通常の両 CLI に渡す試験と、上流シェルを直接調べる試験は分けています。
+[GitHub Actions の実行記録（70789bf、Ubuntu 24.04）](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/49749409707)で単体試験107件が合格し、10試験群の件数が macOS arm64 での結果と一致しました。通常の両 CLI に渡す試験と、上流シェルを直接調べる試験は分けています。
 
 | 検査 | 期待と一致した件数 | 証拠 | 不具合版と正常版の再生 |
 |---|---:|---:|---:|
@@ -18,7 +18,7 @@
 
 macOS arm64 で、[フォーク 8cc1215](https://github.com/kurochan001/kirimasim-formal/commit/8cc12152f4d1ff3f4ee51ffefc796ae7693ada7e)、[独自版 ccab7a2](https://github.com/kurochan001/kirimasim-formal-native/commit/ccab7a2e9ebba880eaf019edd54daff927a8ccb6)、[kirimasim 0.6.2 dd31846](https://github.com/kurochan001/kirimasim/commit/dd31846ae5478205726ec67747fafb3d396b7a4b) を組み合わせました。シミュレータにはこの版が指定する slang `6a300f1` を使いました。
 
-10試験群の合否と件数は固定版と一致しました。個別の8試験群は保存した RTL、証拠と再生結果も再検査しました。別途、帰納法と IC3 の例でそれぞれ証明1件とトレース2件を外部検査しました。CI の [固定版](../versions.json)は変更していません。
+[395cb0e の試験](https://github.com/kurochan001/kirimasim-formal-tests/commit/395cb0ec1a3bd920a79ddf5fb20287efb9732017)で、10試験群の合否と件数は固定版と一致しました。個別の8試験群は保存した RTL、証拠と再生結果も再検査しました。別途、帰納法と IC3 の例でそれぞれ証明1件とトレース2件を外部検査しました。CI の [固定版](../versions.json)は変更していません。
 
 ## すべての深さで照合した結果
 
@@ -37,6 +37,8 @@ macOS arm64 上で [固定版](../versions.json) の両検証器とシミュレ�
 | **計** | **80** | **35,700** | **5,100** | **182,229** | **22,506組** |
 
 有界検査35,700件の内訳は BOUNDED_SAFE 7,621件、FAILED 20,227件、INCONCLUSIVE 4,804件、INCONSISTENT 2,540件、COVERED 508件です。FAILED は意図した違反を検出した結果です。同じ実行で複数のプロパティが破れる場合や、後で仮定が矛盾する前の違反も再生するため、再生組数は FAILED 件数を上回ります。
+
+[別の版での照合](#別の版での照合)と同じ組み合わせでも、上の40,800件をすべて実行して保存後に再検査しました。8試験群すべてで、各プロパティの最初の観測時点を含む `summary.json` の内容と `junit.xml` のバイト列が固定版と一致しました。反例の入力列には複数の解があり得るため、それぞれの波形が回路とプロパティを満たすことを個別に調べています。比較に使ったソースと実行ファイルは[集計](depths-2026-12-16.json)の `comparison` に記録しました。
 
 ### 再現する
 

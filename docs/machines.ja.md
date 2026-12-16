@@ -55,6 +55,36 @@ python3 audit_sweep.py --all-flips --stop 2 runs/flips
 - RTL は状態別の if と入力の分岐で遷移を選び、assert は正常な遷移先ごとに直前の条件を列挙します。変異は遷移だけに入れます。参照モデルはヒット時点を全列挙で計算し、[幅優先探索](../sweep.py)による最短距離とも照合します。未到達状態から出る遷移だけが変わった場合に違反は出ません。
 - 最初の到達は、初期リセット後の 0 から重複なしで最大3遷移です。最後の状態はサンプル4、その状態からの違反は5までに観測できます。深さ6で調べ、検証器の判定には有界の意味を保ちます。全状態に cover があるので、未達が残り違反もないときは INCONCLUSIVE です。
 
-## 2026年12月16日の参照計算
+## 16か所すべてを調べた参照計算
+
+2026年12月16日、65,536表 × 16か所の1,048,576通りについて、正常な2表からの計算、変更を含む幅優先探索、両回路表現の時刻ごとの全列挙が一致しました。変更による到達集合の変化と遷移元の到達可否は、[IC3](ic3.ja.md)で調べた正常表の到達集合とも一致しました。これは参照計算の範囲です。検証器を実際に起動した件数は別に数えます。
+
+| 最初の違反サンプル | 2 | 3 | 4 | 5 | 遷移元に到達できない |
+|---|---:|---:|---:|---:|---:|
+| 表とビット位置の組数 | 262,144 | 344,064 | 196,224 | 40,320 | 205,824 |
+
+次のコマンドは検証器や保存済みの結果を必要とせず、上表の件数を再計算します。
+
+```bash
+python3 - <<'PY'
+from collections import Counter
+import audit_sweep, machines, run, sweep
+
+counts = Counter()
+for index in range(sweep.COUNT):
+    normal, *faults = sweep.designs(index, all_flips=True)
+    clean = sweep.shortest_paths(normal)[1]
+    for fault in faults:
+        predicted = audit_sweep.mutation_result(normal.table, fault.flip, clean)
+        if predicted != sweep.shortest_paths(fault) or any(
+            predicted != run.reference(top, fault, sweep.DEPTH) for top in machines.TOPS
+        ):
+            raise ValueError(fault)
+        counts[predicted[1].get("ap_next", "unobservable")] += 1
+print(counts)
+PY
+```
+
+## 1表1か所の参照計算
 
 全65,536表について、正常版と変更版、各2表現で幅優先探索と全列挙の期待値が一致しました。全範囲を3つの組み合わせで実行したときの**期待数**は、有界検査393,216件、BOUNDED_SAFE 94,464件、FAILED 157,674件、INCONCLUSIVE 141,078件、証拠1,421,346件、再生157,674組です。実際に検証器が走った範囲と合否は、各実行の summary.json で確認します。

@@ -187,5 +187,30 @@
       "summary_sha256": "ceb0386060006c39fe62603c2c86df0995c5d085f400cdffc9c4f8793d055f8e",
       "junit_sha256": "41339a14ff963723f4ecd0c053c779b84a555915ed4b9b5810ccee9b1cf47c1a"
     }
+  },
+  "comparison": {
+    "source": "395cb0ec1a3bd920a79ddf5fb20287efb9732017",
+    "versions": {
+      "kirimasim-formal": "8cc12152f4d1ff3f4ee51ffefc796ae7693ada7e",
+      "kirimasim-formal-native": "ccab7a2e9ebba880eaf019edd54daff927a8ccb6",
+      "kirimasim": "dd31846ae5478205726ec67747fafb3d396b7a4b",
+      "simulator_slang": "6a300f10f981d2e9bc5d59948c98743c1fe8cd06"
+    },
+    "programs_sha256": {
+      "informal": "15ef689c444c17149625fcda8b565eed2cc62fab7ec2cfde4d83fe64d3e89633",
+      "native": "131a0e312e9c4c57c4b2fceeaece6b425516a71367a0fd26cd5d4e3efccbcc15",
+      "sim": "4e9cb53accfca26ecf1ee01cd5a55aea393f34597091d53e8c84c333621ff21b",
+      "upstream": "fd15b6b6e4aebdd28c0bff2f48590de61477c1d0abc08e8efd3d7c83610efea1"
+    },
+    "matching_summary_and_junit": [
+      "extended",
+      "fifo",
+      "bus",
+      "reset",
+      "bounds",
+      "prefix",
+      "vectors",
+      "burst"
+    ]
   }
 }
