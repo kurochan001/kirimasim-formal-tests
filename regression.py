@@ -32,7 +32,8 @@ def verify_matrix(name, path, data, depths=None):
     plan = run.matrix(name, depths)
     rows = data["results"]
     run.check_inventory(plan, rows)
-    expected = {(case, depth): run.reference(top, flags, depth) for case, depth, top, flags in plan}
+    expected = run.expectations(plan)
+    assertions = {case: run.assertions(top, flags) for case, _, top, flags in plan}
     junit = ET.parse(path / "junit.xml").getroot()
     cases = junit.findall("testcase")
     check(junit.get("tests") == str(len(rows)) and junit.get("failures") == "0"
@@ -45,7 +46,7 @@ def verify_matrix(name, path, data, depths=None):
         label = "native.reject" if reject else backend
         check(inventory.pop((case, f"{label}.d{depth}"), 0) == 1, f"JUnit mismatch for {case} {label}")
         status, hits = ("UNSUPPORTED", {}) if reject else expected[case, depth]
-        pairs = sum(key.startswith("ap_") for key in hits)
+        pairs = sum(key in assertions[case] for key in hits)
         check(row["passed"] is True and "error" not in row and row["expected"] == status
               and row["exit_code"] == (2 if reject else run.RC[status])
               and row["hits"] == hits and row["witnesses"] == len(hits) and row["replay"] == pairs,

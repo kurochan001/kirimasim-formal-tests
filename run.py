@@ -14,7 +14,8 @@ import machines
 from evidence import check, check_sim_wave, native_rows, native_signals, unique_keys, vcd_rows
 from oracle import (ASSERTS, BOUND_CASES, CASES, COVERS, EXTRA_CASES, FIELDS, INPUTS, OUTPUTS, REPLAY_INITIAL,
                     PREFIX_CASES, RESET_CASES, VECTOR_CASES, WIDTHS, assertions, assumptions, control_flags,
-                    covers, first_illegal, legal, port_type, reference, step, violations, width as bit_width)
+                    covers, first_illegal, legal, port_type, reference, reference_depths,
+                    step, violations, width as bit_width)
 
 ROOT = Path(__file__).resolve().parent
 BACKENDS = ("informal", "native")
@@ -183,6 +184,17 @@ def matrix(suite="initial", depths=None):
     return [(name, depth, top, flags) for name, (top, flags) in cases.items() for depth in depths]
 
 
+def expectations(plan):
+    groups = {}
+    for name, depth, top, flags in plan:
+        groups.setdefault((name, top, flags), []).append(depth)
+    expected = {}
+    for (name, top, flags), depths in groups.items():
+        for depth, result in reference_depths(top, flags, depths).items():
+            expected[name, depth] = result
+    return expected
+
+
 def depth_range(value):
     """Accept a single depth or an inclusive interval of supported depths."""
     match = re.fullmatch(r"([0-9]{1,3})(?:\.\.([0-9]{1,3}))?", value)
@@ -202,8 +214,9 @@ def source_for(top, flags):
 def print_plan(plan, reject_native=False):
     print("Expected results only (no checker executed)")
     print("case            depth  status          first sample per property")
-    for name, depth, top, flags in plan:
-        status, first = reference(top, flags, depth)
+    expected = expectations(plan)
+    for name, depth, _, _ in plan:
+        status, first = expected[name, depth]
         hits = " ".join(f"{key}={t}" for key, t in sorted(first.items()))
         print(f"{name:<16}{depth:>3}    {status:<16}{hits or '-'}")
     if reject_native:
@@ -298,13 +311,14 @@ def main():
     suite = ET.Element("testsuite", name="kirimasim-formal-cross")
     results = []
     bad = 0
+    expected = expectations(plan)
     for case, depth, top, flags in plan:
         source = source_for(top, flags)
         parent = options.out / f"{case}-d{depth}"
         parent.mkdir()
         sv = parent / "design.sv"
         sv.write_text(source)
-        status, first = reference(top, flags, depth)
+        status, first = expected[case, depth]
         for backend in BACKENDS:
             reject = reject_native and backend == "native"
             label = f"{backend}.reject" if reject else backend

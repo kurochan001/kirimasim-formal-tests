@@ -13,6 +13,26 @@ import run
 
 
 class Regression(unittest.TestCase):
+    def test_shared_prefixes_match_individual_searches(self):
+        for name in run.MATRICES:
+            plan = run.matrix(name)
+            grouped = run.expectations(plan[::-1])
+            self.assertEqual(len(grouped), len(plan))
+            for case, depth, top, flags in plan:
+                with self.subTest(case=case, depth=depth):
+                    self.assertEqual(grouped[case, depth], run.reference(top, flags, depth))
+
+    def test_earlier_snapshots_do_not_change_on_later_failure_or_conflict(self):
+        top, flags = run.PREFIX_CASES["prefix_stop3"]
+        depths = run.reference_depths(top, flags, (5, 2, 3, 4))
+        self.assertEqual(depths[2], ("INCONCLUSIVE", dict(cp_initial=0, cp_start=1)))
+        self.assertEqual(depths[3][0], "FAILED")
+        self.assertEqual(depths[4][0], "INCONSISTENT")
+        self.assertEqual(depths[4][1]["ap_data"], 2)
+        del depths[4][1]["ap_data"]
+        self.assertEqual(depths[3][1]["ap_data"], 2)
+        self.assertEqual(depths[5][1]["ap_data"], 2)
+
     def test_initial_baseline(self):
         saved = json.loads((run.ROOT / "docs/baseline.json").read_text())
         plan = run.matrix()

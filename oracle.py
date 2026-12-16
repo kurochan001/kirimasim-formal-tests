@@ -494,6 +494,13 @@ def covers(top, t, inputs, state, flags=()):
 
 
 def reference(top, flags, depth):
+    return reference_depths(top, flags, (depth,))[depth]
+
+
+def reference_depths(top, flags, depths):
+    """Explore each legal prefix once, taking a separate snapshot at each bound."""
+    requested = set(depths)
+    maximum = max(requested)
     # All legal initial states. Every check needs at most the following sample.
     def assignments(fields):
         return itertools.product(*(range(1 << width(top, field)) for field in fields))
@@ -509,13 +516,17 @@ def reference(top, flags, depth):
     goals = assertions(top, flags)
     first = {}
     pending = set()
-    for t in range(depth):
+    results = {}
+    for t in range(maximum):
         # All current assumptions depend only on the sample and inputs.
         # An implication from the preceding edge can fail here only if
         # this sample is legal. Earlier observations survive later conflicts.
         allowed = tuple(inputs for inputs in stimuli if legal(flags, t, inputs))
         if not allowed:
-            return "INCONSISTENT", first
+            for depth in requested:
+                if depth > t:
+                    results[depth] = "INCONSISTENT", first.copy()
+            break
         for goal in pending:
             first.setdefault(goal, t)
         pending.clear()
@@ -525,11 +536,16 @@ def reference(top, flags, depth):
                 first.setdefault(goal, t)
             new = step(top, flags, t, inputs, state)
             following.add(new)
-            if goals and t + 1 < depth:
+            if goals and t + 1 < maximum:
                 pending.update(violations(top, inputs, state, new, flags))
         states = following
-    if any(p in first for p in goals):
-        return "FAILED", first
-    if not all(p in first for p in COVERS[top]):
-        return "INCONCLUSIVE", first
-    return ("BOUNDED_SAFE" if goals else "COVERED"), first
+        # Obligations triggered here still need a legal *next* observation.
+        if t + 1 in requested:
+            if any(p in first for p in goals):
+                status = "FAILED"
+            elif not all(p in first for p in COVERS[top]):
+                status = "INCONCLUSIVE"
+            else:
+                status = "BOUNDED_SAFE" if goals else "COVERED"
+            results[t + 1] = status, first.copy()
+    return results

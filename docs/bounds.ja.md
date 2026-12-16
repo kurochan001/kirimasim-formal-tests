@@ -34,3 +34,22 @@ python3 run.py --bounds --depths 2..256 --informal "$INFORMAL" --native "$NATIVE
 ```
 
 件数と出力先の容量は条件数と深さの数に比例して増えます。長い検査では区間を分割し、それぞれ新しい出力先を使えます。共通仕様の深さ上限を超える性質や、カウンターの一周後に関する保証は含みません。
+
+## 複数の深さで期待値を共有する
+
+検証器には各深さで別々の検査を依頼します。参照モデルは条件ごとに最も長い深さまで1回だけ探索します。求めたい深さに到達するたびに、その時点までの判定と最初の観測点を保存します。例えば深さ255では、サンプル254が引き金になった `ap_last` の結果をまだ集計しません。深さ256で違反が確定しても、深さ255の判定は変わりません。[後で仮定が矛盾する場合](prefix.ja.md)も、それ以前の結果を保ちます。
+
+再生を含む実行の集計と JUnit は、実行ファイルを使わずに再照合できます。試験群、出力先、深さは検査時に指定したものを使います。波形の検算や再生そのものは検査時に行います。
+
+```bash
+python3 - bounds runs/bounds-full 2..256 <<'PY'
+import json, sys
+from pathlib import Path
+import regression, run
+
+name, directory, interval = sys.argv[1:]
+path = Path(directory)
+data = json.loads((path / "summary.json").read_text(), object_pairs_hook=run.unique_keys)
+print(regression.verify_matrix(name, path, data, run.depth_range(interval)))
+PY
+```
