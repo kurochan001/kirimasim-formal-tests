@@ -10,6 +10,7 @@ on:
       - 'check.sh'
       - 'versions.json'
       - 'docs/baseline.json'
+      - 'docs/spec-0.3.ja.md'
       - '.github/workflows/regression.yml'
   workflow_dispatch:
 
@@ -87,34 +88,43 @@ jobs:
           export INFORMAL="$RUNNER_TEMP/kirimasim-formal/target/release/kirimasim-formal"
           export NATIVE="$RUNNER_TEMP/kirimasim-formal-native/build/kirimasim-formal-native"
           export KIRIMASIM="$RUNNER_TEMP/kirimasim/build/src/driver/kirimasim"
-          ./check.sh --extended runs/ci
+          rc=0
+          ./check.sh --extended runs/ci || rc=1
+          ./check.sh --vectors runs/vectors || rc=1
+          exit "$rc"
       - name: Show diagnostics for failed public examples
-        if: failure() && hashFiles('runs/ci/summary.json') != ''
+        if: failure()
         run: |
           python3 - <<'PY'
           import json
           from pathlib import Path
-          root = Path("runs/ci")
-          for row in json.loads((root / "summary.json").read_text())["results"]:
-              if row["passed"]:
-                  continue
-              base = root / f"{row['case']}-d{row['depth']}" / row["backend"]
-              print(base, row["error"])
-              for path in [base.with_suffix(".log"), base / "report.json", *base.glob("*/sim.log")]:
-                  if path.is_file():
-                      print(path.name, path.read_text(errors="replace")[-2000:])
+          for summary in Path("runs").glob("*/summary.json"):
+              for row in json.loads(summary.read_text())["results"]:
+                  if row["passed"]:
+                      continue
+                  base = summary.parent / f"{row['case']}-d{row['depth']}" / row["backend"]
+                  print(base, row["error"])
+                  for path in [base.with_suffix(".log"), base / "report.json", *base.rglob("sim.log")]:
+                      if path.is_file():
+                          print(path.name, path.read_text(errors="replace")[-2000:])
           PY
       - name: Summarize the regression
-        if: always() && hashFiles('runs/ci/summary.json') != ''
+        if: always()
         run: |
           python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
           import json
           from pathlib import Path
-          data = json.loads(Path("runs/ci/summary.json").read_text())
-          print("## Cross-check and four-state replay")
-          for key in ("tests", "failures", "witnesses", "replay_pairs"):
-              print(f"- {key} = {data[key]}")
-          for row in data["results"]:
-              if not row["passed"]:
-                  print(f"- {row['case']} d{row['depth']} {row['backend']} — {row['error']}")
+          for suite, title in [("ci", "Two-engine scalar regression"),
+                               ("vectors", "InFormal vectors and native rejection checks")]:
+              summary = Path("runs") / suite / "summary.json"
+              if not summary.exists():
+                  continue
+              data = json.loads(summary.read_text())
+              print(f"## {title}")
+              for key in ("tests", "bounded_tests", "rejection_tests", "failures", "witnesses", "replay_pairs"):
+                  if key in data:
+                      print(f"- {key} = {data[key]}")
+              for row in data["results"]:
+                  if not row["passed"]:
+                      print(f"- {row['case']} d{row['depth']} {row['backend']} — {row['error']}")
           PY

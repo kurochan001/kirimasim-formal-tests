@@ -6,12 +6,12 @@ if [[ "${1:-}" == --self-test && $# == 1 ]]; then
   exec python3 -m unittest discover -v
 fi
 args=()
-if [[ "${1:-}" == --extended ]]; then
-  args+=(--extended)
+if [[ "${1:-}" == --extended || "${1:-}" == --vectors || "${1:-}" == --vectors-both ]]; then
+  args+=("$1")
   shift
 fi
 if [[ $# -gt 1 || "${1:-}" == -* ]]; then
-  echo "Usage: ./check.sh [--extended] [NEW_DIR] | ./check.sh --self-test" >&2
+  echo "Usage: ./check.sh [--extended|--vectors|--vectors-both] [NEW_DIR] | ./check.sh --self-test" >&2
   exit 2
 fi
 args+=(--informal "${INFORMAL:-../kirimasim-formal/target/release/kirimasim-formal}"

@@ -9,6 +9,8 @@
 
 **2026年12月15日の[拡張回帰](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/49419457007)** では、単体試験30件が通り、両方式の120実行がすべて期待値と一致しました。証拠164件を検算し、反例36件をそれぞれ不具合版と正常版で再生しました。
 
+[多ビット試験](docs/vectors.ja.md)では幅2の加算器、カウンター、1段・3段の FIFO の占有数を追加で扱います。フォークで検証し、固定版の独自版については未対応の入力を拒否することだけを確認します。
+
 ## まず試す
 
 リポジトリのルートで実行します。Linux、Bash、Python 3.10 以上の標準ライブラリだけで、ランナーの動作と各条件の期待値を確認できます。
@@ -16,6 +18,7 @@
 ```bash
 ./check.sh --self-test
 python3 run.py --extended --plan
+python3 run.py --vectors --plan
 ```
 
 `--plan` は検証器を起動せず、全列挙で求めた期待値を表示します。たとえば `edge_repeat` の深さ4で `ap_quiet=3` と表示されたら、最初の違反はサンプル3です。サンプルは0から数えます。
@@ -43,6 +46,8 @@ flowchart TD
 | `./check.sh` | IRQ・1段バッファの7条件 | 2・3・5 | 42実行 | 26件 | 6組 |
 | `./check.sh --extended` | 上記に書き込みレジスタ・立ち上がり検出器を加えた15条件 | 2・3・4・5 | 120実行 | 164件 | 36組 |
 
+別に `./check.sh --vectors` で12条件を深さ2〜6で検査します。有界検査60件、独自版の拒否試験60件、証拠178件、再生20組です。独自版での多ビットの正しさは未確認です。
+
 拡張回帰には初期の42実行も含まれます。証拠は反例と cover 到達例の合計です。再生1組につきシミュレーションを2回実行します。**意図して入れた不具合を期待どおり検出すれば、その試験は合格**です。
 
 ### ビルド済みの検証器を使う
@@ -59,13 +64,14 @@ flowchart TD
 ./check.sh runs/initial-01
 export KIRIMASIM="$PWD/../kirimasim/build/src/driver/kirimasim"
 ./check.sh --extended runs/extended-01
+./check.sh --vectors runs/vectors-01
 ```
 
 出力先は新しいディレクトリを指定します。省略すると `runs/` 以下に毎回新しい名前を作ります。ローカルでは実行ファイルの版を自動で切り替えません。
 
 ### GitHub Actions で実行する
 
-[Formal regression](https://github.com/kurochan001/kirimasim-formal-tests/actions/workflows/regression.yml) の **Run workflow** から実行できます。`main` に試験コード、RTL、固定版、基準結果、ワークフローの変更をプッシュした場合も、両検証器とシミュレータをビルドして拡張回帰を実行します。プルリクエストでは Python の単体試験を実行します。
+[Formal regression](https://github.com/kurochan001/kirimasim-formal-tests/actions/workflows/regression.yml) の **Run workflow** から実行できます。`main` に試験コード、RTL、固定版、基準結果、ワークフローの変更をプッシュした場合も、両検証器とシミュレータをビルドして拡張回帰と多ビット試験を実行します。プルリクエストでは Python の単体試験を実行します。
 
 ## 結果を調べる
 
@@ -81,6 +87,6 @@ export KIRIMASIM="$PWD/../kirimasim/build/src/driver/kirimasim"
 
 ## 開発範囲
 
-現在の共通回帰は単一クロック、各信号が1ビットの同期回路を対象とします。先の例の「深さ3まで安全」から、その先も安全とは結論できません。多ビットや非有界証明の計画は[共通仕様](docs/spec.ja.md)、開発時の注意点は[引き継ぎ](HANDOFF.md)にまとめています。
+両方式で照合済みの範囲は単一クロック、各信号が1ビットの同期回路です。先の例の「深さ3まで安全」から、その先も安全とは結論できません。多ビットや非有界証明の計画は[共通仕様](docs/spec.ja.md)、開発時の注意点は[引き継ぎ](HANDOFF.md)にまとめています。
 
 本リポジトリの新規部分は [Apache-2.0 WITH LLVM-exception](LICENSE) です。外部エンジンのソースと実行ファイルは含みません。
