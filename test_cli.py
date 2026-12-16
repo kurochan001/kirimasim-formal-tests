@@ -4,6 +4,7 @@ import contextlib
 import io
 import json
 import subprocess
+import sys
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
@@ -19,7 +20,10 @@ class CommandLine(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.out = Path(tmp.name) / "run"
-        self.args = ["run.py", "--out", str(self.out), "--informal", "/bin/true", "--native", "/bin/true"]
+        self.stderr = io.StringIO()
+        # Only the executable preflight is real. subprocess.run is mocked below.
+        self.args = ["run.py", "--out", str(self.out),
+                     "--informal", sys.executable, "--native", sys.executable]
 
     @staticmethod
     def checker(cmd, *, stdout, **kwargs):
@@ -37,7 +41,7 @@ class CommandLine(unittest.TestCase):
     def invoke(self, checker):
         with patch("sys.argv", self.args), patch("run.matrix", return_value=[("irq_ok", 2, "irq", ())]), \
                 patch("run.subprocess.run", side_effect=checker), contextlib.redirect_stdout(io.StringIO()), \
-                contextlib.redirect_stderr(io.StringIO()):
+                contextlib.redirect_stderr(self.stderr):
             return run.main()
 
     def test_summary_and_junit(self):
@@ -75,4 +79,13 @@ class CommandLine(unittest.TestCase):
         with self.assertRaises(SystemExit) as ex:
             self.invoke(self.checker)
         self.assertEqual(ex.exception.code, 2)
+        self.assertIn(f"output already exists: {self.out}", self.stderr.getvalue())
         self.assertFalse(list(self.out.iterdir()))
+
+    def test_missing_checker_does_not_create_output(self):
+        self.args[-1] = str(self.out.parent / "missing")
+        with self.assertRaises(SystemExit) as ex:
+            self.invoke(self.checker)
+        self.assertEqual(ex.exception.code, 2)
+        self.assertIn("--native requires an executable", self.stderr.getvalue())
+        self.assertFalse(self.out.exists())
