@@ -2,7 +2,7 @@
 
 [日本語](results.ja.md) · [README](../README.md) · [Documentation guide](README.md) · [Getting started](getting-started.md) · [Related repositories](related-repositories.md) · [Glossary](glossary.md) · [FAQ](faq.md) · [Shared specification 0.2](spec.md)
 
-These measurements are from December 16, 2026. The [initial 42 runs](validation.md) remain a separate record. Standard CI and the all-depth sweep overlap, so we report their counts separately.
+These measurements are from December 16, 2026, except for the [standard regression on December 23](#december-23-native-vectors-and-hierarchy). The December 16 runs used native [f65afec](https://github.com/kurochan001/kirimasim-formal-native/commit/f65afec49817a448f8f26a2288328f5b5fc9e199), which was the pinned revision at the time. The [initial 42 runs](validation.md) remain a separate record. Standard CI and the all-depth sweep overlap, so we report their counts separately.
 
 | Question | Record | Counting unit |
 |---|---|---|
@@ -23,15 +23,26 @@ These measurements are from December 16, 2026. The [initial 42 runs](validation.
 
 Bounded checks include 48 runs on the first eight [state machine tables](machines.md). The [hierarchy probes](hierarchy.md) also verify the limitations of both CLIs. [External induction and IC3 checks](induction.md) are optional.
 
+### December 23, native vectors and hierarchy
+
+The [native pin](../versions.json) moved from f65afec to [2d85e59](https://github.com/kurochan001/kirimasim-formal-native/commit/2d85e596ca637f499e7e535cded0478d2c674e9c). The other pins are unchanged. [GitHub Actions on Ubuntu 24.04 at 21831dc](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51206816583) passed 115 unit tests and all ten suites, then audited the eight with JUnit reports. The standard regression now requires native verdicts for [vectors](vectors.md) and [hierarchical labels](hierarchy.md) in place of the rejection tests.
+
+| Check | Matched | Witnesses | Mutant and control replay pairs |
+|---|---:|---:|---:|
+| Bounded checks on both engines, hierarchical labels on the native checker only | 894 | 3,664 | 374 |
+| Upstream shell hierarchy probes | 12 | 32 | 8 |
+
+The increase of 112 bounded checks consists of 100 native vector checks and 12 native hierarchy checks.
+
 ### Comparison builds
 
 On macOS arm64 we combined [fork 8cc1215](https://github.com/kurochan001/kirimasim-formal/commit/8cc12152f4d1ff3f4ee51ffefc796ae7693ada7e), [native ccab7a2](https://github.com/kurochan001/kirimasim-formal-native/commit/ccab7a2e9ebba880eaf019edd54daff927a8ccb6) and [kirimasim 0.6.2 dd31846](https://github.com/kurochan001/kirimasim/commit/dd31846ae5478205726ec67747fafb3d396b7a4b). The simulator used its specified slang revision `6a300f1`.
 
-With the [tests at 0e9f78f](https://github.com/kurochan001/kirimasim-formal-tests/commit/0e9f78fd7e605500d0d66429df20e11124817755), all ten suites matched the pinned outcomes and counts. We audited saved RTL, witnesses and replays for eight individual suites. Separately, the induction and IC3 examples each had one proof and two traces checked externally. The [CI pins](../versions.json) remain unchanged.
+With the [tests at 0e9f78f](https://github.com/kurochan001/kirimasim-formal-tests/commit/0e9f78fd7e605500d0d66429df20e11124817755), all ten suites matched the pinned outcomes and counts. We audited saved RTL, witnesses and replays for eight individual suites. Separately, the induction and IC3 examples each had one proof and two traces checked externally. The CI pins did not change in this comparison.
 
 ## All depths
 
-On macOS arm64 with the [pinned checkers and simulator](../versions.json), we ran each depth from 2 through 256 separately for every case. Across 80 cases × 255 depths × 2 checkers there were **zero mismatches in 40,800 runs**. Each shorter depth had its own run. We audited all saved outputs with [audit_results.py](../audit_results.py).
+On macOS arm64 with the checkers and simulator pinned on December 16, we ran each depth from 2 through 256 separately for every case. Across 80 cases × 255 depths × 2 checkers there were **zero mismatches in 40,800 runs**. Each shorter depth had its own run. We audited all saved outputs with [audit_results.py](../audit_results.py).
 
 | Suite | Cases | Bounded checks | Rejection tests | Witnesses | Replay pairs |
 |---|---:|---:|---:|---:|---:|
@@ -65,7 +76,7 @@ done
 
 The [summary](depths-2026-12-16.json) records source revisions, executable hashes, counts and verdicts by suite. `summary_sha256` hashes each parsed `summary.json` after normalizing key order and whitespace with Python's `json.dumps(data, sort_keys=True, separators=(',', ':')).encode()`. `junit_sha256` hashes the file directly. On a new system, validate each result against expectations even if binary or waveform hashes differ.
 
-Native rejections have no bounded verdict. To establish vector agreement, use a native build with support and check both sets of evidence with `--vectors-both`.
+Native rejections have no bounded verdict, so this sweep establishes no vector agreement. With the current native pin, replace `vectors` with `vectors-both` in the loop above. The deeper `vectors-both` sweep has not been run. The standard regression covers depths 2–6.
 
 ## Generated transition tables
 

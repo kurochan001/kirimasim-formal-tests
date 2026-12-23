@@ -71,11 +71,11 @@ export KIRIMASIM="$PWD/../kirimasim/build/src/driver/kirimasim"
 
 ## 回帰の規模
 
-2026年12月16日の [Linux CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/49773650383) で単体試験112件と通常の10試験群が通り、macOS でも件数が一致しました。試験範囲ごとの[実測と再現手順](docs/results.ja.md)を掲載しています。下表の検査範囲には重複があります。
+2026年12月23日の [Linux CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51206816583) で、固定版を使った単体試験115件と通常の10試験群が通りました。試験範囲ごとの[実測と再現手順](docs/results.ja.md)を掲載しています。下表の検査範囲には重複があります。
 
 | 範囲 | 確認した内容 |
 |---|---|
-| 通常の `--all` | 有界検査782件、独自版の多ビット拒否100件、上流シェルの階層調査12件 |
+| 通常の `--all` | 有界検査894件、上流シェルの階層調査12件 |
 | [全深さ](docs/results.ja.md#すべての深さで照合した結果) | 80条件 × 深さ2〜256 × 2方式。固定版と比較用の版で各40,800件 |
 | [状態機械](docs/machines.ja.md) | 全65,536表で各1か所を変更して393,216実行。先頭4,096表の各16か所で208,896実行 |
 | [IC3 の証明と到達例](docs/ic3.ja.md) | 全65,536表 × 4状態。トレース210,688件、不変条件51,456件を外部で検査 |
@@ -101,9 +101,9 @@ export KIRIMASIM="$PWD/../kirimasim/build/src/driver/kirimasim"
 
 | 試験 | 確認できること |
 |---|---|
-| [多ビット](docs/vectors.ja.md) · `--vectors` | 加算器、カウンター、FIFO の占有数、符号拡張、添字の方向、部分更新、65ビットの桁上がり。フォークの有界検査100件と独自版の拒否試験100件を分けて集計し、証拠269件、再生34組を確認します。 |
+| [多ビット](docs/vectors.ja.md) · `--vectors-both` | 加算器、カウンター、FIFO の占有数、符号拡張、添字の方向、部分更新、65ビットの桁上がり。両方式で各100件を有界検査し、合計で証拠538件、再生68組を確認します。 |
 | [状態機械](docs/machines.ja.md) | 同じ遷移表を2ビットのレジスタと1ビットのレジスタ2本で表し、各状態への最短距離と1ビットの故障を調べます。CI は8表を使います。 |
-| [階層ラベル](docs/hierarchy.ja.md) | 上流シェルで、子回路の同名ラベルをインスタンスごとに検査します。両 CLI は階層ラベルに未対応です。 |
+| [階層ラベル](docs/hierarchy.ja.md) | 独自版と上流シェルで、子回路の同名ラベルをインスタンスごとに検査します。フォークの CLI は階層ラベルに未対応です。 |
 
 多ビット試験の FIFO は、満杯時の同時要求で1件入れ替えます。データ試験では同じ条件で読み出しだけを受け付けます。
 
@@ -140,15 +140,15 @@ export KIRIMASIM="$PWD/../kirimasim/build/src/driver/kirimasim"
 
 ```bash
 python3 audit_results.py extended runs/ci-local/extended
-python3 audit_results.py vectors runs/ci-local/vectors
+python3 audit_results.py vectors-both runs/ci-local/vectors-both
 python3 audit_results.py bus runs/ci-local/bus --summary-only
 python3 audit_sweep.py --stop 8 runs/ci-local/machines
 ```
 
-[audit_results.py](audit_results.py) は期待値を計算し直し、集計、JUnit、入力 RTL、プロパティ単位の報告と証拠、再生用 RTL とテストベンチ、診断、両波形を照合します。多ビットの拒否例では終了値の記録、拒否理由、報告がないことを確認します。`--summary-only` は集計と JUnit だけを検査します。別の深さを指定した実行は[同じ区間を指定](docs/bounds.ja.md)してください。生成試験の集計には [audit_sweep.py](docs/machines.ja.md) を使います。
+[audit_results.py](audit_results.py) は期待値を計算し直し、集計、JUnit、入力 RTL、プロパティ単位の報告と証拠、再生用 RTL とテストベンチ、診断、両波形を照合します。`--vectors` で保存した実行では、独自版の終了値の記録、拒否理由、報告がないことを確認します。`--summary-only` は集計と JUnit だけを検査します。別の深さを指定した実行は[同じ区間を指定](docs/bounds.ja.md)してください。生成試験の集計には [audit_sweep.py](docs/machines.ja.md) を使います。
 
 ## 開発範囲
 
-両方式で照合済みの範囲は単一クロック、各信号が1ビットの同期回路です。有界検査で反例がない場合も、指定した深さより先は未確認です。[初期の検証記録](docs/validation.ja.md)と[現在の検証結果](docs/results.ja.md)を分けて保存しています。多ビットや非有界証明の計画は[共通仕様](docs/spec.ja.md)、開発時の注意点は[引き継ぎ](HANDOFF.ja.md)にまとめています。
+両方式で照合済みの範囲は単一クロックの同期回路で、信号は1ビットまたは packed の多ビットです。有界検査で反例がない場合も、指定した深さより先は未確認です。[初期の検証記録](docs/validation.ja.md)と[現在の検証結果](docs/results.ja.md)を分けて保存しています。共通の契約と非有界証明の計画は[共通仕様](docs/spec.ja.md)、開発時の注意点は[引き継ぎ](HANDOFF.ja.md)にまとめています。
 
 本リポジトリの新規部分は [Apache-2.0 WITH LLVM-exception](LICENSE) です。外部エンジンのソースと実行ファイルは含みません。

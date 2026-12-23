@@ -2,7 +2,7 @@
 
 [English](machines.md) · [README](../README.ja.md) · [資料案内](README.ja.md) · [入門実習](getting-started.ja.md) · [用語集](glossary.ja.md) · [FAQ](faq.ja.md)
 
-同じ状態遷移を [2つの回路](../machines.py) に変換します。`packed_fsm` は 2 ビットの q をフォークで調べます。`split_fsm` は上位 hi・下位 lo の各 1 ビットを両方式で調べます。独自版のスカラー検査では、同じ仕様の遷移と到達時点を別の表現で確認できます。検証に使った独自版は[多ビットの試験](vectors.ja.md)で入力を拒否するため、生成試験では `split_fsm` だけを渡します。
+同じ状態遷移を [2つの回路](../machines.py) に変換します。`packed_fsm` は 2 ビットの q をフォークで調べます。`split_fsm` は上位 hi・下位 lo の各 1 ビットを両方式で調べます。独自版のスカラー検査では、同じ仕様の遷移と到達時点を別の表現で確認できます。この生成試験は独自版が[多ビット](vectors.ja.md)を拒否していた時期に作ったため、独自版には `split_fsm` だけを渡します。
 
 ## 実行
 

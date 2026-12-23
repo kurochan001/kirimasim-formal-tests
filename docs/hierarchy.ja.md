@@ -9,11 +9,11 @@
 | 経路 | 確認した動作 |
 |---|---|
 | kirimasim-formal | 上流の処理後、`branches.left.ap_sample` が単純な識別子ではないため追加 CLI は終了値3。共通形式の report.json は出ません。 |
-| kirimasim-formal-native | インスタンス left が未対応のため終了値2。共通形式の report.json は出ません。 |
+| kirimasim-formal-native | 共通形式の report.json を出します。ID は `left.ap_sample` のようにトップからの相対名です。 |
 | フォーク内の上流シェル | 詳細なプロパティ名が Tcl の台帳、raw.json、VCD に残ります。各々を独立に検算します。 |
 | kirimasim | 同じ行番号の違反でも診断の `tb.dut.left` と `tb.dut.right` で区別できます。 |
 
-両 CLI の階層対応は未完了です。[調査用スクリプト](../hierarchy.py) は上記の制約を診断まで確認し、別に上流のシェルの証拠を検算します。終了値3や2を有界検査の合格に読み替えたり、共通形式の report.json を合成したりしません。CLI の挙動が変わった場合は調査が失敗します。階層 ID の契約と共通試験への移行を見直してください。
+[調査用スクリプト](../hierarchy.py) は、独自版の判定、証拠、再生をほかの有界検査と同じ方法で調べます。フォークは CLI の診断まで確認し、別に上流のシェルの証拠を検算します。終了値3を有界検査の合格に読み替えたり、共通形式の report.json を合成したりしません。どちらかの挙動が変わった場合は調査が失敗します。
 
 ## 手順
 
@@ -32,6 +32,8 @@ python3 hierarchy.py --out runs/hierarchy-01
 | right | right.ap_sample |
 | both | left.ap_sample と right.ap_sample |
 
-`both-d3/left.ap_sample/mutant/sim.log` には2件の違反が同じ 25 ns に出ます。反例ごとに期待したインスタンス、ラベル、時刻の全組を照合します。正常版では両方が違反しません。検査後は `summary.json` の scope、cli_exit_codes、shell_hits を確認できます。
+`both-d3/left.ap_sample/mutant/sim.log` には2件の違反が同じ 25 ns に出ます。反例ごとに期待したインスタンス、ラベル、時刻の全組を照合します。正常版では両方が違反しません。独自版の再生は `both-d3/native/` にあります。`summary.json` の各結果には `native` と `shell` があり、それぞれの終了値、到達時点、証拠、再生の件数を確認できます。
 
-2026年12月16日、macOS arm64 で [固定版](../versions.json) のソースからビルドした実行ファイルを使い、4条件×3深さの12件で上記を確認しました。上流の到達例24件と反例8件を検算し、反例を不具合版と正常版で計16回再生しました。
+2026年12月23日、[Linux CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51206816583) で独自版 [2d85e59](https://github.com/kurochan001/kirimasim-formal-native/commit/2d85e596ca637f499e7e535cded0478d2c674e9c) を使い、独自版の判定12件とシェルの調査12件が期待に一致しました。どちらも証拠32件、再生8組です。
+
+2026年12月16日の時点では、当時の固定版の独自版は子回路を拒否していました。macOS arm64 で固定版のソースからビルドした実行ファイルを使い、4条件×3深さの12件で上記を確認しました。上流の到達例24件と反例8件を検算し、反例を不具合版と正常版で計16回再生しました。

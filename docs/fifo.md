@@ -43,4 +43,4 @@ Mandatory covers on the control check empty, full, simultaneous requests, reset 
 
 ## Pinned results
 
-On December 16, 2026, [pinned builds](../versions.json) on macOS arm64 matched all 176 runs for 11 cases, depths 2, 3, 4, 5, 6, 8, 9 and 10, and two checkers. There were 12 bounded-safe results, 78 failures and 86 inconclusive results. We checked 674 cover witnesses and 78 counterexamples, replayed each counterexample on both designs in four-state simulation and checked 156 waveforms.
+On December 16, 2026, [pinned builds](https://github.com/kurochan001/kirimasim-formal-tests/blob/43058a893e97ad23bddac986e47a3037a64a9bc1/versions.json) on macOS arm64 matched all 176 runs for 11 cases, depths 2, 3, 4, 5, 6, 8, 9 and 10, and two checkers. There were 12 bounded-safe results, 78 failures and 86 inconclusive results. We checked 674 cover witnesses and 78 counterexamples, replayed each counterexample on both designs in four-state simulation and checked 156 waveforms.

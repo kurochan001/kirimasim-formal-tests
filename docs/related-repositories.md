@@ -38,7 +38,7 @@ Both checkers receive the same `design.sv` and depth. [oracle.py](../oracle.py) 
 | `kirimasim-formal` | [Common runner](../run.py) | Bounded verdicts under [specification 0.2](spec.md), compared with native results |
 | `informal` | [Hierarchy](hierarchy.md), [induction](induction.md), [IC3](ic3.md) and other probes | Direct [upstream shell](https://github.com/mayurkubavat/informal/tree/8517a5b2880bf1d5f7178f718ac1c09f40b1144a) output. Check inventories, `raw.json` and certificates where applicable. |
 
-For example, the upstream shell can distinguish identical labels in different child instances while the pinned CLIs cannot provide a shared verdict for them. We also count upstream unbounded proofs separately from both CLIs' bounded results.
+For example, the upstream shell can distinguish identical labels in different child instances while the fork's CLI cannot provide a shared verdict for them. The native checker can. We also count upstream unbounded proofs separately from both CLIs' bounded results.
 
 ## Other projects in the series
 

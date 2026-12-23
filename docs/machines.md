@@ -2,7 +2,7 @@
 
 [日本語](machines.ja.md) · [README](../README.md) · [Documentation guide](README.md) · [Getting started](getting-started.md) · [Glossary](glossary.md) · [FAQ](faq.md)
 
-We encode the same transitions as [two designs](../machines.py). The fork checks `packed_fsm` with two-bit `q`. Both checkers run `split_fsm` with individual high and low bits `hi` and `lo`. The scalar encoding lets the native checker verify the same transitions and arrival times. Because the tested native build rejects [vectors](vectors.md), it receives only `split_fsm`.
+We encode the same transitions as [two designs](../machines.py). The fork checks `packed_fsm` with two-bit `q`. Both checkers run `split_fsm` with individual high and low bits `hi` and `lo`. The scalar encoding lets the native checker verify the same transitions and arrival times. We designed the sweep when the native checker still rejected [vectors](vectors.md), so it receives only `split_fsm`.
 
 ## Run the tests
 

@@ -9,11 +9,11 @@
 | Tool | Observed behavior |
 |---|---|
 | kirimasim-formal | After upstream processing, the added CLI exits 3 because `branches.left.ap_sample` is not a simple identifier. No shared `report.json`. |
-| kirimasim-formal-native | Unsupported instance `left` leads to exit 2 and no shared `report.json`. |
+| kirimasim-formal-native | Writes a shared `report.json` with IDs relative to the top, such as `left.ap_sample`. |
 | Upstream shell in the fork | Qualified names survive in the Tcl inventory, `raw.json` and VCDs. Check each independently. |
 | kirimasim | Diagnostic paths `tb.dut.left` and `tb.dut.right` distinguish violations on the same line. |
 
-Both CLIs have incomplete hierarchy support. The [probe](../hierarchy.py) checks the exact limitations and diagnostics, then validates shell evidence separately. It neither counts exits 3 or 2 as bounded successes nor synthesizes a shared report. If CLI behavior changes, the probe fails. Revisit the hierarchical ID contract and migration into the shared suite.
+The [probe](../hierarchy.py) checks native verdicts, witnesses and replays like any other bounded suite. For the fork it checks the CLI's exact diagnostic, then validates shell evidence separately. It never counts exit 3 as a bounded success or synthesizes a shared report. If either behavior changes, the probe fails.
 
 ## Procedure
 
@@ -32,6 +32,8 @@ After initial reset the circuit captures input at sample 1. The first result is 
 | right | right.ap_sample |
 | both | left.ap_sample and right.ap_sample |
 
-`both-d3/left.ap_sample/mutant/sim.log` reports two violations at 25 ns. For each counterexample compare all expected instance, label and time combinations. Neither side fails on the control. Inspect `scope`, `cli_exit_codes` and `shell_hits` in `summary.json`.
+`both-d3/left.ap_sample/mutant/sim.log` reports two violations at 25 ns. For each counterexample compare all expected instance, label and time combinations. Neither side fails on the control. Native replays are under `both-d3/native/`. In `summary.json`, each result has a `native` and a `shell` entry with its exit code, hits, witnesses and replay pairs.
 
-On December 16, 2026, [pinned source builds](../versions.json) on macOS arm64 matched all 12 probes across 4 cases and 3 depths. We checked 24 upstream cover witnesses and 8 counterexamples and ran 16 simulations across the mutant and control.
+On December 23, 2026, [Linux CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51206816583) with the native checker at [2d85e59](https://github.com/kurochan001/kirimasim-formal-native/commit/2d85e596ca637f499e7e535cded0478d2c674e9c) matched all 12 native verdicts and all 12 shell probes. Each side had 32 witnesses and 8 replay pairs.
+
+On December 16, 2026, the native checker pinned at the time still rejected child instances. Source builds on macOS arm64 matched all 12 probes across 4 cases and 3 depths. We checked 24 upstream cover witnesses and 8 counterexamples and ran 16 simulations across the mutant and control.

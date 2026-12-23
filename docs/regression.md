@@ -8,7 +8,7 @@ The standard regression includes this suite. Both checkers see 15 cases at depth
 
 ### December 15, 2026 comparison
 
-GitHub Actions on Ubuntu 24.04 used the revisions in [versions.json](../versions.json). We reproduced the initial 42 runs, then ran the additional cases with four-state replay.
+GitHub Actions on Ubuntu 24.04 used the revisions in [versions.json](https://github.com/kurochan001/kirimasim-formal-tests/blob/43058a893e97ad23bddac986e47a3037a64a9bc1/versions.json). We reproduced the initial 42 runs, then ran the additional cases with four-state replay.
 
 | Build | Unit tests | Matched across checkers | Witnesses checked | Four-state replay |
 |---|---:|---:|---:|---:|

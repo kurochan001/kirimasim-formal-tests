@@ -32,6 +32,6 @@ python3 run.py --reset --plan
 
 たとえば `runs/reset-01/boot_full-d2/native/ap_q/mutant/sim.log` では15 nsで2件の違反が出ます。`control/` では両方がクリアされます。別の反例を返せるため、`ap_valid/` でも独立に再生します。
 
-2026年12月16日に macOS arm64 で、5条件 × 深さ2・3・4・5 × 2方式の40実行が一致しました。照合した証拠は232件で、そのうち反例40件を各2回再生しました。[固定版](../versions.json)に加えて [フォーク 8cc1215](https://github.com/kurochan001/kirimasim-formal/commit/8cc12152f4d1ff3f4ee51ffefc796ae7693ada7e) と [独自版 ccab7a2](https://github.com/kurochan001/kirimasim-formal-native/commit/ccab7a2e9ebba880eaf019edd54daff927a8ccb6) の組でも、全40実行の判定、観測点、証拠数と再生数が一致しました。シミュレータはどちらも固定版です。
+2026年12月16日に macOS arm64 で、5条件 × 深さ2・3・4・5 × 2方式の40実行が一致しました。照合した証拠は232件で、そのうち反例40件を各2回再生しました。[固定版](https://github.com/kurochan001/kirimasim-formal-tests/blob/43058a893e97ad23bddac986e47a3037a64a9bc1/versions.json)に加えて [フォーク 8cc1215](https://github.com/kurochan001/kirimasim-formal/commit/8cc12152f4d1ff3f4ee51ffefc796ae7693ada7e) と [独自版 ccab7a2](https://github.com/kurochan001/kirimasim-formal-native/commit/ccab7a2e9ebba880eaf019edd54daff927a8ccb6) の組でも、全40実行の判定、観測点、証拠数と再生数が一致しました。シミュレータはどちらも固定版です。
 
 ここで扱う初期値は検証器が選んだ具体的な0と1です。未初期化の全レジスタや内部メモリへの一般化、X 伝搬の証明は対象外です。ほかの回帰では未初期化の出力が時刻0で X のままかを検査します。

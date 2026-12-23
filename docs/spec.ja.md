@@ -8,11 +8,11 @@
 
 ## 実装状況と仕様の読み分け
 
-2026年12月16日現在、両 CLI で共通に扱う判定は 0.2 の有界検査です。下の開発順序は当初の計画です。[実測記録](results.ja.md)と[関連リポジトリ](related-repositories.ja.md)に、各段階で実際に確認した範囲をまとめています。
+2026年12月23日現在、両 CLI で共通に扱う判定は 0.2 の有界検査です。下の開発順序は当初の計画です。[実測記録](results.ja.md)と[関連リポジトリ](related-repositories.ja.md)に、各段階で実際に確認した範囲をまとめています。
 
 | 項目 | 確認できたこと | 残っている範囲 |
 |---|---|---|
-| P1・P2 | [初期42実行](validation.ja.md)、[1段・3段の FIFO](fifo.ja.md)、[フォークの多ビット](vectors.ja.md) | 独自版の多ビット検査と両 CLI の[階層ラベル](hierarchy.ja.md) |
+| P1・P2 | [初期42実行](validation.ja.md)、[1段・3段の FIFO](fifo.ja.md)、[両方式の多ビット](vectors.ja.md)、[独自版の階層ラベル](hierarchy.ja.md) | フォークの CLI の階層ラベル |
 | P3 | [初期値を含むリセット試験](reset.ja.md)、[バス](bus.ja.md)、[読み出しバースト](burst.ja.md)、両版の再生波形 | 任意の内部状態や配列の復元、教材全体の比較 |
 | P4・P5 | 上流シェルでの [k 帰納法](induction.ja.md)、[IC3](ic3.ja.md)、[前提の到達性](vacuity.ja.md) と外部検査 | 両 CLI の共通判定への非有界証明の採用 |
 | P6・P7 | Linux と macOS での通常回帰、別のビルドとの比較 | 資源制限、配布物の監査、同一条件での外部ツールとの比較 |
@@ -22,7 +22,7 @@
 | 構成 | 現在の責務 | 後続の開発 |
 |---|---|---|
 | kirimasim-formal | InFormal 固定版を継承。Rust 製の追加 CLI が svlang と CaDiCaL による BMC を実行し、仮定と出力を検査 | 非有界の証明モード、安定した検査 ID、空虚性と探索完了理由 |
-| kirimasim-formal-native | C++23、共通 slang、Z3。スカラーの同期 RTL を独立に展開し、有界検査を実行 | 多ビットと階層、メモリー、k 帰納法、IC3/PDR の順に評価 |
+| kirimasim-formal-native | C++23、共通 slang、Z3。1ビットと packed の多ビット、子回路を含む同期 RTL を独立に展開し、有界検査を実行 | 試験段階のメモリー、k 帰納法、不変条件の探索を共通の契約に加える |
 | kirimasim-formal-tests | 共通の設計、独立した判定、証拠の検算、kirimasim 再生。FIFO、リセット、バスの縮小例を含む | 実用規模の RTL、夜間回帰 |
 | kirimasim | 元の SV を4値モードで再実行 | 初期状態を含む一般的な再生機能の検討 |
 

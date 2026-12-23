@@ -2,7 +2,7 @@
 
 [English](results.md) · [README](../README.ja.md) · [資料案内](README.ja.md) · [入門実習](getting-started.ja.md) · [関連リポジトリ](related-repositories.ja.md) · [用語集](glossary.ja.md) · [FAQ](faq.ja.md) · [共通仕様 0.2](spec.ja.md)
 
-2026年12月16日の記録です。[初期の42実行](validation.ja.md)は保存し、その後に増やした検査をここに記録します。通常の CI と全深さの検査には重複があるため、合算していません。
+[12月23日の通常回帰](#12月23日独自版の多ビットと階層)を除き、2026年12月16日の記録です。12月16日の測定には、当時の固定版だった独自版 [f65afec](https://github.com/kurochan001/kirimasim-formal-native/commit/f65afec49817a448f8f26a2288328f5b5fc9e199) を使いました。[初期の42実行](validation.ja.md)は保存し、その後に増やした検査をここに記録します。通常の CI と全深さの検査には重複があるため、合算していません。
 
 | 知りたいこと | 記録 | 何を1件と数えるか |
 |---|---|---|
@@ -23,15 +23,26 @@
 
 上表の有界検査には、[状態機械](machines.ja.md)の先頭8表・48実行を含みます。[階層ラベル](hierarchy.ja.md)の行では両 CLI の未対応も確認しています。[帰納法と IC3 の外部検査](induction.ja.md)は任意実行です。
 
+### 12月23日　独自版の多ビットと階層
+
+[独自版の固定版](../versions.json)を f65afec から [2d85e59](https://github.com/kurochan001/kirimasim-formal-native/commit/2d85e596ca637f499e7e535cded0478d2c674e9c) に上げました。ほかの固定版は同じです。[GitHub Actions の実行記録（21831dc、Ubuntu 24.04）](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51206816583)で単体試験115件と10試験群が合格し、JUnit を出す8試験群は保存結果の再検査も通りました。通常の回帰では拒否試験をやめ、[多ビット](vectors.ja.md)と[階層ラベル](hierarchy.ja.md)でも独自版の判定を要求します。
+
+| 検査 | 期待と一致した件数 | 証拠 | 不具合版と正常版の再生 |
+|---|---:|---:|---:|
+| 両方式の有界検査。階層ラベルは独自版だけを含む | 894 | 3,664 | 374組 |
+| 上流シェルの階層ラベル | 12 | 32 | 8組 |
+
+有界検査が112件増えた内訳は、独自版の多ビット100件と階層ラベル12件です。
+
 ### 別の版での照合
 
 macOS arm64 で、[フォーク 8cc1215](https://github.com/kurochan001/kirimasim-formal/commit/8cc12152f4d1ff3f4ee51ffefc796ae7693ada7e)、[独自版 ccab7a2](https://github.com/kurochan001/kirimasim-formal-native/commit/ccab7a2e9ebba880eaf019edd54daff927a8ccb6)、[kirimasim 0.6.2 dd31846](https://github.com/kurochan001/kirimasim/commit/dd31846ae5478205726ec67747fafb3d396b7a4b) を組み合わせました。シミュレータにはこの版が指定する slang `6a300f1` を使いました。
 
-[0e9f78f の試験](https://github.com/kurochan001/kirimasim-formal-tests/commit/0e9f78fd7e605500d0d66429df20e11124817755)で、10試験群の合否と件数は固定版と一致しました。個別の8試験群は保存した RTL、証拠と再生結果も再検査しました。別途、帰納法と IC3 の例でそれぞれ証明1件とトレース2件を外部検査しました。CI の [固定版](../versions.json)は変更していません。
+[0e9f78f の試験](https://github.com/kurochan001/kirimasim-formal-tests/commit/0e9f78fd7e605500d0d66429df20e11124817755)で、10試験群の合否と件数は固定版と一致しました。個別の8試験群は保存した RTL、証拠と再生結果も再検査しました。別途、帰納法と IC3 の例でそれぞれ証明1件とトレース2件を外部検査しました。この照合では CI の固定版を変更していません。
 
 ## すべての深さで照合した結果
 
-macOS arm64 上で [固定版](../versions.json) の両検証器とシミュレータを使い、深さ2〜256を各条件で1つずつ指定しました。80条件 × 255通り × 2方式の **40,800件で期待値との不一致は0件** でした。深さ256の結果を浅い検査に流用していません。保存後に全件を [audit_results.py](../audit_results.py) で再検査しました。
+macOS arm64 上で12月16日時点の固定版の両検証器とシミュレータを使い、深さ2〜256を各条件で1つずつ指定しました。80条件 × 255通り × 2方式の **40,800件で期待値との不一致は0件** でした。深さ256の結果を浅い検査に流用していません。保存後に全件を [audit_results.py](../audit_results.py) で再検査しました。
 
 | 試験群 | 条件 | 有界検査 | 拒否試験 | 証拠 | 再生 |
 |---|---:|---:|---:|---:|---:|
@@ -65,7 +76,7 @@ done
 
 [機械可読の集計](depths-2026-12-16.json)に試験群ごとのソースリビジョン、実行ファイルのハッシュ、件数、判定の内訳を記録しました。`summary_sha256` は各 `summary.json` を読み、Python の `json.dumps(data, sort_keys=True, separators=(',', ':')).encode()` でキー順と空白をそろえてから計算した SHA-256 です。`junit_sha256` はファイルそのものから計算しています。新しい環境での検査は、波形やバイナリのハッシュが過去と異なっていても、個々の意味と期待値を照合します。
 
-独自版の拒否試験には有界の判定がありません。多ビットで両検証器が一致したと結論するには、対応した独自版を使い `--vectors-both` で実際の証拠を確認する必要があります。
+独自版の拒否試験には有界の判定がないので、この測定から多ビットで両検証器が一致したとは結論できません。現在の固定版では、上のループの `vectors` を `vectors-both` に置き換えます。`vectors-both` の深さ2〜256の測定はまだ実行していません。通常の回帰で確認しているのは深さ2〜6です。
 
 ## 状態遷移表を使った生成試験
 

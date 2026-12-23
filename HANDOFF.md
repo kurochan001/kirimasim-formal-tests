@@ -2,7 +2,7 @@
 
 [日本語](HANDOFF.ja.md) · [README](README.md) · [Documentation guide](docs/README.md) · [Getting started](docs/getting-started.md)
 
-Updated December 16, 2026. The initial implementation was `f44b73d`. This repository owns the shared specification for two checkers, independent expectations and the initial validation record.
+Updated December 23, 2026. The initial implementation was `f44b73d`. This repository owns the shared specification for two checkers, independent expectations and the initial validation record.
 
 [Repositories and setup](docs/related-repositories.md) · [Glossary](docs/glossary.md) · [FAQ and troubleshooting](docs/faq.md) · [Implementation status](docs/spec.md#implementation-status)
 
@@ -12,7 +12,7 @@ Updated December 16, 2026. The initial implementation was `f44b73d`. This reposi
 
 **Audit saved outputs.** Use `python3 audit_results.py extended runs/ci-local/extended` for an individual suite. The first 42 runs use suite name `initial`. Counterexamples need both replays. Audit only trusted local records. The auditor cannot reproduce original process exit codes or authenticate provenance. CI audits each suite that emits JUnit.
 
-**First steps.** Read the [specification](docs/spec.md) and [initial validation](docs/validation.md), then reproduce the 42 runs. The [extended regression](docs/regression.md) adds depth 4 and two circuits. Run [vectors](docs/vectors.md) with `./check.sh --vectors`. Actual native vector verification requires evidence from both backends via `--vectors-both`.
+**First steps.** Read the [specification](docs/spec.md) and [initial validation](docs/validation.md), then reproduce the 42 runs. The [extended regression](docs/regression.md) adds depth 4 and two circuits. Run [vectors](docs/vectors.md) with `./check.sh --vectors-both`, which requires evidence from both backends. `--vectors` expects a native rejection and only suits native builds before vector support.
 
 **Earlier handoff and progress.** [Draft 0.3](docs/spec-0.3.md) covers the vector `trace`, budgets and unbounded acceptance conditions in the [December 14 note](docs/notes/claude-code-handoff-2026-12-14.md). The current shared verdicts remain at 0.2. An equivalence result contract is future work.
 
@@ -20,7 +20,7 @@ Use the commit trailer `Assisted-by: <tool>:<model>` and omit `Co-Authored-By`.
 
 ## Reproduce a run
 
-Read the [README](README.md) and [versions.json](versions.json). The default layout places the three other repositories beside this checkout. `versions.json` records the initial revisions. Local runs do not automatically switch binaries.
+Read the [README](README.md) and [versions.json](versions.json). The default layout places the three other repositories beside this checkout. `versions.json` records the revisions that CI builds. [Results](docs/results.md) name the revisions used for older measurements. Local runs do not automatically switch binaries.
 
 | Variable | Executable |
 |---|---|
@@ -47,11 +47,11 @@ The seven initial cases × depths 2, 3 and 5 × two checkers should give 42 runs
 
 For the extended suite, use `./check.sh --extended "$out"` with a fresh path. Expect 120 runs including initial cases, 164 witnesses and 36 replay pairs. `./check.sh --self-test` runs unit tests and `python3 run.py --extended --plan` prints expectations. Neither needs checker executables.
 
-[CI](.github/workflows/regression.yml) runs unit tests on pull requests. Relevant pushes to main and manual runs also build both checkers and the simulator, run ten standard suites and audit the eight that emit JUnit. The [run at 0e9f78f](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/49773650383) passed 112 unit tests and all ten suites.
+[CI](.github/workflows/regression.yml) runs unit tests on pull requests. Relevant pushes to main and manual runs also build both checkers and the simulator, run ten standard suites and audit the eight that emit JUnit. The [run at 21831dc](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51206816583) passed 115 unit tests and all ten suites.
 
 [Generated machines](docs/machines.md) require all three binaries. CI runs `python3 sweep.py --stop 8 --out runs/machines`. To flip each of 16 bits separately, add `--all-flips` to both generation and audit. Split long runs with `--start` and `--stop`. Summaries remain partial until completion.
 
-Run [hierarchy probes](docs/hierarchy.md) with `python3 hierarchy.py --out runs/hierarchy-01`. Distinguish limitations of the CLIs from shell evidence checks. Preserve instance paths when comparing repeated labels once hierarchy support arrives.
+Run [hierarchy probes](docs/hierarchy.md) with `python3 hierarchy.py --out runs/hierarchy-01`. It requires native verdicts and evidence, and checks the shell evidence separately because the fork's CLI rejects these labels. Preserve instance paths when comparing repeated labels.
 
 The [FIFO data suite](docs/fifo.md) compares both checkers via `./check.sh --fifo`. The [reference queue](fifo_model.py) checks contents in order. Simultaneous requests when full accept only the read here. The `occupancy` design replaces an entry.
 
@@ -85,6 +85,6 @@ For [antecedent reachability](docs/vacuity.md), use the same external tools and 
 - `matrix` and `check_inventory` in [run.py](run.py) detect missing and duplicate combinations of case, depth and checker. [test_regression.py](test_regression.py) compares expectations for the first 42 runs with [baseline.json](docs/baseline.json). Preserve that record and store new measurements separately.
 - `vcd_rows` in [evidence.py](evidence.py) checks scalar and vector values, declarations and clocks for the pinned builds. Rising edges are ten ticks apart, with a half-period of five. Ignore the empty final timestamp. [test_evidence.py](test_evidence.py) checks corrupted waves and JSON. [test_cli.py](test_cli.py) covers timeouts, exit codes, logs, JUnit and refusal to overwrite.
 - `replay` wires ports from `INPUTS` and `OUTPUTS`. Separate replays by label for multiple assertion failures. Put each label and `assert property` on the same line so diagnostics identify it by line number.
-- D4 in [draft 0.3](docs/spec-0.3.md) proposes a signal table and fixed-width binary strings. Native positive examples use synthetic data. Run the [20 vector cases](test_vectors.py) on the fork. Check exit codes, rejection reasons and absence of verdicts on the pinned native build.
+- D4 in [draft 0.3](docs/spec-0.3.md) proposes a signal table and fixed-width binary strings. The pinned native build writes both for vector designs. Run the [20 vector cases](test_vectors.py) on both checkers. Unit tests also use synthetic native data to cover corrupted evidence.
 
 Keep raw RTL, waves and replay logs under `runs/`. For a public fork, construct an independent minimal example suitable for publication. The 38 earlier exercises and these regressions are separate suites.

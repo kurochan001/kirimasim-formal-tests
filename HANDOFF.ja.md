@@ -2,7 +2,7 @@
 
 [English](HANDOFF.md) · [README](README.ja.md) · [資料案内](docs/README.ja.md) · [入門実習](docs/getting-started.ja.md)
 
-2026年12月16日更新。初期実装は `f44b73d` です。ここで2つの検証器の共通仕様、独立した期待値、初期の検証記録を管理します。
+2026年12月23日更新。初期実装は `f44b73d` です。ここで2つの検証器の共通仕様、独立した期待値、初期の検証記録を管理します。
 
 [関連リポジトリと実行環境](docs/related-repositories.ja.md) ・ [用語集](docs/glossary.ja.md) ・ [FAQ と切り分け](docs/faq.ja.md) ・ [仕様と実装状況](docs/spec.ja.md#実装状況と仕様の読み分け)
 
@@ -12,7 +12,7 @@
 
 **保存結果の再検査**　`python3 audit_results.py extended runs/ci-local/extended` などで、個別の試験群の記録を読み取ります。初期42実行の試験群名は `initial` です。反例があるときは両版の再生記録が必要です。検査対象は信頼できるローカルの記録です。検査時のプロセス終了値を再現したり、ファイルの出所を認証したりする機能はありません。CI では JUnit がある各試験群を再検査します。
 
-**最初の作業**　[共通仕様](docs/spec.ja.md) と [初期検証の記録](docs/validation.ja.md) を読み、初期の42実行を再現してください。その後、[拡張回帰](docs/regression.ja.md)で深さ4と追加の2回路を確認します。[多ビット試験](docs/vectors.ja.md)は `./check.sh --vectors` で実行します。多ビットの独自版を実際に検証するには `--vectors-both` で両方式の証拠を要求します。
+**最初の作業**　[共通仕様](docs/spec.ja.md) と [初期検証の記録](docs/validation.ja.md) を読み、初期の42実行を再現してください。その後、[拡張回帰](docs/regression.ja.md)で深さ4と追加の2回路を確認します。[多ビット試験](docs/vectors.ja.md)は `./check.sh --vectors-both` で実行し、両方式の証拠を要求します。`--vectors` は独自版の拒否を期待するので、多ビット対応前の独自版にだけ使います。
 
 **過去の引き継ぎとその後の進捗**　[12月14日のノート](docs/notes/claude-code-handoff-2026-12-14.ja.md)にある多ビットの `trace`、時間予算、非有界判定の受け入れ条件は [0.3 案](docs/spec-0.3.ja.md) にまとめました。現行の共通判定は 0.2 のままです。等価性の結果の契約は後続の検討事項です。
 
@@ -20,7 +20,7 @@
 
 ## 再現方法
 
-[README](README.ja.md) と [versions.json](versions.json) を確認します。既定では親ディレクトリの下に3リポジトリを並べます。`versions.json` は初期検証の記録です。実行時のバイナリを自動で切り替える機能はありません。
+[README](README.ja.md) と [versions.json](versions.json) を確認します。既定では親ディレクトリの下に3リポジトリを並べます。`versions.json` は CI がビルドする版です。過去の測定で使った版は[検証結果](docs/results.ja.md)に書いています。実行時のバイナリを自動で切り替える機能はありません。
 
 | 環境変数 | 指定する実行ファイル |
 |---|---|
@@ -47,11 +47,11 @@ PY
 
 拡張回帰では、上記のコマンドを `./check.sh --extended "$out"` に変えます。初期版を含む120実行、証拠164件、再生36組を見込みます。`./check.sh --self-test` は単体試験、`python3 run.py --extended --plan` は期待値の表示だけを行います。いずれも両検証器の実行ファイルは不要です。
 
-[CI](.github/workflows/regression.yml) はプルリクエストで単体試験を行います。対象ファイルの main へのプッシュと手動実行では、さらに両検証器とシミュレータをビルドし、通常の10試験群を実行して JUnit のある8試験群を再検査します。[0e9f78f の実行](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/49773650383)では単体試験112件と全10試験群が合格しました。
+[CI](.github/workflows/regression.yml) はプルリクエストで単体試験を行います。対象ファイルの main へのプッシュと手動実行では、さらに両検証器とシミュレータをビルドし、通常の10試験群を実行して JUnit のある8試験群を再検査します。[21831dc の実行](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51206816583)では単体試験115件と全10試験群が合格しました。
 
 [状態機械の生成試験](docs/machines.ja.md)には3つの実行ファイルが必要です。CI は `python3 sweep.py --stop 8 --out runs/machines` を実行します。各表の16か所を1つずつ反転するときは生成と集計の両方に `--all-flips` を付けます。長い検査は `--start` と `--stop` で分割します。完走前の集計は部分結果です。
 
-[階層ラベルの調査](docs/hierarchy.ja.md)は `python3 hierarchy.py --out runs/hierarchy-01` で実行します。両 CLI の未対応とシェルでの検算を分けます。将来の対応時に同名のアサーションを末尾の名前だけで比較しないでください。
+[階層ラベルの調査](docs/hierarchy.ja.md)は `python3 hierarchy.py --out runs/hierarchy-01` で実行します。独自版には判定と証拠を要求します。フォークの CLI はこのラベルを拒否するので、シェルの証拠は別に検算します。同名のアサーションを末尾の名前だけで比較しないでください。
 
 [FIFO のデータ試験](docs/fifo.ja.md)は `./check.sh --fifo` で両方式を比較します。[参照キュー](fifo_model.py)で先頭から順に内容を検算します。満杯時に同時要求があるとき、こちらは読み出しのみ、`occupancy` は入れ替えです。
 
@@ -85,6 +85,6 @@ PY
 - [run.py](run.py) の `matrix` と `check_inventory` が条件・深さ・検証器の組の欠落と重複を調べます。[test_regression.py](test_regression.py) は初期の [baseline.json](docs/baseline.json) と全42実行の期待値を照合します。初期記録は保存し、追加の実測は別に記録します。
 - [evidence.py](evidence.py) の `vcd_rows` は固定版のスカラーとベクターの値、宣言、クロックを調べます。立ち上がりは10刻み、半周期は5、最後の空の時刻はサンプルに含めません。[test_evidence.py](test_evidence.py) で波形・JSONの破損、[test_cli.py](test_cli.py) でタイムアウト、終了値、ログ、JUnit、上書き拒否を検査します。
 - `replay` は `INPUTS` と `OUTPUTS` から接続を作ります。複数の assert に違反したときはラベルごとに再生先を分けます。診断の行番号で識別できるように、ラベルと `assert property` は同じ行に書きます。
-- [0.3 案](docs/spec-0.3.ja.md)の D4 は信号表と固定幅の 2 進文字列です。独自版の正例は合成データで確認した段階です。[多ビットの20条件](test_vectors.py) はフォークで実行し、検証に使った独自版では終了値・拒否理由・判定がないことを検査します。
+- [0.3 案](docs/spec-0.3.ja.md)の D4 は信号表と固定幅の 2 進文字列です。固定版の独自版は、多ビットの回路でこの両方を出力します。[多ビットの20条件](test_vectors.py) は両方式で実行します。単体試験では合成した独自版のデータも使い、壊れた証拠の検出を確かめます。
 
 生の RTL や波形、再生ログを `runs/` に保持し、公開フォークへ転記する場合は公開可能な独立の最小例を作成します。先行評価での教材38課題と、このリポジトリの回帰は別の試験群です。

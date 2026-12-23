@@ -2,7 +2,7 @@
 
 [日本語](spec-0.3.ja.md) · [README](../README.md) · [Documentation guide](README.md) · [Getting started](getting-started.md) · [Glossary](glossary.md) · [FAQ](faq.md)
 
-December 16, 2026. These extensions follow [0.2](spec.md). The pinned CLIs and [initial 42 runs](baseline.json) remain usable. Budgets, native vector output and unbounded proofs still need implementation and testing in the relevant checkers.
+December 16, 2026. These extensions follow [0.2](spec.md). The pinned CLIs and [initial 42 runs](baseline.json) remain usable. Budgets, native vector output and unbounded proofs still need implementation and testing in the relevant checkers. As of December 23, 2026, the pinned native checker writes the D4 signal table and vector traces, and [both checkers pass the vector cases](vectors.md).
 
 ## 1. Verification sequence
 

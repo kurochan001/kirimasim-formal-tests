@@ -8,7 +8,7 @@
 
 ### 2026年12月15日の比較記録
 
-GitHub Actions の Ubuntu 24.04 で [versions.json](../versions.json) の版を使いました。先に従来の42実行を再現し、次に追加試験と4値再生を含む回帰を実行しました。
+GitHub Actions の Ubuntu 24.04 で [versions.json](https://github.com/kurochan001/kirimasim-formal-tests/blob/43058a893e97ad23bddac986e47a3037a64a9bc1/versions.json) の版を使いました。先に従来の42実行を再現し、次に追加試験と4値再生を含む回帰を実行しました。
 
 | 実行した版 | 単体試験 | 両方式で期待値と一致 | 検算した証拠 | 4値再生 |
 |---|---:|---:|---:|---:|

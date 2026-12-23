@@ -71,11 +71,11 @@ Choose a new output directory or let the script generate a name under `runs/`. C
 
 ## Regression scope
 
-On December 16, 2026, [Linux CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/49773650383) passed 112 unit tests and all 10 standard suites. Counts matched on macOS. The [measurements and reproduction steps](docs/results.md) cover several overlapping campaigns.
+On December 23, 2026, [Linux CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51206816583) passed 115 unit tests and all 10 standard suites with the pinned tools. The [measurements and reproduction steps](docs/results.md) cover several overlapping campaigns.
 
 | Scope | Checks performed |
 |---|---|
-| Standard `--all` | 782 bounded checks, 100 native vector rejections, 12 upstream hierarchy probes |
+| Standard `--all` | 894 bounded checks, 12 upstream hierarchy probes |
 | [All depths](docs/results.md#all-depths) | 80 cases × depths 2–256 × 2 backends. 40,800 runs each for the pinned and comparison builds |
 | [State machines](docs/machines.md) | 393,216 runs with one bit flipped per table across 65,536 tables. 208,896 runs with every bit flipped individually in the first 4,096 tables |
 | [IC3 proofs and witnesses](docs/ic3.md) | 65,536 tables × 4 states. External checks of 210,688 traces and 51,456 invariants |
@@ -101,9 +101,9 @@ The standard regression runs the seven suites from `--extended` through `--prefi
 
 | Suite | What it checks |
 |---|---|
-| [Vectors](docs/vectors.md) · `--vectors` | Addition, counting, FIFO occupancy, sign extension, index direction, partial updates and a 65-bit carry. 100 bounded checks on the fork and 100 separate native rejection tests, with 269 witnesses and 34 replay pairs. |
+| [Vectors](docs/vectors.md) · `--vectors-both` | Addition, counting, FIFO occupancy, sign extension, index direction, partial updates and a 65-bit carry. 100 bounded checks on each checker, with 538 witnesses and 68 replay pairs in total. |
 | [State machines](docs/machines.md) | Compare a two-bit register with two single-bit registers, shortest distances and single-bit faults. CI uses eight tables. |
-| [Hierarchical labels](docs/hierarchy.md) | The upstream shell distinguishes identical labels in child instances. Both CLIs lack hierarchical label support. |
+| [Hierarchical labels](docs/hierarchy.md) | The native checker and the upstream shell distinguish identical labels in child instances. The fork's CLI lacks hierarchical label support. |
 
 With simultaneous requests when full, the vector FIFO replaces one item. The FIFO data test accepts only the read.
 
@@ -140,15 +140,15 @@ For saved runs with both checkers and the simulator, you only need Python and th
 
 ```bash
 python3 audit_results.py extended runs/ci-local/extended
-python3 audit_results.py vectors runs/ci-local/vectors
+python3 audit_results.py vectors-both runs/ci-local/vectors-both
 python3 audit_results.py bus runs/ci-local/bus --summary-only
 python3 audit_sweep.py --stop 8 runs/ci-local/machines
 ```
 
-[audit_results.py](audit_results.py) recomputes expectations and checks summaries, JUnit, input RTL, per-property reports and witnesses, replay RTL and testbenches, diagnostics and both waveforms. For vector rejections it checks the recorded exit code, reason and absence of a verdict. `--summary-only` checks just the summary and JUnit. Match [custom depths](docs/bounds.md) to the saved run. Use [audit_sweep.py](docs/machines.md) for generated cases.
+[audit_results.py](audit_results.py) recomputes expectations and checks summaries, JUnit, input RTL, per-property reports and witnesses, replay RTL and testbenches, diagnostics and both waveforms. For runs saved with `--vectors` it checks the recorded native exit code, rejection reason and absence of a verdict. `--summary-only` checks just the summary and JUnit. Match [custom depths](docs/bounds.md) to the saved run. Use [audit_sweep.py](docs/machines.md) for generated cases.
 
 ## Scope and license
 
-Both checkers have been cross-checked on single-clock synchronous designs with one bit per signal. A bounded result leaves later samples open. We keep [initial validation](docs/validation.md) and [current results](docs/results.md) separately. See the [specification](docs/spec.md) for vectors and unbounded proofs, and the [handoff](HANDOFF.md) for development notes.
+Both checkers have been cross-checked on single-clock synchronous designs with scalar and packed vector signals. A bounded result leaves later samples open. We keep [initial validation](docs/validation.md) and [current results](docs/results.md) separately. See the [specification](docs/spec.md) for the shared contract and unbounded proofs, and the [handoff](HANDOFF.md) for development notes.
 
 New work in this repository uses [Apache-2.0 WITH LLVM-exception](LICENSE). External engine sources and executables are distributed separately.

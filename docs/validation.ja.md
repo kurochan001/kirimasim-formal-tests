@@ -4,7 +4,7 @@
 
 このページは初期版の再現用です。その後の Linux・macOS の検査範囲、試験件数、再現手順は[最新の検証結果](results.ja.md)を参照してください。
 
-2026年12月13日、Debian 13 x86-64 で実行しました。[固定した版](../versions.json) と [集計 JSON](baseline.json) を収録しています。
+2026年12月13日、Debian 13 x86-64 で実行しました。[固定した版](https://github.com/kurochan001/kirimasim-formal-tests/blob/43058a893e97ad23bddac986e47a3037a64a9bc1/versions.json) と [集計 JSON](baseline.json) を収録しています。
 
 ## 実装後の共通試験
 

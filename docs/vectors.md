@@ -5,14 +5,14 @@
 ## Running and interpreting the suite
 
 ```bash
-python3 run.py --vectors --plan
+python3 run.py --vectors-both --plan
 # Set the three executable paths as shown in the README.
-./check.sh --vectors runs/vectors-01
+./check.sh --vectors-both runs/vectors-01
 ```
 
-`--plan` only enumerates cases in the [reference model](../oracle.py). The [pinned fork](../versions.json) performs bounded checks. For the same designs we require a native diagnostic naming a rejected vector port, exit code 2 and no report. Syntax errors and conflicting assumptions fail this test. The summary separates `bounded_tests` from `rejection_tests`. Rejection test names in JUnit contain `native.reject`.
+`--plan` only enumerates cases in the [reference model](../oracle.py). Both [pinned checkers](../versions.json) perform bounded checks on the same designs. The suite requires a verdict and evidence from each and fails on rejection. For the native checker it also compares the [signal table and trace](spec-0.3.md) with the declared width, index direction and signedness.
 
-**The native build tested here rejects vector inputs.** Once supported, run `./check.sh --vectors-both`. This requires bounded verdicts and evidence from both checkers and fails on rejection. Synthetic data exercises the proposed native [signal table and trace](spec-0.3.md). The [sweep over depths 2–256](results.md#all-depths) also separates 5,100 bounded fork checks from 5,100 native rejections.
+**`--vectors` is for native builds before vector support.** It requires a native diagnostic naming a rejected vector port, exit code 2 and no report, so it fails with the current pin. Its summary separates `bounded_tests` from `rejection_tests`, and rejection test names in JUnit contain `native.reject`. The [December 16 sweep over depths 2–256](results.md#all-depths) used this suite and counts 5,100 bounded fork checks apart from 5,100 native rejections.
 
 ## Expectations computed before reading checker output
 
@@ -48,9 +48,13 @@ Every design requires synchronous reset at sample 0 and allows later resets. Sma
 - In `patch4`, writing the low half first can still reach `1001` even if a low write clears the high half. `cp_mixed` alone cannot check retention.
 - In `wide65` sample 0 requires reset. Every cover and every assertion except reset requires `rst_n`. No check reads the initial value, and every initial state advances to zero. The model merges these equivalent starts while accepting any 65-bit initial witness value. It enumerates subsequent inputs. Loading 2⁶⁴−1 and adding 1 first sets bit 64 at sample 3.
 
-## Pinned results
+## Results from both checkers
 
-On December 16, 2026, pinned macOS arm64 builds exercised depths 2–6. The 100 fork checks gave 35 BOUNDED_SAFE, 33 FAILED and 32 INCONCLUSIVE. All 100 native rejections matched. The initial [baseline.json](baseline.json) is unchanged.
+On December 23, 2026, [Linux CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51206816583) ran depths 2–6 with the native checker at [2d85e59](https://github.com/kurochan001/kirimasim-formal-native/commit/2d85e596ca637f499e7e535cded0478d2c674e9c). All 200 bounded checks matched. Each checker gave 35 BOUNDED_SAFE, 33 FAILED and 32 INCONCLUSIVE, with 269 witnesses and 34 replay pairs.
+
+## Results on December 16
+
+On December 16, 2026, macOS arm64 builds of the revisions pinned at the time exercised depths 2–6. The 100 fork checks gave 35 BOUNDED_SAFE, 33 FAILED and 32 INCONCLUSIVE. All 100 native rejections matched. The initial [baseline.json](baseline.json) is unchanged.
 
 - Fork `raw.json` and Tcl records `KF_ASSERT`, `KF_ASSUME`, `KF_COVER` and `KF_ALL` contain top and property names. VCDs hold widths and values. We checked declared width and direction, leading zeros, clocks, transitions and violation or cover times.
 - We checked 235 cover witnesses and 34 counterexamples. At depth 6 `count_both` returns two counterexamples, so there is one more counterexample than failed runs.

@@ -8,11 +8,11 @@ December 13, 2026. This document describes the initial implementation and the ac
 
 ## Implementation status
 
-As of December 16, 2026, both CLIs share the bounded verdicts in 0.2. Section 4 records the original plan. See [measurements](results.md) and [related repositories](related-repositories.md) for the scope actually exercised.
+As of December 23, 2026, both CLIs share the bounded verdicts in 0.2. Section 4 records the original plan. See [measurements](results.md) and [related repositories](related-repositories.md) for the scope actually exercised.
 
 | Phase | Verified | Remaining scope |
 |---|---|---|
-| P1–P2 | [First 42 runs](validation.md), [one- and three-entry FIFOs](fifo.md), [vectors on the fork](vectors.md) | Native vectors and [hierarchical labels](hierarchy.md) on both CLIs |
+| P1–P2 | [First 42 runs](validation.md), [one- and three-entry FIFOs](fifo.md), [vectors on both checkers](vectors.md), [hierarchical labels on the native checker](hierarchy.md) | Hierarchical labels on the fork's CLI |
 | P3 | [Reset with initial states](reset.md), [bus](bus.md), [read bursts](burst.md), replay waves for both circuit versions | Restoring arbitrary internal state and arrays, full comparison with the course material |
 | P4–P5 | Upstream shell and external checks for [k-induction](induction.md), [IC3](ic3.md) and [antecedent reachability](vacuity.md) | Unbounded proof verdicts in the shared CLI contract |
 | P6–P7 | Standard regression on Linux and macOS, comparison across builds | Resource limits, distribution audit and comparison with external tools under identical conditions |
@@ -22,7 +22,7 @@ As of December 16, 2026, both CLIs share the bounded verdicts in 0.2. Section 4 
 | Component | Current responsibility | Later work |
 |---|---|---|
 | kirimasim-formal | Pinned InFormal fork. An added Rust CLI runs BMC with svlang and CaDiCaL and checks assumptions and output. | Unbounded proof mode, stable property IDs, vacuity and search completion reasons |
-| kirimasim-formal-native | Independent elaboration and bounded checks for scalar synchronous RTL using C++23, shared slang and Z3 | Evaluate vectors and hierarchy, memory, k-induction and IC3/PDR in order |
+| kirimasim-formal-native | Independent elaboration and bounded checks for synchronous RTL with scalars, packed vectors and child instances using C++23, shared slang and Z3 | Bring its experimental memory, k-induction and invariant search into the shared contract |
 | kirimasim-formal-tests | Shared designs, independent expectations, witness validation and kirimasim replay, including small FIFO, reset and bus examples | Larger RTL and nightly regression |
 | kirimasim | Four-state simulation of the original SystemVerilog | General replay including initial state |
 

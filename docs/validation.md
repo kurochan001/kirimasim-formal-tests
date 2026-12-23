@@ -4,7 +4,7 @@
 
 Use this page to reproduce the initial version. See [current results](results.md) for later Linux and macOS coverage, counts and commands.
 
-This run used Debian 13 x86-64 on December 13, 2026. The repository includes the [pinned revisions](../versions.json) and [summary JSON](baseline.json).
+This run used Debian 13 x86-64 on December 13, 2026. The repository includes the [pinned revisions](https://github.com/kurochan001/kirimasim-formal-tests/blob/43058a893e97ad23bddac986e47a3037a64a9bc1/versions.json) and [summary JSON](baseline.json).
 
 ## Initial shared tests
 

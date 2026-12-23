@@ -66,7 +66,7 @@ Check the report directories and logs for both CLIs. The code alone is ambiguous
 | Observation | Where to look |
 |---|---|
 | `INCONSISTENT` in `report.json` | Assumptions and first impossible sample, recorded as `first_illegal` by the native checker |
-| Native diagnostic names a rejected vector port and there is no report | The [vector rejection tests](vectors.md). `--vectors` verifies the exact reason. |
+| Native diagnostic names a rejected vector port and there is no report | The native build. It predates [vector support](vectors.md), so rebuild the [pinned revision](../versions.json). |
 | Invalid input, wrong executable or existing output directory | Runner stderr and backend logs. These do not count as an expected rejection. |
 
 ### Why keep a counterexample after the assumptions conflict?
@@ -99,9 +99,9 @@ Individual suites skip replay when `KIRIMASIM` is unset. Cover hits alone also p
 
 ## Scope and proofs
 
-### Does a passing rejection test mean both tools support vectors?
+### Do both tools support vectors?
 
-No. The native build in [versions.json](../versions.json) explicitly rejects vector inputs. We count bounded checks on the fork and native rejection tests separately. When native support is available, `./check.sh --vectors-both` requires evidence from both.
+Yes, for the [tested packed vectors](vectors.md). `./check.sh --vectors-both` requires bounded verdicts and evidence from both, and the standard regression runs it. The older `--vectors` suite expects a native rejection, so it fails with the native build in [versions.json](../versions.json). A passing rejection test never counts as a vector check.
 
 ### Do all cover hits establish correctness?
 
