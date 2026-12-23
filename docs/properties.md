@@ -40,13 +40,15 @@ endmodule
 
 The fork waits for the last sample of the longest possible attempt before it decides. This has three effects.
 
-| Effect | When it happens |
-|---|---|
-| A violation or cover hit is reported at a later sample | The outcome is certain partway through the sequence |
-| A violation near the end of the bound is not reported | The samples it waits for lie beyond the depth |
-| A violation or cover hit disappears | The `disable iff` condition becomes true during the wait |
+| Effect | When it happens | Status |
+|---|---|---|
+| A violation or cover hit is reported at a later sample | The outcome is certain partway through the sequence | svlang design |
+| A violation or cover hit near the end of the bound is not reported | The samples it waits for lie beyond the depth | Follows from that design. A greater depth reports it. |
+| A violation or cover hit disappears | The outcome is certain, then the `disable iff` condition becomes true during the wait | Bug, [reported](https://github.com/mayurkubavat/svlang/issues/1) |
 
-The cause is in svlang (266a4ed), which converts SystemVerilog for the fork. The fork's CLI passes on the resulting verdict.
+All three come from svlang, which converts SystemVerilog for the fork. Its source describes late reporting as intended. But once an outcome is certain, a later `disable iff` should not change it. The example above shows this bug, and no greater depth reveals the violation.
+
+As of December 23, 2026, it occurs in the pinned v0.9.0 (266a4ed), the latest release v0.10.5 and `main` at 89678ea.
 
 ### How to avoid it
 
@@ -77,9 +79,15 @@ In replay we compare the time and number of all failures that the simulator repo
 
 ## How the fork's differences are handled
 
-For the fork, expectations follow the rule that it decides at the end of the longest attempt. They differ from the standard in 42 of the 196 designs, where 34 assertion failures and six cover hits disappear. `summary.json` records the 42 as `late_fork_results`.
+For the fork, expectations follow the rule that it decides at the end of the longest attempt. They differ from the standard in 42 of the 196 designs. `summary.json` records the 42 as `late_fork_results`. This table compares the first failure or hit of each assertion and cover.
 
-This suite will fail once svlang is fixed. Then remove the special case from `view` in [run.py](../run.py).
+| Difference | Assertion failures | Cover hits |
+|---|---:|---:|
+| Reported late | 43 | 50 |
+| Not reported because the depth is too short | 27 | 3 |
+| Lost to `disable iff` (the bug) | 7 | 3 |
+
+This suite will fail once the fork moves to an svlang version with the fix. If that version still reports late, change `late_outcomes` in [property_model.py](../property_model.py) to check `disable iff` only up to the sample where the outcome is certain. If it no longer reports late, remove the special case from `view` in [run.py](../run.py).
 
 ## Faults that the other suites miss
 

@@ -63,7 +63,7 @@ PY
 | [途中で矛盾する仮定](docs/prefix.ja.md) | `./check.sh --prefix` | 全体が INCONSISTENT でも合法な区間での反例を再生する。今の参照モデルでは、仮定がサンプル番号と当該入力だけで決まる。直前の入力や状態に依存する制約を加えるときは、次の観測が可能かを状態ごとに調べる |
 | [多ビット](docs/vectors.ja.md) | `./check.sh --vectors-both` | 両方式の証拠を要求する。`--vectors` は多ビット対応前の独自版にだけ使う |
 | [演算子](docs/operators.ja.md) | `./check.sh --operators` | 期待値は[評価器](expressions.py)で計算し、ツールの出力に合わせて直さない。独自版が演算子に対応したら `NATIVE_UNSUPPORTED` から外す。乱数の式を変えると[単体試験](test_expressions.py)のハッシュも変わる |
-| [assert の書き方](docs/properties.ja.md) | `./check.sh --properties` | 期待値は [property_model.py](property_model.py) で計算する。フォークだけは、最後まで待って判定する既知の不具合を `run.view` で扱う。書き方を追加したら `python3 properties.py` で波形を選び直す |
+| [assert の書き方](docs/properties.ja.md) | `./check.sh --properties` | 期待値は [property_model.py](property_model.py) で計算する。フォークだけは、最後まで待って判定する svlang の設計と、その間の `disable iff` で違反が消える[不具合](https://github.com/mayurkubavat/svlang/issues/1)を `run.view` で扱う。書き方を追加したら `python3 properties.py` で波形を選び直す |
 | [状態機械の生成](docs/machines.ja.md) | `python3 sweep.py --stop 8 --out runs/machines` | 3つの実行ファイルが必要。16か所を1つずつ反転するときは生成と集計の両方に `--all-flips` を付ける。長い検査は `--start` と `--stop` で分割する。完走前の集計は部分結果 |
 | [階層ラベル](docs/hierarchy.ja.md) | `python3 hierarchy.py --out runs/hierarchy-01` | 独自版には判定と証拠を要求する。フォークの CLI はこのラベルを拒否するので、シェルの証拠は別に検算する。同名のアサーションを末尾の名前だけで比較しない |
 | [時間予算](docs/budget.ja.md) | `./check.sh --budget` | 0.3 案の範囲なので 0.2 の判定とは別に数える。未決着の件数は計算機の速さで変わるため比べず、報告の内容を1件ずつ検査する。経過時間を測る `hard-*` は、ほかの実行が終わってから始める。保存結果は `python3 budget.py --audit DIR` で再検査する |
