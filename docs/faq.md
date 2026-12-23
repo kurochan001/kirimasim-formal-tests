@@ -35,7 +35,7 @@ Local runs use your binaries without switching to the revisions in [versions.jso
 |---|---|
 | Compare counts with these documents or CI | The pins in [versions.json](../versions.json) |
 | Try new checker features | Each repository's `main`. Read [how it differs from the pin](related-repositories.md#pinned-and-latest-revisions) first. |
-| Move a pin | Pass all ten suites and CI with the new revision, then update `versions.json` and the [results](results.md) |
+| Move a pin | Pass every standard suite and CI with the new revision, then update `versions.json` and the [results](results.md) |
 
 ### What if the output directory already exists?
 
@@ -85,6 +85,10 @@ Check the report directories and logs for both CLIs. The code alone is ambiguous
 ### Why keep a counterexample after the assumptions conflict?
 
 In [`prefix_stop3`](prefix.md), the violation is established at sample 2. The assumptions become impossible at sample 3. At depth 4 the overall verdict is `INCONSISTENT`, but the inputs through sample 2 are legal. The runner replays this counterexample too.
+
+### Can I use a result that timed out?
+
+You can use any counterexample or cover hit it found. `FAILED` remains valid with its counterexample even if other goals timed out. Open goals stay `INCONCLUSIVE`. With `--details` the native checker records the samples it finished in `checked_samples` and why it stopped in `reason`. The [time budget suite](budget.md) shows a deliberate timeout.
 
 ## Counterexamples and replay
 

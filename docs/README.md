@@ -22,6 +22,7 @@ Start with [your first counterexample](getting-started.md). Fill in three rows f
 | [FIFO](fifo.md) · [Bus](bus.md) · [Read bursts](burst.md) | Check data order, independent acceptance and response timing |
 | [Reset](reset.md) · [Depth limit](bounds.md) · [Conflicting assumptions](prefix.md) | Find the first and last observable samples and a counterexample on a legal prefix |
 | [Vectors](vectors.md) · [State machines](machines.md) · [Hierarchical labels](hierarchy.md) | Check bit widths, transitions and properties with identical local names |
+| [Time budgets](budget.md) | Decide what remains trustworthy after a timeout |
 | [Induction](induction.md) · [IC3](ic3.md) · [Vacuity](vacuity.md) | Try optional experiments with unbounded proofs and the reachability of their premises |
 
 ## Browse the diagrams
@@ -42,6 +43,7 @@ Select a diagram on its page to open the SVG on its own.
 | [Faults in sign, index, partial update and carry](vectors.md#signedness-ranges-partial-writes-and-width-limits) | Vectors |
 | [How each tool names repeated labels](hierarchy.md#limits-of-the-pinned-tools) | Hierarchical labels |
 | [A wrong transition with unchanged arrival times](machines.md#matching-first-visits-can-hide-a-bad-transition) | State machines |
+| [Evidence and open samples after a timeout](budget.md#a-known-answer-that-takes-too-long-to-find) | Time budgets |
 | [A spurious induction failure and a real bug](induction.md#one-step-versus-two) | Induction |
 | [Proof evidence and the trusted conversion](ic3.md#relationship-to-bounded-checks) | IC3 |
 | [A one-entry FIFO whose premise never holds](vacuity.md#results-on-december-16-2026) | Vacuity |

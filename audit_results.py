@@ -11,19 +11,6 @@ import run
 from evidence import check, unique_keys
 
 
-def audit_replay(parent, top, flags, goal, frames):
-    bench = run.testbench(top, frames)
-    for name, config in (("mutant", flags), ("control", run.control_flags(flags))):
-        where = parent / name
-        content = run.source_for(top, config)
-        check((where / "dut.sv").read_text() == content, f"wrong {name} RTL")
-        check((where / "tb.sv").read_text() == bench, f"wrong {name} testbench")
-        log = (where / "sim.log").read_text()
-        finish = f"kirimasim: info: finish at {len(frames) * 10} ns"
-        check(finish in log.splitlines(), f"incomplete {name} log")
-        run.check_replay(where, log, content, top, frames, goal, flags, mutant=name == "mutant")
-
-
 def audit(suite, path, depths=None, *, summary_only=False):
     data = json.loads((path / "summary.json").read_text(), object_pairs_hook=unique_keys)
     totals = regression.verify_matrix(suite, path, data, depths)
@@ -43,7 +30,7 @@ def audit(suite, path, depths=None, *, summary_only=False):
             # The expected status and all samples were recomputed by verify_matrix.
             traces = run.inspect(folder, backend, top, flags, depth, row["expected"], row["hits"])
             for key, dest in run.replay_cases(folder, top, flags, traces):
-                audit_replay(dest, top, flags, key, traces[key])
+                run.audit_replay(dest, top, flags, key, traces[key])
         except (OSError, ValueError, TypeError, KeyError, IndexError) as exc:
             raise ValueError(f"{folder}: {exc}") from exc
     return totals

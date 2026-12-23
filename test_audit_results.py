@@ -37,7 +37,7 @@ class ReplayArchive(unittest.TestCase):
             (where / "trace.vcd").write_text(wave)
 
     def test_tampered_inputs_diagnostics_and_waves(self):
-        audit_results.audit_replay(*self.args)
+        run.audit_replay(*self.args)
         for file, old, new in [
             ("mutant/dut.sv", "LOSE_HOLD", "OTHER"),
             ("control/dut.sv", "module counter2", "module other"),
@@ -53,7 +53,7 @@ class ReplayArchive(unittest.TestCase):
             saved = path.read_text()
             path.write_text(saved.replace(old, new))
             with self.subTest(file=file, new=new), self.assertRaises(ValueError):
-                audit_results.audit_replay(*self.args)
+                run.audit_replay(*self.args)
             path.write_text(saved)
 
     def test_missing_files_return_nonzero(self):

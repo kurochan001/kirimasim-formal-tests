@@ -38,10 +38,10 @@ CI が合格の根拠にするのは固定版だけです。次の表は2026年1
 | リポジトリ | 固定版 | 確認した `main` | 主な差 |
 |---|---|---|---|
 | kirimasim-formal | [97fcdeb](https://github.com/kurochan001/kirimasim-formal/commit/97fcdeb53dc7933edd69deaecd348a6d5db38ddb) | [5cca453](https://github.com/kurochan001/kirimasim-formal/commit/5cca453) | 上流 v0.2.1 の取り込みと CI の追加。追加 CLI のソースは同じ |
-| kirimasim-formal-native | [2d85e59](https://github.com/kurochan001/kirimasim-formal-native/commit/2d85e596ca637f499e7e535cded0478d2c674e9c) | [2c1c9da](https://github.com/kurochan001/kirimasim-formal-native/commit/2c1c9da) | 不変条件を探す試験機能 `--find-invariant` |
+| kirimasim-formal-native | [2d85e59](https://github.com/kurochan001/kirimasim-formal-native/commit/2d85e596ca637f499e7e535cded0478d2c674e9c) | [b84a941](https://github.com/kurochan001/kirimasim-formal-native/commit/b84a941) | 不変条件を探す試験機能 `--find-invariant`。k 帰納法と不変条件の探索で、仮定が後で矛盾する場合の扱いを追加 |
 | kirimasim | [2772e55](https://github.com/kurochan001/kirimasim/commit/2772e55f59805d366c3e7621301860683f3605ea)（0.6.1 の後） | [a178610](https://github.com/kurochan001/kirimasim/commit/a178610)（0.7.1 の後） | 0.6.2、0.7.0、0.7.1 のリリースを含む |
 
-最新に近い組み合わせで通常回帰を実行した記録は[別の版での照合](results.ja.md#別の版での照合)にあります。固定版を上げるときは、CI の全10試験群を通してから採用します。
+最新に近い組み合わせで通常回帰を実行した記録は[別の版での照合](results.ja.md#別の版での照合)にあります。固定版を上げるときは、CI の全試験群を通してから採用します。
 
 ### 同じフォークにある2つの入口
 

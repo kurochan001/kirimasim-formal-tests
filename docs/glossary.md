@@ -68,6 +68,7 @@ The verdict follows the order below. For example, a design with a counterexample
 | Counterexample | Witness for a failed assertion. We validate each checker's sequence independently. |
 | VCD (Value Change Dump) | Waveform file recording values and times. The fork writes `work/*.vcd` and simulation separately produces `trace.vcd`. |
 | `trace` | The native checker's inputs and states per property in `report.json`. IC3 uses a separate bit-level trace format. |
+| `reason` and `checked_samples` | Why a native result ended and how many samples it finished. Written with `--details` or a time limit. See [timeouts](budget.md). |
 | Two-state and four-state | Bounded checks use 0 and 1. Four-state simulation also represents X (unknown) and Z (high impedance). See [initial values](reset.md). |
 | Mutant and control | A deliberately altered circuit and the original used for comparison. |
 | Replay pair (`replay_pairs`) | Two simulations applying the same counterexample inputs to the mutant and control. |

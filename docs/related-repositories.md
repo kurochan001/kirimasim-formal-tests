@@ -38,10 +38,10 @@ CI results count only for the pinned revisions. This table compares them with ea
 | Repository | Pinned | `main` | Main difference |
 |---|---|---|---|
 | kirimasim-formal | [97fcdeb](https://github.com/kurochan001/kirimasim-formal/commit/97fcdeb53dc7933edd69deaecd348a6d5db38ddb) | [5cca453](https://github.com/kurochan001/kirimasim-formal/commit/5cca453) | Merges upstream v0.2.1 and adds CI. The added CLI source is unchanged. |
-| kirimasim-formal-native | [2d85e59](https://github.com/kurochan001/kirimasim-formal-native/commit/2d85e596ca637f499e7e535cded0478d2c674e9c) | [2c1c9da](https://github.com/kurochan001/kirimasim-formal-native/commit/2c1c9da) | Adds experimental invariant search with `--find-invariant` |
+| kirimasim-formal-native | [2d85e59](https://github.com/kurochan001/kirimasim-formal-native/commit/2d85e596ca637f499e7e535cded0478d2c674e9c) | [b84a941](https://github.com/kurochan001/kirimasim-formal-native/commit/b84a941) | Adds experimental invariant search with `--find-invariant`. Both k-induction and invariant search now handle assumptions that conflict later. |
 | kirimasim | [2772e55](https://github.com/kurochan001/kirimasim/commit/2772e55f59805d366c3e7621301860683f3605ea), after 0.6.1 | [a178610](https://github.com/kurochan001/kirimasim/commit/a178610), after 0.7.1 | Includes releases 0.6.2, 0.7.0 and 0.7.1 |
 
-See [comparison builds](results.md#comparison-builds) for a standard regression with newer revisions. Before moving a pin, all ten suites must pass in CI.
+See [comparison builds](results.md#comparison-builds) for a standard regression with newer revisions. Before moving a pin, every standard suite must pass in CI.
 
 ### Two entry points in the fork
 

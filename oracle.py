@@ -6,6 +6,7 @@ import burst_model
 import fifo_model
 import lite_model
 import machines
+import pigeon_model
 
 
 CASES = {
@@ -80,7 +81,8 @@ WIDTHS = {"add2": {"a": 2, "b": 2, "sum": 2},
           "counter2": {"count": 2}, "occupancy": {"used": 2},
           "packed_fsm": {"q": 2}, "sign_extend": {"d": 2, "q": 3},
           "patch4": {"d": 2, "q": 4}, "asc2": {"d": 2, "q": 2},
-          "wide65": {"q": 65}}
+          "wide65": {"q": 65},
+          "pigeons": {"seat": pigeon_model.PIGEONS * pigeon_model.HOLES}}
 
 
 def width(top, field):
@@ -105,6 +107,7 @@ INPUTS = {
     "guard": ("rst_n", "sel"),
     "lite": lite_model.INPUTS,
     "burst": burst_model.INPUTS,
+    "pigeons": pigeon_model.INPUTS,
     "prefix": ("rst_n", "d"),
     "timer": ("rst_n",),
     "boot": ("rst_n", "en", "d"),
@@ -127,6 +130,7 @@ OUTPUTS = {
     "guard": ("hi", "lo"),
     "lite": lite_model.State._fields,
     "burst": burst_model.State._fields,
+    "pigeons": pigeon_model.State._fields,
     "prefix": ("first", "second", "third", "q"),
     "timer": tuple(f"q{i}" for i in range(8)),
     "boot": ("q", "valid"),
@@ -148,6 +152,7 @@ ASSERTS = {
     "guard": ("ap_safe",),
     "lite": lite_model.ASSERTS,
     "burst": burst_model.ASSERTS,
+    "pigeons": pigeon_model.ASSERTS,
     "prefix": ("ap_reset", "ap_data"),
     "timer": ("ap_reset", "ap_last"),
     "boot": ("ap_q", "ap_valid", "ap_load", "ap_hold"),
@@ -171,6 +176,7 @@ COVERS = {
     "guard": (),
     "lite": lite_model.COVERS,
     "burst": burst_model.COVERS,
+    "pigeons": pigeon_model.COVERS,
     "prefix": ("cp_initial", "cp_start", "cp_data", "cp_end"),
     "timer": ("cp_before", "cp_last"),
     "boot": ("cp_00", "cp_01", "cp_10", "cp_11", "cp_rereset"),
@@ -234,6 +240,8 @@ def step(top, flags, t, inputs, state):
         return lite_model.step(flags, inputs, state)
     if top == "burst":
         return burst_model.step(flags, inputs, state)
+    if top == "pigeons":
+        return pigeon_model.step(flags, inputs, state)
     if top == "prefix":
         r, d = inputs
         return 1, int(t >= 1), int(t >= 2), (d ^ ("INVERT_DATA" in flags)) if r else 0
@@ -327,6 +335,8 @@ def violations(top, inputs, state, new, flags=()):
         return lite_model.violations(flags, inputs, state, new)
     if top == "burst":
         return burst_model.violations(flags, inputs, state, new)
+    if top == "pigeons":
+        return pigeon_model.violations(inputs, state, new)
     if top == "prefix":
         if not inputs[0]:
             return {"ap_reset"} if new[-1] else set()
@@ -421,6 +431,9 @@ def covers(top, t, inputs, state, flags=()):
         return
     if top == "burst":
         yield from burst_model.covers(flags, t, inputs, state)
+        return
+    if top == "pigeons":
+        yield from pigeon_model.covers(inputs, state)
         return
     if top == "prefix":
         if not t and not inputs[0]:
@@ -553,7 +566,7 @@ def reference_depths(top, flags, depths):
         states = {(0,) * len(OUTPUTS[top])}
     else:
         states = set(assignments(OUTPUTS[top]))
-    stimuli = tuple(assignments(INPUTS[top]))
+    stimuli = pigeon_model.STIMULI if top == "pigeons" else tuple(assignments(INPUTS[top]))
     goals = assertions(top, flags)
     first = {}
     pending = set()

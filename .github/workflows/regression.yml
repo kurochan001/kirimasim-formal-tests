@@ -109,7 +109,9 @@ jobs:
                       continue
                   if row["passed"]:
                       continue
-                  base = summary.parent / f"{row['case']}-d{row['depth']}" / row["backend"]
+                  # The budget suite groups its runs by mode and source suite.
+                  parent = summary.parent.joinpath(*(row[key] for key in ("mode", "suite") if key in row))
+                  base = parent / f"{row['case']}-d{row['depth']}" / row["backend"]
                   print(base, row["error"])
                   for path in [base.with_suffix(".log"), base / "report.json", *base.rglob("sim.log")]:
                       if path.is_file():

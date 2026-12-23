@@ -47,7 +47,7 @@ PY
 
 拡張回帰では、上記のコマンドを `./check.sh --extended "$out"` に変えます。初期版を含む120実行、証拠164件、再生36組を見込みます。`./check.sh --self-test` は単体試験、`python3 run.py --extended --plan` は期待値の表示だけを行います。いずれも両検証器の実行ファイルは不要です。
 
-[CI](.github/workflows/regression.yml) はプルリクエストで単体試験を行います。対象ファイルの main へのプッシュと手動実行では、さらに両検証器とシミュレータをビルドし、通常の10試験群を実行して JUnit のある8試験群を再検査します。[21831dc の実行](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51206816583)では単体試験115件と全10試験群が合格しました。
+[CI](.github/workflows/regression.yml) はプルリクエストで単体試験を行います。対象ファイルの main へのプッシュと手動実行では、さらに両検証器とシミュレータをビルドし、通常の11試験群を実行して JUnit のある8試験群を再検査します。[21831dc の実行](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51206816583)では単体試験115件と全10試験群が合格しました。
 
 ### 通常回帰の試験群
 
@@ -64,6 +64,7 @@ PY
 | [多ビット](docs/vectors.ja.md) | `./check.sh --vectors-both` | 両方式の証拠を要求する。`--vectors` は多ビット対応前の独自版にだけ使う |
 | [状態機械の生成](docs/machines.ja.md) | `python3 sweep.py --stop 8 --out runs/machines` | 3つの実行ファイルが必要。16か所を1つずつ反転するときは生成と集計の両方に `--all-flips` を付ける。長い検査は `--start` と `--stop` で分割する。完走前の集計は部分結果 |
 | [階層ラベル](docs/hierarchy.ja.md) | `python3 hierarchy.py --out runs/hierarchy-01` | 独自版には判定と証拠を要求する。フォークの CLI はこのラベルを拒否するので、シェルの証拠は別に検算する。同名のアサーションを末尾の名前だけで比較しない |
+| [時間予算](docs/budget.ja.md) | `./check.sh --budget` | 0.3 案の範囲なので 0.2 の判定とは別に数える。未決着の件数は計算機の速さで変わるため比べず、報告の内容を1件ずつ検査する。経過時間を測る `hard-*` は、ほかの実行が終わってから始める。保存結果は `python3 budget.py --audit DIR` で再検査する |
 
 ### 外部検査器を使う任意の実験
 

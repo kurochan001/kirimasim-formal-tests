@@ -99,7 +99,7 @@ export KIRIMASIM="$PWD/../kirimasim/build/src/driver/kirimasim"
 | `./check.sh --bounds` | [深さ上限で初めて違反が見えるカウンターの2条件](docs/bounds.ja.md) | 254・255・256 | 12実行 | 12件 | 2組 |
 | `./check.sh --prefix` | [途中で仮定が矛盾する場合を含む6条件](docs/prefix.ja.md) | 2・3・4・5 | 48実行 | 132件 | 12組 |
 
-通常回帰では上の `--extended` から `--prefix` までの7試験群に、次の3試験群を加えます。
+通常回帰では上の `--extended` から `--prefix` までの7試験群に、次の4試験群を加えます。
 
 ### 検証器ごとの対応範囲を調べる
 
@@ -108,6 +108,7 @@ export KIRIMASIM="$PWD/../kirimasim/build/src/driver/kirimasim"
 | [多ビット](docs/vectors.ja.md) · `--vectors-both` | 加算器、カウンター、FIFO の占有数、符号拡張、添字の方向、部分更新、65ビットの桁上がり。両方式で各100件を有界検査し、合計で証拠538件、再生68組を確認します。 |
 | [状態機械](docs/machines.ja.md) | 同じ遷移表を2ビットのレジスタと1ビットのレジスタ2本で表し、各状態への最短距離と1ビットの故障を調べます。CI は8表を使います。 |
 | [階層ラベル](docs/hierarchy.ja.md) | 独自版と上流シェルで、子回路の同名ラベルをインスタンスごとに検査します。フォークの CLI は階層ラベルに未対応です。 |
+| [時間予算](docs/budget.ja.md) · `--budget` | 独自版が時間切れになっても、見つけた証拠を残し、未確認の範囲を「違反なし」と報告しないこと。876件を検査し、共通の有界判定とは分けて数えます。 |
 
 多ビット試験の FIFO は、満杯時の同時要求で1件入れ替えます。データ試験では同じ条件で読み出しだけを受け付けます。[2つの FIFO の違い](docs/fifo.ja.md#受付と保持の規則)を図で確認できます。
 
@@ -117,7 +118,7 @@ export KIRIMASIM="$PWD/../kirimasim/build/src/driver/kirimasim"
 |---|---|---|---|---|
 | 1ビットと packed の多ビットの有界検査 | 対応 | 対応 | 対応 | 通常回帰で両方式の判定を照合 |
 | 子回路の同名ラベル | 未対応 | 対応 | 対応 | 通常回帰で独自版の判定と上流シェルの証拠を検査 |
-| 時間予算の指定 | 未対応 | 対応 | 対応 | なし |
+| 時間予算の指定 | 未対応 | 対応 | 対応 | 通常回帰で独自版の[時間切れの報告](docs/budget.ja.md)を検査 |
 | k 帰納法 | 未対応 | 対応 | 試験機能 | 任意の実験で上流シェルの証明書を外部検査 |
 | IC3 による証明 | 未対応 | 対応 | 未対応 | 同上 |
 
@@ -135,7 +136,7 @@ export KIRIMASIM="$PWD/../kirimasim/build/src/driver/kirimasim"
 
 [Formal regression](https://github.com/kurochan001/kirimasim-formal-tests/actions/workflows/regression.yml) は、きっかけによって実行する範囲が変わります。
 
-| きっかけ | 単体試験 | ビルドと通常の10試験群 | 保存結果の再検査 |
+| きっかけ | 単体試験 | ビルドと通常の11試験群 | 保存結果の再検査 |
 |---|---|---|---|
 | プルリクエスト | 実行 | なし | なし |
 | 下記の対象ファイルを変えた `main` へのプッシュ | 実行 | 実行 | JUnit がある8試験群 |

@@ -66,7 +66,7 @@ def checked_frames(top, flags, rows, n):
     return frames
 
 
-def inspect(folder, backend, top, flags, depth, status, first):
+def inspect(folder, backend, top, flags, depth, status, first, unresolved=()):
     result = json.loads((folder / "report.json").read_text(), object_pairs_hook=unique_keys)
     check(type(result["depth"]) is int and
           (result["schema"], result["backend"], result["top"], result["depth"], result["status"])
@@ -98,7 +98,7 @@ def inspect(folder, backend, top, flags, depth, status, first):
                   "bad result or sample for " + key)
             traces[key] = witness(folder, backend, p, top, flags, result.get("signals"))
         else:
-            expected = "INCONCLUSIVE" if status == "INCONSISTENT" else (
+            expected = "INCONCLUSIVE" if status == "INCONSISTENT" or key in unresolved else (
                 ("NOT_REACHED" if backend == "native" else "INCONCLUSIVE") if cover else "BOUNDED_SAFE")
             check(p["status"] == expected and not {"sample", "trace", "vcd"}.intersection(p),
                   "unexpected result for " + key)
@@ -153,7 +153,10 @@ def testbench(top, frames):
             tb.append(f"force dut.{sig} = {bit_width(top, sig)}'d{value};")
         tb.extend(f"release dut.{sig};" for sig in OUTPUTS[top])
     for row in frames:
-        tb.extend(f"{sig} = {val};" for sig, val in zip(inputs, row))
+        for sig, val in zip(inputs, row):
+            size = bit_width(top, sig)
+            # An unsized decimal literal is limited to 32 bits.
+            tb.append(f"{sig} = {val};" if size <= 32 else f"{sig} = {size}'h{val:x};")
         tb.append("#5; clk = 1; #5; clk = 0;")
     tb.extend(["$finish;", "end", "endmodule"])
     return "\n".join(tb) + "\n"
@@ -182,6 +185,19 @@ def replay(sim, parent, source, top, frames, goal, flags=()):
         (where/"sim.log").write_text(res.stdout+res.stderr)
         check(res.returncode == code, "simulator status in "+str(where))
         check_replay(where, res.stderr, content, top, frames, goal, flags, mutant=bool(code))
+
+
+def audit_replay(parent, top, flags, goal, frames):
+    bench = testbench(top, frames)
+    for name, config in (("mutant", flags), ("control", control_flags(flags))):
+        where = parent / name
+        content = source_for(top, config)
+        check((where / "dut.sv").read_text() == content, f"wrong {name} RTL")
+        check((where / "tb.sv").read_text() == bench, f"wrong {name} testbench")
+        log = (where / "sim.log").read_text()
+        finish = f"kirimasim: info: finish at {len(frames) * 10} ns"
+        check(finish in log.splitlines(), f"incomplete {name} log")
+        check_replay(where, log, content, top, frames, goal, flags, mutant=name == "mutant")
 
 
 def replay_cases(folder, top, flags, traces):

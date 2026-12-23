@@ -35,7 +35,7 @@ done
 |---|---|
 | 資料や CI の件数と比べる | [versions.json](../versions.json) の固定版 |
 | 検証器の新しい機能を試す | 各リポジトリの `main`。[固定版との差](related-repositories.ja.md#固定版と最新版の差)を先に確認する |
-| 固定版を上げる | 新しい版で全10試験群と CI を通し、`versions.json` と[実測記録](results.ja.md)を更新する |
+| 固定版を上げる | 新しい版で通常回帰の全試験群と CI を通し、`versions.json` と[実測記録](results.ja.md)を更新する |
 
 ### 出力先が既にあると言われます。どうすればよいですか？
 
@@ -85,6 +85,10 @@ python3 audit_results.py extended "$out" --depths 3..4
 ### 仮定が矛盾したのに、なぜ反例が残るのですか？
 
 [`prefix_stop3`](prefix.ja.md) ではサンプル2の違反が確定してから、サンプル3で仮定を満たせなくなります。深さ4の全体判定は `INCONSISTENT` でも、サンプル2までの入力は合法です。この反例も再生します。
+
+### 時間切れになった結果は使えますか？
+
+見つけた反例と到達例は使えます。`FAILED` は、ほかの項目が時間切れでも反例が残っていれば有効です。未決着の項目は `INCONCLUSIVE` で、独自版に `--details` を付けると、`checked_samples` に調べ終えたサンプル数、`reason` に止まった理由が残ります。[時間予算の試験](budget.ja.md)に、わざと時間切れにした例と図があります。
 
 ## 反例と再生
 

@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640" role="img" aria-labelledby="title desc" lang="en"
+     font-family="Helvetica Neue, Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" font-size="18" fill="#19334a">
+  <title id="title">Evidence and checked samples kept after a timeout</title>
+  <desc id="desc">pigeons_busy at depth 5. A query limit stops only ap_fit at sample 3 while the other three goals finish. A total limit stops every search at sample 3. Both keep the violation and the cover hit at sample 2.</desc>
+  <style>
+    .bold { font-weight: 700; font-size: 21px }
+    .strong { font-weight: 700 }
+    .small { font-size: 16px; fill: #435b70 }
+    .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace }
+    .white { fill: #fff }
+    .teal { fill: #00695e }
+    .blue { fill: #214fb4 }
+    .orange { fill: #874600 }
+    .line { fill: none; stroke: #425f78; stroke-width: 2.5; stroke-linejoin: round }
+  </style>
+  <rect width="960" height="640" rx="16" fill="#f5f8fc"/>
+  <rect x="16" y="16" width="928" height="246" rx="12" fill="#fff"/>
+  <text x="32" y="48" class="strong">Query limit, 500 ms</text>
+  <text x="167" y="78" class="strong" text-anchor="middle">0</text>
+  <text x="245" y="78" class="strong" text-anchor="middle">1</text>
+  <text x="323" y="78" class="strong" text-anchor="middle">2</text>
+  <text x="401" y="78" class="strong" text-anchor="middle">3</text>
+  <text x="479" y="78" class="strong" text-anchor="middle">4</text>
+  <text x="32" y="78" class="small">Sample</text>
+  <text x="610" y="78" class="small mono" text-anchor="middle">checked_samples</text>
+  <text x="812" y="78" class="small mono" text-anchor="middle">reason</text>
+  <text x="32" y="115" class="mono" font-size="17">ap_reset</text>
+  <rect x="131" y="92" width="72" height="34" rx="7" fill="#dff5ef" stroke="#55a89c" stroke-width="1.5"/>
+  <text x="167" y="115" class="teal" text-anchor="middle" font-size="16">Clear</text>
+  <rect x="209" y="92" width="72" height="34" rx="7" fill="#dff5ef" stroke="#55a89c" stroke-width="1.5"/>
+  <text x="245" y="115" class="teal" text-anchor="middle" font-size="16">Clear</text>
+  <rect x="287" y="92" width="72" height="34" rx="7" fill="#dff5ef" stroke="#55a89c" stroke-width="1.5"/>
+  <text x="323" y="115" class="teal" text-anchor="middle" font-size="16">Clear</text>
+  <rect x="365" y="92" width="72" height="34" rx="7" fill="#dff5ef" stroke="#55a89c" stroke-width="1.5"/>
+  <text x="401" y="115" class="teal" text-anchor="middle" font-size="16">Clear</text>
+  <rect x="443" y="92" width="72" height="34" rx="7" fill="#dff5ef" stroke="#55a89c" stroke-width="1.5"/>
+  <text x="479" y="115" class="teal" text-anchor="middle" font-size="16">Clear</text>
+  <text x="610" y="115" class="strong" text-anchor="middle">5</text>
+  <text x="812" y="115" class="mono" text-anchor="middle" font-size="17">bound_exhausted</text>
+  <text x="32" y="156" class="mono" font-size="17">ap_busy</text>
+  <rect x="131" y="133" width="72" height="34" rx="7" fill="#dff5ef" stroke="#55a89c" stroke-width="1.5"/>
+  <text x="167" y="156" class="teal" text-anchor="middle" font-size="16">Clear</text>
+  <rect x="209" y="133" width="72" height="34" rx="7" fill="#dff5ef" stroke="#55a89c" stroke-width="1.5"/>
+  <text x="245" y="156" class="teal" text-anchor="middle" font-size="16">Clear</text>
+  <rect x="287" y="133" width="72" height="34" rx="7" fill="#fff0d9" stroke="#d29b49" stroke-width="1.5"/>
+  <text x="323" y="156" class="strong orange" text-anchor="middle" font-size="16">Fails</text>
+  <text x="610" y="156" class="strong" text-anchor="middle">3</text>
+  <text x="812" y="156" class="mono" text-anchor="middle" font-size="17">witness</text>
+  <text x="32" y="197" class="mono" font-size="17">cp_busy</text>
+  <rect x="131" y="174" width="72" height="34" rx="7" fill="#dff5ef" stroke="#55a89c" stroke-width="1.5"/>
+  <text x="167" y="197" class="teal" text-anchor="middle" font-size="16">Clear</text>
+  <rect x="209" y="174" width="72" height="34" rx="7" fill="#dff5ef" stroke="#55a89c" stroke-width="1.5"/>
+  <text x="245" y="197" class="teal" text-anchor="middle" font-size="16">Clear</text>
+  <rect x="287" y="174" width="72" height="34" rx="7" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="323" y="197" class="strong blue" text-anchor="middle" font-size="16">Hit</text>
+  <text x="610" y="197" class="strong" text-anchor="middle">3</text>
+  <text x="812" y="197" class="mono" text-anchor="middle" font-size="17">witness</text>
+  <text x="32" y="238" class="mono" font-size="17">ap_fit</text>
+  <rect x="131" y="215" width="72" height="34" rx="7" fill="#dff5ef" stroke="#55a89c" stroke-width="1.5"/>
+  <text x="167" y="238" class="teal" text-anchor="middle" font-size="16">Clear</text>
+  <rect x="209" y="215" width="72" height="34" rx="7" fill="#dff5ef" stroke="#55a89c" stroke-width="1.5"/>
+  <text x="245" y="238" class="teal" text-anchor="middle" font-size="16">Clear</text>
+  <rect x="287" y="215" width="72" height="34" rx="7" fill="#dff5ef" stroke="#55a89c" stroke-width="1.5"/>
+  <text x="323" y="238" class="teal" text-anchor="middle" font-size="16">Clear</text>
+  <rect x="365" y="215" width="72" height="34" rx="7" fill="#16354f"/>
+  <text x="401" y="238" class="white" text-anchor="middle" font-size="15">Timeout</text>
+  <rect x="443" y="215" width="72" height="34" rx="7" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="479" y="238" class="small" text-anchor="middle" style="font-size:15px">Open</text>
+  <text x="610" y="238" class="strong" text-anchor="middle">3</text>
+  <text x="812" y="238" class="mono blue" text-anchor="middle" font-size="17">query_timeout</text>
+  <rect x="16" y="278" width="928" height="246" rx="12" fill="#fff"/>
+  <text x="32" y="310" class="strong">Total limit, 2 s</text>
+  <text x="167" y="340" class="strong" text-anchor="middle">0</text>
+  <text x="245" y="340" class="strong" text-anchor="middle">1</text>
+  <text x="323" y="340" class="strong" text-anchor="middle">2</text>
+  <text x="401" y="340" class="strong" text-anchor="middle">3</text>
+  <text x="479" y="340" class="strong" text-anchor="middle">4</text>
+  <text x="32" y="340" class="small">Sample</text>
+  <text x="610" y="340" class="small mono" text-anchor="middle">checked_samples</text>
+  <text x="812" y="340" class="small mono" text-anchor="middle">reason</text>
+  <text x="32" y="377" class="mono" font-size="17">ap_reset</text>
+  <rect x="131" y="354" width="72" height="34" rx="7" fill="#dff5ef" stroke="#55a89c" stroke-width="1.5"/>
+  <text x="167" y="377" class="teal" text-anchor="middle" font-size="16">Clear</text>
+  <rect x="209" y="354" width="72" height="34" rx="7" fill="#dff5ef" stroke="#55a89c" stroke-width="1.5"/>
+  <text x="245" y="377" class="teal" text-anchor="middle" font-size="16">Clear</text>
+  <rect x="287" y="354" width="72" height="34" rx="7" fill="#dff5ef" stroke="#55a89c" stroke-width="1.5"/>
+  <text x="323" y="377" class="teal" text-anchor="middle" font-size="16">Clear</text>
+  <rect x="365" y="354" width="72" height="34" rx="7" fill="#dff5ef" stroke="#55a89c" stroke-width="1.5"/>
+  <text x="401" y="377" class="teal" text-anchor="middle" font-size="16">Clear</text>
+  <rect x="443" y="354" width="72" height="34" rx="7" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="479" y="377" class="small" text-anchor="middle" style="font-size:15px">Open</text>
+  <text x="610" y="377" class="strong" text-anchor="middle">4</text>
+  <text x="812" y="377" class="mono blue" text-anchor="middle" font-size="17">total_timeout</text>
+  <text x="32" y="418" class="mono" font-size="17">ap_busy</text>
+  <rect x="131" y="395" width="72" height="34" rx="7" fill="#dff5ef" stroke="#55a89c" stroke-width="1.5"/>
+  <text x="167" y="418" class="teal" text-anchor="middle" font-size="16">Clear</text>
+  <rect x="209" y="395" width="72" height="34" rx="7" fill="#dff5ef" stroke="#55a89c" stroke-width="1.5"/>
+  <text x="245" y="418" class="teal" text-anchor="middle" font-size="16">Clear</text>
+  <rect x="287" y="395" width="72" height="34" rx="7" fill="#fff0d9" stroke="#d29b49" stroke-width="1.5"/>
+  <text x="323" y="418" class="strong orange" text-anchor="middle" font-size="16">Fails</text>
+  <text x="610" y="418" class="strong" text-anchor="middle">3</text>
+  <text x="812" y="418" class="mono" text-anchor="middle" font-size="17">witness</text>
+  <text x="32" y="459" class="mono" font-size="17">cp_busy</text>
+  <rect x="131" y="436" width="72" height="34" rx="7" fill="#dff5ef" stroke="#55a89c" stroke-width="1.5"/>
+  <text x="167" y="459" class="teal" text-anchor="middle" font-size="16">Clear</text>
+  <rect x="209" y="436" width="72" height="34" rx="7" fill="#dff5ef" stroke="#55a89c" stroke-width="1.5"/>
+  <text x="245" y="459" class="teal" text-anchor="middle" font-size="16">Clear</text>
+  <rect x="287" y="436" width="72" height="34" rx="7" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="323" y="459" class="strong blue" text-anchor="middle" font-size="16">Hit</text>
+  <text x="610" y="459" class="strong" text-anchor="middle">3</text>
+  <text x="812" y="459" class="mono" text-anchor="middle" font-size="17">witness</text>
+  <text x="32" y="500" class="mono" font-size="17">ap_fit</text>
+  <rect x="131" y="477" width="72" height="34" rx="7" fill="#dff5ef" stroke="#55a89c" stroke-width="1.5"/>
+  <text x="167" y="500" class="teal" text-anchor="middle" font-size="16">Clear</text>
+  <rect x="209" y="477" width="72" height="34" rx="7" fill="#dff5ef" stroke="#55a89c" stroke-width="1.5"/>
+  <text x="245" y="500" class="teal" text-anchor="middle" font-size="16">Clear</text>
+  <rect x="287" y="477" width="72" height="34" rx="7" fill="#dff5ef" stroke="#55a89c" stroke-width="1.5"/>
+  <text x="323" y="500" class="teal" text-anchor="middle" font-size="16">Clear</text>
+  <rect x="365" y="477" width="72" height="34" rx="7" fill="#16354f"/>
+  <text x="401" y="500" class="white" text-anchor="middle" font-size="15">Timeout</text>
+  <rect x="443" y="477" width="72" height="34" rx="7" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5" stroke-dasharray="5 4"/>
+  <text x="479" y="500" class="small" text-anchor="middle" style="font-size:15px">Open</text>
+  <text x="610" y="500" class="strong" text-anchor="middle">3</text>
+  <text x="812" y="500" class="mono blue" text-anchor="middle" font-size="17">total_timeout</text>
+  <rect x="16" y="540" width="456" height="84" rx="12" fill="#fff" stroke="#94a9bf" stroke-width="1.5"/>
+  <rect x="488" y="540" width="456" height="84" rx="12" fill="#fff" stroke="#94a9bf" stroke-width="1.5"/>
+  <text x="244" y="573" class="strong orange" text-anchor="middle">Both verdicts are FAILED</text>
+  <text x="244" y="602" class="small" text-anchor="middle">The violation found before the timeout is kept</text>
+  <text x="716" y="573" class="strong blue" text-anchor="middle">ap_fit stays INCONCLUSIVE</text>
+  <text x="716" y="602" class="small" text-anchor="middle">A timeout is never reported as safe</text>
+</svg>

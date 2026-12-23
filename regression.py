@@ -10,6 +10,7 @@ from collections import Counter
 from pathlib import Path
 
 import audit_sweep
+import budget
 import hierarchy
 import run
 import sweep
@@ -26,6 +27,7 @@ SUITES = {
     "vectors-both": ("run.py", "--vectors-both"),
     "machines": ("sweep.py", "--stop", "8"),
     "hierarchy": ("hierarchy.py",),
+    "budget": ("budget.py",),
 }
 
 
@@ -94,6 +96,8 @@ def verify_hierarchy(data):
 
 
 def verify(name, path):
+    if name == "budget":
+        return budget.audit(path)
     if name == "machines":
         counts = audit_sweep.audit([path], 0, 8)["counts"]
         return dict(bounded=counts["tests"], witnesses=counts["witnesses"], replay_pairs=counts["replay_pairs"])
@@ -105,16 +109,17 @@ def verify(name, path):
 
 def markdown(suites):
     lines = ["## Formal regression", "",
-             "| Suite | Result | Bounded | Rejections | Shell probes | Witnesses | Replay pairs |",
-             "|---|---|---:|---:|---:|---:|---:|"]
+             "| Suite | Result | Bounded | Draft 0.3 | Rejections | Shell probes | Witnesses | Replay pairs |",
+             "|---|---|---:|---:|---:|---:|---:|---:|"]
     for name, row in suites.items():
         counts = row.get("verified", {})
         status = "pass" if row["passed"] else "fail"
         values = [str(counts.get(k, "—")) for k in
-                  ("bounded", "rejections", "shell_probes", "witnesses", "replay_pairs")]
+                  ("bounded", "details", "rejections", "shell_probes", "witnesses", "replay_pairs")]
         lines.append("| " + " | ".join([name, status, *values]) + " |")
     lines.extend(["", "Hierarchy results combine native verdicts with separate upstream shell evidence. "
-                  "The InFormal CLI still rejects hierarchical labels."])
+                  "The InFormal CLI still rejects hierarchical labels.", "",
+                  "Draft 0.3 counts reports with search limits and reasons, outside the shared 0.2 verdicts."])
     return "\n".join(lines) + "\n"
 
 

@@ -99,7 +99,7 @@ Replay counts assume `KIRIMASIM` is set. A pair runs the faulty and correct desi
 | `./check.sh --bounds` | [2 for a counter at the depth limit](docs/bounds.md) | 254, 255, 256 | 12 | 12 | 2 |
 | `./check.sh --prefix` | [6 including assumptions that become inconsistent](docs/prefix.md) | 2, 3, 4, 5 | 48 | 132 | 12 |
 
-The standard regression runs the seven suites from `--extended` through `--prefix` and the three below.
+The standard regression runs the seven suites from `--extended` through `--prefix` and the four below.
 
 ### Check feature support
 
@@ -108,6 +108,7 @@ The standard regression runs the seven suites from `--extended` through `--prefi
 | [Vectors](docs/vectors.md) · `--vectors-both` | Addition, counting, FIFO occupancy, sign extension, index direction, partial updates and a 65-bit carry. 100 bounded checks on each checker, with 538 witnesses and 68 replay pairs in total. |
 | [State machines](docs/machines.md) | Compare a two-bit register with two single-bit registers, shortest distances and single-bit faults. CI uses eight tables. |
 | [Hierarchical labels](docs/hierarchy.md) | The native checker and the upstream shell distinguish identical labels in child instances. The fork's CLI lacks hierarchical label support. |
+| [Time budgets](docs/budget.md) · `--budget` | After a timeout, the native checker keeps its evidence and never reports unchecked samples as safe. 876 checks, counted apart from the shared bounded verdicts. |
 
 With simultaneous requests when full, the vector FIFO replaces one item. The FIFO data test accepts only the read. See the [diagram of both FIFOs](docs/fifo.md#acceptance-and-retention).
 
@@ -117,7 +118,7 @@ The [pinned](versions.json) tools support the following features.
 |---|---|---|---|---|
 | Bounded checks on scalars and packed vectors | Yes | Yes | Yes | Standard regression compares both checkers |
 | Identical labels in child instances | No | Yes | Yes | Standard regression checks native verdicts and upstream evidence |
-| Time budget options | No | Yes | Yes | No |
+| Time budget options | No | Yes | Yes | Standard regression checks native [reports after a timeout](docs/budget.md) |
 | k-induction | No | Yes | Experimental | Optional experiment with external checks of upstream certificates |
 | IC3 proofs | No | Yes | No | Same as above |
 
@@ -135,7 +136,7 @@ The [optional induction and IC3 experiment](docs/induction.md) contrasts a one-s
 
 What [Formal regression](https://github.com/kurochan001/kirimasim-formal-tests/actions/workflows/regression.yml) runs depends on the trigger.
 
-| Trigger | Unit tests | Build and ten standard suites | Audit of saved results |
+| Trigger | Unit tests | Build and eleven standard suites | Audit of saved results |
 |---|---|---|---|
 | Pull request | Yes | No | No |
 | Push to `main` that changes a file listed below | Yes | Yes | Eight suites with JUnit reports |
