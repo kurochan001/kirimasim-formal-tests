@@ -23,7 +23,7 @@ SUITES = {
     "reset": ("run.py", "--reset"),
     "bounds": ("run.py", "--bounds"),
     "prefix": ("run.py", "--prefix"),
-    "vectors": ("run.py", "--vectors"),
+    "vectors-both": ("run.py", "--vectors-both"),
     "machines": ("sweep.py", "--stop", "8"),
     "hierarchy": ("hierarchy.py",),
 }
@@ -71,23 +71,26 @@ def verify_matrix(name, path, data, depths=None):
 
 
 def verify_hierarchy(data):
-    expected = {(case, d): run.reference(hierarchy.TOP, flags, d)[1]
-                for case, flags in hierarchy.CASES.items() for d in (2, 3, 5)}
-    codes = {key: code for key, (code, _) in hierarchy.DIAGNOSTICS.items()}
-    check(data["scope"] == "informal.shell/1 only" and data["errors"] == 0
-          and data["probes"] == len(expected), "invalid hierarchy summary")
-    witnesses = pairs = 0
+    expected = {(case, d): run.reference(hierarchy.TOP, flags, d)
+                for case, flags in hierarchy.CASES.items() for d in hierarchy.DEPTHS}
+    probes = len(expected)
+    check(data["scope"] == hierarchy.SCOPE and data["errors"] == 0
+          and data["probes"] == probes, "invalid hierarchy summary")
+    totals = Counter(witnesses=0, replay_pairs=0)
     for row in data["results"]:
-        hits = expected.pop((row["case"], row["depth"]))
-        count = sum(key in run.ASSERTS[hierarchy.TOP] for key in hits)
-        check("error" not in row and row["cli_exit_codes"] == codes and row["shell_hits"] == hits
-              and row["witnesses"] == len(hits) and row["replay_pairs"] == count,
-              "incomplete shell probe")
-        pairs += count
-        witnesses += len(hits)
-    check(not expected and data["witnesses"] == witnesses and data["replay_pairs"] == pairs,
+        status, hits = expected.pop((row["case"], row["depth"]))
+        counts = dict(witnesses=len(hits), replay_pairs=sum(key in run.ASSERTS[hierarchy.TOP] for key in hits))
+        # JSON text also separates true from 1, unlike Python equality.
+        shell = dict(cli_exit_code=hierarchy.REJECTION[0], hits=hits, **counts)
+        native = dict(cli_exit_code=run.RC[status], status=status, hits=hits, **counts)
+        check("error" not in row and all(
+            json.dumps(row[part], sort_keys=True) == json.dumps(value, sort_keys=True)
+            for part, value in (("shell", shell), ("native", native))), "incomplete hierarchy probe")
+        totals.update(counts)
+    check(not expected and data["shell"] == totals and data["native"] == totals,
           "incomplete hierarchy results")
-    return dict(shell_probes=data["probes"], witnesses=witnesses, replay_pairs=pairs)
+    # The same designs run through two independent paths, each with its own evidence.
+    return dict(bounded=probes, shell_probes=probes, **{key: 2 * n for key, n in totals.items()})
 
 
 def verify(name, path):
@@ -110,8 +113,8 @@ def markdown(suites):
         values = [str(counts.get(k, "—")) for k in
                   ("bounded", "rejections", "shell_probes", "witnesses", "replay_pairs")]
         lines.append("| " + " | ".join([name, status, *values]) + " |")
-    lines.extend(["", "The native vector cases check explicit rejection. "
-                  "Hierarchy results cover the upstream shell only."])
+    lines.extend(["", "Hierarchy results combine native verdicts with separate upstream shell evidence. "
+                  "The InFormal CLI still rejects hierarchical labels."])
     return "\n".join(lines) + "\n"
 
 

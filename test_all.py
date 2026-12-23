@@ -11,7 +11,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
+import hierarchy
 import regression
+import run
 
 
 class Aggregate(unittest.TestCase):
@@ -56,7 +58,7 @@ class Aggregate(unittest.TestCase):
             return subprocess.CompletedProcess(cmd, 2 if "--fifo" in cmd else 0)
 
         def verify(name, path):
-            if name == "vectors":
+            if name == "vectors-both":
                 raise ValueError("wrong totals")
             return {}
 
@@ -71,8 +73,44 @@ class Aggregate(unittest.TestCase):
         report = json.loads((self.path / "all/summary.json").read_text())
         self.assertFalse(report["passed"])
         self.assertEqual(report["suites"]["fifo"]["error"], "exit 2")
-        self.assertEqual(report["suites"]["vectors"]["error"], "wrong totals")
+        self.assertEqual(report["suites"]["vectors-both"]["error"], "wrong totals")
         self.assertTrue(report["suites"]["hierarchy"]["passed"])
+
+    def test_suite_names_match_the_audit(self):
+        """CI passes each directory name with a JUnit report to audit_results.py."""
+        for name, (script, *flags) in regression.SUITES.items():
+            if script == "run.py":
+                self.assertEqual(flags, ["--" + name])
+                self.assertTrue(run.matrix(name))
+        self.assertNotIn("vectors", regression.SUITES)
+
+    def test_hierarchy_requires_native_verdicts_and_shell_evidence(self):
+        rows = []
+        for case, flags in hierarchy.CASES.items():
+            for depth in hierarchy.DEPTHS:
+                status, hits = run.reference(hierarchy.TOP, flags, depth)
+                counts = dict(witnesses=len(hits), replay_pairs=sum(".ap_" in key for key in hits))
+                rows.append(dict(case=case, depth=depth, shell=dict(cli_exit_code=3, hits=hits, **counts),
+                                 native=dict(cli_exit_code=run.RC[status], status=status, hits=hits, **counts)))
+        totals = dict(witnesses=32, replay_pairs=8)
+        data = dict(scope=hierarchy.SCOPE, probes=12, errors=0, shell=totals, native=totals, results=rows)
+        data = json.loads(json.dumps(data))
+        self.assertEqual(regression.verify_hierarchy(data),
+                         dict(bounded=12, shell_probes=12, witnesses=64, replay_pairs=16))
+        left = next(i for i, row in enumerate(rows) if (row["case"], row["depth"]) == ("left", 3))
+        moved = {key.replace("left.ap", "right.ap"): t for key, t in rows[left]["native"]["hits"].items()}
+        for part, key, value in [("native", "cli_exit_code", 2), ("native", "cli_exit_code", True),
+                                 ("native", "status", "UNSUPPORTED"), ("native", "hits", moved),
+                                 ("native", "witnesses", 0), ("native", "replay_pairs", 0),
+                                 ("shell", "cli_exit_code", 1), ("shell", "hits", {})]:
+            bad = copy.deepcopy(data)
+            bad["results"][left][part][key] = value
+            with self.subTest(part=part, key=key), self.assertRaises(ValueError):
+                regression.verify_hierarchy(bad)
+        for change in (dict(errors=1), dict(scope="informal.shell/1 only"), dict(results=data["results"][:-1]),
+                       dict(native=dict(totals, witnesses=0))):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                regression.verify_hierarchy(data | change)
 
     def test_simulator_required_for_all(self):
         with patch("sys.argv", self.args[:-2]), contextlib.redirect_stderr(io.StringIO()), \

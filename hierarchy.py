@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
-"""Probe the pinned shell's hierarchical labels separately from both unsupported CLIs."""
+"""Check native verdicts for hierarchical labels, and the shell evidence apart from its unsupported CLI."""
 import argparse
 import json
 import os
@@ -14,10 +14,10 @@ from oracle import ASSERTS, COVERS, assumptions, reference
 TOP = "branches"
 CASES = {"ok": (), "left": ("LEFT_BAD",), "right": ("RIGHT_BAD",),
          "both": ("LEFT_BAD", "RIGHT_BAD")}
-DIAGNOSTICS = {
-    "informal": (3, "error: expected simple explicit label: branches.left.ap_sample"),
-    "native": (2, "invalid or unsupported: unsupported module member: left"),
-}
+DEPTHS = (2, 3, 5)
+SCOPE = "native kirimasim-formal/1 and informal.shell/1"
+# The fork's CLI has no verdict for these labels. Its shell evidence is checked separately.
+REJECTION = (3, "error: expected simple explicit label: branches.left.ap_sample")
 
 
 def check_inventory(log, flags, depth):
@@ -64,24 +64,15 @@ def check_raw(raw, depth, hits):
           "incorrect raw summary")
 
 
-def probe(options, path, flags, depth):
-    _, hits = reference(TOP, flags, depth)
-    path.mkdir()
-    sv = path / "design.sv"
-    source = run.source_for(TOP, flags)
-    sv.write_text(source)
-    codes = {}
-    for backend, (code, diagnostic) in DIAGNOSTICS.items():
-        folder = path / backend
-        log = path / f"{backend}.log"
-        with log.open("w") as stream:
-            proc = subprocess.run([getattr(options, backend).resolve(), TOP, str(depth), sv, folder],
-                                  stdout=stream, stderr=subprocess.STDOUT, timeout=45)
-        codes[backend] = proc.returncode
-        check(proc.returncode == code and log.read_text().strip() == diagnostic
-              and not (folder / "report.json").exists(), f"{backend} behavior changed, inspect {log}")
-
+def probe_shell(options, path, source, flags, depth, hits):
+    """The CLI rejects the labels after the shell has already written its own evidence."""
     folder = path / "informal"
+    log = path / "informal.log"
+    with log.open("w") as stream:
+        proc = subprocess.run([options.informal.resolve(), TOP, str(depth), path / "design.sv", folder],
+                              stdout=stream, stderr=subprocess.STDOUT, timeout=45)
+    check((proc.returncode, log.read_text().strip()) == REJECTION
+          and not (folder / "report.json").exists(), f"informal behavior changed, inspect {log}")
     check_inventory((folder / "stdout.log").read_text(), flags, depth)
     raw = json.loads((folder / "raw.json").read_text(), object_pairs_hook=unique_keys)
     check_raw(raw, depth, hits)
@@ -95,7 +86,21 @@ def probe(options, path, flags, depth):
             dest.mkdir()
             run.replay(options.sim.resolve(), dest, source, TOP, frames, key, flags)
             replayed += 1
-    return dict(cli_exit_codes=codes, shell_hits=hits, witnesses=len(hits), replay_pairs=replayed)
+    return dict(cli_exit_code=proc.returncode, hits=hits, witnesses=len(hits), replay_pairs=replayed)
+
+
+def probe(options, path, flags, depth):
+    status, hits = reference(TOP, flags, depth)
+    path.mkdir()
+    source = run.source_for(TOP, flags)
+    (path / "design.sv").write_text(source)
+    shell = probe_shell(options, path, source, flags, depth, hits)
+    # The native checker returns an ordinary shared report, with instance paths in the property IDs.
+    row = dict(backend="native", depth=depth, expected=status, hits=hits, replay=0)
+    run.execute(options, path, TOP, flags, row)
+    native = dict(cli_exit_code=row["exit_code"], status=status, hits=hits,
+                  witnesses=row["witnesses"], replay_pairs=row["replay"])
+    return dict(shell=shell, native=native)
 
 
 def main():
@@ -113,7 +118,7 @@ def main():
     options.out.mkdir(parents=True)
     rows = []
     for key, flags in CASES.items():
-        for depth in (2, 3, 5):
+        for depth in DEPTHS:
             path = options.out / f"{key}-d{depth}"
             try:
                 row = probe(options, path, flags, depth)
@@ -121,12 +126,14 @@ def main():
                 print(path, exc)
                 row = dict(error=str(exc))
             rows.append(dict(case=key, depth=depth, **row))
-    totals = {k: sum(row.get(k, 0) for row in rows) for k in ("witnesses", "replay_pairs")}
-    counts = dict(probes=len(rows), errors=sum("error" in row for row in rows), **totals)
-    result = dict(scope="informal.shell/1 only", **counts, results=rows)
+    counts = dict(probes=len(rows), errors=sum("error" in row for row in rows))
+    for part in ("shell", "native"):
+        counts[part] = {k: sum(row[part][k] for row in rows if part in row)
+                        for k in ("witnesses", "replay_pairs")}
+    result = dict(scope=SCOPE, **counts, results=rows)
     (options.out / "summary.json").write_text(json.dumps(result, indent=2) + "\n")
-    print("Upstream shell only. No CLI verdicts.", counts)
-    return int(bool(counts["errors"]) or counts["probes"] != 12)
+    print("Native verdicts and upstream shell evidence. No informal CLI verdicts.", counts)
+    return int(bool(counts["errors"]) or counts["probes"] != len(CASES) * len(DEPTHS))
 
 
 if __name__ == "__main__":

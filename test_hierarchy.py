@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 """A leaf label alone must never identify a property in a repeated module."""
 import copy
+import json
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -67,6 +68,36 @@ KF_LEGAL 2"""
         props[1]["name"], props[2]["name"] = props[2]["name"], props[1]["name"]
         with self.assertRaises(ValueError):
             hierarchy.check_raw(raw, 5, hits)
+
+    def test_native_report_must_name_the_failing_instance(self):
+        flags = hierarchy.CASES["left"]
+        status, hits = reference("branches", flags, 3)
+        # a=0 and b=1 after reset. The inverted left output and the correct right output are both 1.
+        rows = [dict(zip(run.FIELDS["branches"], row))
+                for row in ((0, 0, 0, 0, 0), (1, 0, 1, 0, 0), (1, 0, 0, 1, 1))]
+        props = []
+        for kind, keys in (("assert", run.ASSERTS["branches"]), ("cover", run.COVERS["branches"])):
+            for key in keys:
+                prop = dict(id=key, kind=kind, status="BOUNDED_SAFE")
+                if key in hits:
+                    prop.update(status="FAILED" if kind == "assert" else "COVERED", sample=2, trace=rows)
+                props.append(prop)
+        report = dict(schema="kirimasim-formal/1", backend="native", top="branches", depth=3,
+                      status=status, assumptions=["as_initial_reset"], properties=props)
+        with TemporaryDirectory() as tmp:
+            def inspect(names=None):
+                data = copy.deepcopy(report)
+                for prop in data["properties"]:
+                    prop["id"] = (names or {}).get(prop["id"], prop["id"])
+                (Path(tmp) / "report.json").write_text(json.dumps(data))
+                return run.inspect(Path(tmp), "native", "branches", flags, 3, status, hits)
+
+            self.assertEqual(set(inspect()), set(hits))
+            left, right = "left.ap_sample", "right.ap_sample"
+            for names in ({left: right, right: left}, {left: "ap_sample"}, {left: right},
+                          {left: "branches." + left}):
+                with self.subTest(names=names), self.assertRaises(ValueError):
+                    inspect(names)
 
     def test_wrong_waveform_label(self):
         with TemporaryDirectory() as tmp:
