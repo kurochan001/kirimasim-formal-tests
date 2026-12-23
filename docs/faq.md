@@ -90,6 +90,10 @@ In [`prefix_stop3`](prefix.md), the violation is established at sample 2. The as
 
 You can use any counterexample or cover hit it found. `FAILED` remains valid with its counterexample even if other goals timed out. Open goals stay `INCONCLUSIVE`. With `--details` the native checker records the samples it finished in `checked_samples` and why it stopped in `reason`. The [time budget suite](budget.md) shows a deliberate timeout.
 
+### Can I rely on BOUNDED_SAFE from the fork?
+
+Not for sequences whose outcome is certain partway through, where the fork can miss a violation. Split an assertion such as `a |-> b ##1 c` into `a |-> b` and `a |=> c`. See the [conditions and an example](properties.md#a-violation-the-fork-misses).
+
 ## Counterexamples and replay
 
 ### Can the two checkers return different inputs?

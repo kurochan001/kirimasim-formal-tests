@@ -47,7 +47,7 @@ The seven initial cases × depths 2, 3 and 5 × two checkers should give 42 runs
 
 For the extended suite, use `./check.sh --extended "$out"` with a fresh path. Expect 120 runs including initial cases, 164 witnesses and 36 replay pairs. `./check.sh --self-test` runs unit tests and `python3 run.py --extended --plan` prints expectations. Neither needs checker executables.
 
-[CI](.github/workflows/regression.yml) runs unit tests on pull requests. Relevant pushes to main and manual runs also build both checkers and the simulator, run twelve standard suites and audit the nine that emit JUnit. The [run at 21831dc](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51206816583) passed 115 unit tests and all ten suites.
+[CI](.github/workflows/regression.yml) runs unit tests on pull requests. Relevant pushes to main and manual runs also build both checkers and the simulator, run thirteen standard suites and audit the ten that emit JUnit. The [run at 21831dc](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51206816583) passed 115 unit tests and all ten suites.
 
 ### Standard regression suites
 
@@ -63,6 +63,7 @@ For the extended suite, use `./check.sh --extended "$out"` with a fresh path. Ex
 | [Later assumption conflicts](docs/prefix.md) | `./check.sh --prefix` | Replay counterexamples on legal prefixes even when the overall verdict is INCONSISTENT. Here assumptions depend on sample index and current input. Constraints depending on earlier inputs or states would require per-state checks that the next observation is possible. |
 | [Vectors](docs/vectors.md) | `./check.sh --vectors-both` | Require evidence from both checkers. Use `--vectors` only with native builds before vector support. |
 | [Operators](docs/operators.md) | `./check.sh --operators` | [The evaluator](expressions.py) computes the expectations. Do not adjust it to match a tool. When native gains an operator, remove it from `NATIVE_UNSUPPORTED`. Changing the random expressions also changes the hash in the [unit test](test_expressions.py). |
+| [Assertion forms](docs/properties.md) | `./check.sh --properties` | [property_model.py](property_model.py) computes the expectations. `run.view` covers the known fork bug of deciding only at the end of an attempt. After adding a form, choose waveforms again with `python3 properties.py`. |
 | [Generated machines](docs/machines.md) | `python3 sweep.py --stop 8 --out runs/machines` | Requires all three binaries. To flip each of 16 bits separately, add `--all-flips` to both generation and audit. Split long runs with `--start` and `--stop`. Summaries remain partial until completion. |
 | [Hierarchical labels](docs/hierarchy.md) | `python3 hierarchy.py --out runs/hierarchy-01` | Requires native verdicts and evidence. The fork's CLI rejects these labels, so shell evidence is checked separately. Preserve instance paths when comparing repeated labels. |
 | [Time budgets](docs/budget.md) | `./check.sh --budget` | Belongs to draft 0.3, so count it apart from 0.2 verdicts. The number of open goals depends on the machine. Check each report instead of comparing counts. Start the timed `hard-*` runs after the others finish. Recheck saved runs with `python3 budget.py --audit DIR`. |

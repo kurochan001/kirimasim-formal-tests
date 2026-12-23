@@ -26,6 +26,7 @@ SUITES = {
     "prefix": ("run.py", "--prefix"),
     "vectors-both": ("run.py", "--vectors-both"),
     "operators": ("run.py", "--operators"),
+    "properties": ("run.py", "--properties"),
     "machines": ("sweep.py", "--stop", "8"),
     "hierarchy": ("hierarchy.py",),
     "budget": ("budget.py",),
@@ -38,7 +39,7 @@ def verify_matrix(name, path, data, depths=None):
     rows = data["results"]
     run.check_inventory(plan, rows)
     expected = run.expectations(plan)
-    assertions = {case: run.assertions(top, flags) for case, _, top, flags in plan}
+    designs = {case: (top, flags) for case, _, top, flags in plan}
     refused = {case for case, _, top, flags in plan if run.rejects(name, "native", top, flags)}
     for key in ("tests", "failures", "witnesses", "replay_pairs"):
         check(type(data[key]) is int, f"invalid count for {key}")
@@ -53,8 +54,9 @@ def verify_matrix(name, path, data, depths=None):
         reject = backend == "native" and case in refused
         label = "native.reject" if reject else backend
         check(inventory.pop((case, f"{label}.d{depth}"), 0) == 1, f"JUnit mismatch for {case} {label}")
-        status, hits = ("UNSUPPORTED", {}) if reject else expected[case, depth]
-        pairs = sum(key in assertions[case] for key in hits)
+        status, hits = ("UNSUPPORTED", {}) if reject else run.outcome(
+            backend, *designs[case], depth, expected[case, depth])
+        pairs = len(run.replay_goals(*designs[case], hits))
         check(all(type(row[key]) is int for key in ("depth", "exit_code", "witnesses", "replay"))
               and isinstance(row["hits"], dict) and all(type(t) is int for t in row["hits"].values())
               and row["passed"] is True and "error" not in row and row["expected"] == status
@@ -67,6 +69,8 @@ def verify_matrix(name, path, data, depths=None):
     check(not inventory and data["tests"] == len(rows) and data["failures"] == 0 and
           data["witnesses"] == totals["witnesses"] and data["replay_pairs"] == totals["replay_pairs"],
           "inconsistent totals")
+    if name == "properties":
+        check(data["late_fork_results"] == run.late_results(plan, expected), "incorrect count of late fork results")
     if name in run.COUNT_REJECTIONS:
         check(type(data["bounded_tests"]) is int and type(data["rejection_tests"]) is int
               and data["bounded_tests"] == totals["bounded"] and data["rejection_tests"] == totals["rejections"],

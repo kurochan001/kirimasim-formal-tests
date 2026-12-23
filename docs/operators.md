@@ -70,4 +70,4 @@ On December 23, 2026, we planted each of these faults in a copy of the pinned na
 
 With the pinned native revision (2d85e59) built on macOS arm64, all 296 checks met expectations. Native `main` at [b84a941](https://github.com/kurochan001/kirimasim-formal-native/commit/b84a941) gave the same results. The CI record is in [Results](results.md#standard-regression).
 
-Inputs have three and two bits, and intermediate values have at most 16. The suite leaves out division by zero, whose result is X, other X or Z values, powers, `===`, `case` and functions. It also does not vary how assertions are written, such as `|->`, `disable iff` or `##` delays.
+Inputs have three and two bits, and intermediate values have at most 16. The suite leaves out division by zero, whose result is X, other X or Z values, powers, `===`, `case` and functions. [Another suite](properties.md) varies how assertions are written.

@@ -14,15 +14,40 @@ import expressions
 import fifo_model
 import lite_model
 import machines
+import properties
 from evidence import check, check_sim_wave, native_rows, native_signals, unique_keys, vcd_rows
 from oracle import (ASSERTS, BOUND_CASES, CASES, COVERS, EXTRA_CASES, FIELDS, INPUTS, OUTPUTS, REPLAY_INITIAL,
                     PREFIX_CASES, RESET_CASES, VECTOR_CASES, WIDTHS, assertions, assumptions, control_flags,
-                    covers, first_illegal, legal, port_type, reference, reference_depths,
+                    covers, first_illegal, known_start, legal, port_type, reference, reference_depths,
                     step, violations, width as bit_width)
 
 ROOT = Path(__file__).resolve().parent
 BACKENDS = ("informal", "native")
 RC = {"BOUNDED_SAFE": 0, "COVERED": 0, "FAILED": 1, "INCONSISTENT": 2, "INCONCLUSIVE": 4}
+
+
+def view(backend, flags):
+    """The pinned fork judges some assertions late. Everything else is common to both checkers."""
+    return flags._replace(late=True) if backend == "informal" and isinstance(flags, properties.Waves) else flags
+
+
+def outcome(backend, top, flags, depth, expected):
+    seen = view(backend, flags)
+    return expected if seen == flags else reference(top, seen, depth)
+
+
+def late_results(plan, expected):
+    """Designs on which the pinned fork is known to differ from the reference."""
+    return sum(outcome("informal", top, flags, depth, expected[case, depth]) != expected[case, depth]
+               for case, depth, top, flags in plan)
+
+
+def failures_at_end(top, flags, frames):
+    """Assertions that fail at the last of these samples."""
+    if top == "waves":
+        return [key for key in properties.events(flags, len(frames) - 1) if key in ASSERTS[top]]
+    width = len(INPUTS[top])
+    return violations(top, frames[-2][:width], frames[-2][width:], frames[-1][width:], flags) if len(frames) > 1 else ()
 
 
 def witness(folder, backend, p, top, flags, signals=None):
@@ -39,8 +64,7 @@ def witness(folder, backend, p, top, flags, signals=None):
     frames = checked_frames(top, flags, rows, n)
     width = len(INPUTS[top])
     if p["kind"] == "assert":
-        check(n > 1 and p["id"] in violations(top, frames[-2][:width], frames[-2][width:],
-                                              frames[-1][width:], flags), "false failure")
+        check(p["id"] in failures_at_end(top, flags, frames), "false failure")
     else:
         check(p["id"] in covers(top, n - 1, frames[-1][:width], frames[-1][width:], flags), "false cover")
     return frames
@@ -59,7 +83,9 @@ def checked_frames(top, flags, rows, n):
         if "at_start" in row:
             check(type(row["at_start"]) is int and row["at_start"] == int(t == 0), "wrong at_start")
         check(legal(flags, t, frame[:width]), f"illegal inputs at sample {t}")
-        if t:
+        if not t:
+            check(known_start(top, flags, frame[width:]) in (None, frame[width:]), "wrong initial state")
+        else:
             prev = frames[-1]
             expected = step(top, flags, t - 1, prev[:width], prev[width:])
             check(expected == frame[width:], f"wrong transition at sample {t}")
@@ -68,6 +94,7 @@ def checked_frames(top, flags, rows, n):
 
 
 def inspect(folder, backend, top, flags, depth, status, first, unresolved=()):
+    flags = view(backend, flags)
     result = json.loads((folder / "report.json").read_text(), object_pairs_hook=unique_keys)
     check(type(result["depth"]) is int and
           (result["schema"], result["backend"], result["top"], result["depth"], result["status"])
@@ -108,12 +135,11 @@ def inspect(folder, backend, top, flags, depth, status, first, unresolved=()):
 
 def check_failures(stderr, source, top, frames, goal, flags=()):
     """Match each simulator diagnostic to its labeled assertion and sampling edge."""
-    width = len(INPUTS[top])
-    expected = []
-    for sample, (prev, row) in enumerate(zip(frames, frames[1:]), 1):
-        for label in violations(top, prev[:width], prev[width:], row[width:], flags):
-            expected.append((label, sample * 10000 + 5000))
-    check((goal, (len(frames) - 1) * 10000 + 5000) in expected, "missing target violation")
+    expected = [(label, sample * 10000 + 5000) for sample in range(len(frames))
+                for label in failures_at_end(top, flags, frames[:sample + 1])]
+    # A late trace ends after the simulator has already reported the failure.
+    check(any(label == goal and (top == "waves" or time == (len(frames) - 1) * 10000 + 5000)
+              for label, time in expected), "missing target violation")
     lines = source.splitlines()
     actual = []
     for line in stderr.splitlines():
@@ -201,9 +227,16 @@ def audit_replay(parent, top, flags, goal, frames):
         check_replay(where, log, content, top, frames, goal, flags, mutant=name == "mutant")
 
 
+def replay_goals(top, flags, last):
+    """Violated assertions to replay. For fixed waveforms, last orders them by the end of their traces."""
+    keys = [key for key in assertions(top, flags) if key in last]
+    # Fixed waveforms differ only in length, so the longest one shows every failure.
+    return [max(keys, key=last.get)] if top == "waves" and keys else keys
+
+
 def replay_cases(folder, top, flags, traces):
     """One replay directory per violated assertion, even on an inconsistent task."""
-    keys = [key for key in assertions(top, flags) if key in traces]
+    keys = replay_goals(top, flags, {key: len(frames) for key, frames in traces.items()} if top == "waves" else traces)
     for key in keys:
         yield key, folder if len(keys) == 1 else folder / key
 
@@ -219,10 +252,11 @@ MATRICES = {
     "prefix": (PREFIX_CASES, (2, 3, 4, 5)),
     "vectors": (VECTOR_CASES, range(2, 7)),
     "operators": (expressions.CASES, (3,)),
+    "properties": (properties.catalog(), (properties.DEPTH,)),
 }
 
 
-COUNT_REJECTIONS = ("vectors", "vectors-both", "operators")
+COUNT_REJECTIONS = ("vectors", "vectors-both", "operators", "properties")
 
 
 def matrix(suite="initial", depths=None):
@@ -258,12 +292,15 @@ def source_for(top, flags):
         return machines.source(top, flags)
     if top == "expr":
         return expressions.source(flags)
+    if top == "waves":
+        return properties.source(flags)
     return "".join(f"`define {flag} 1\n" for flag in flags) + (ROOT / "rtl" / (top + ".sv")).read_text()
 
 
 def rejects(suite, backend, top, flags):
     """Unsupported designs must be refused until the checker can really decide them."""
-    return backend == "native" and (suite == "vectors" or top == "expr" and not expressions.native_supported(flags))
+    supported = {"expr": expressions.native_supported, "waves": properties.native_supported}
+    return backend == "native" and (suite == "vectors" or top in supported and not supported[top](flags))
 
 
 def print_plan(plan, suite):
@@ -285,7 +322,7 @@ def print_plan(plan, suite):
 def check_rejection(top, folder, log, code):
     check(code == 2, f"expected an unsupported design, got exit {code}")
     check(not (folder / "report.json").exists(), "unexpected verdict for unsupported design")
-    if top == "expr":
+    if top in ("expr", "waves"):
         check(re.fullmatch(r"invalid or unsupported: [^\n]+", log.read_text().strip()), "expected one diagnostic")
         return
     errors = {f"invalid or unsupported: expected scalar: {name}" for name in WIDTHS[top]}
@@ -342,6 +379,7 @@ def main():
         ("vectors", "vector BMC and native rejection tests"),
         ("vectors-both", "require vector BMC from both engines"),
         ("operators", "compare operators, widths and signedness, with native rejections"),
+        ("properties", "compare ways of writing assertions, with native rejections and late fork verdicts"),
     ):
         suites.add_argument("--" + name, dest="suite", action="store_const", const=name, help=help_text)
     parser.set_defaults(suite="initial")
@@ -377,8 +415,8 @@ def main():
         parent.mkdir()
         sv = parent / "design.sv"
         sv.write_text(source)
-        status, first = expected[case, depth]
         for backend in BACKENDS:
+            status, first = outcome(backend, top, flags, depth, expected[case, depth])
             reject = rejects(options.suite, backend, top, flags)
             label = f"{backend}.reject" if reject else backend
             test = ET.SubElement(suite, "testcase", classname=case, name=f"{label}.d{depth}")
@@ -403,6 +441,9 @@ def main():
         summary["bounded_tests"] = sum(row["expected"] != "UNSUPPORTED" for row in results)
         summary["rejection_tests"] = len(results) - summary["bounded_tests"]
         print(f"{summary['bounded_tests']} bounded tests, {summary['rejection_tests']} rejection tests")
+    if options.suite == "properties":
+        summary["late_fork_results"] = late_results(plan, expected)
+        print(f"{summary['late_fork_results']} fork reports accepted with known late or lost results")
     (options.out/"summary.json").write_text(json.dumps(summary, indent=2)+"\n")
     print(f"{len(results)-bad}/{len(results)} expectations met, {summary['witnesses']} witnesses checked, "
           f"{summary['replay_pairs']} mutant/control simulation pairs")

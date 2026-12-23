@@ -1,0 +1,107 @@
+# Compare ways of writing assertions
+
+[日本語](properties.ja.md) · [README](../README.md) · [Documentation guide](README.md) · [Getting started](getting-started.md) · [Glossary](glossary.md) · [FAQ](faq.md)
+
+Assertions in the other suites use little beyond `|=>` and `$past`. This suite applies 49 forms, including `|->`, `##N`, `[*N]`, `disable iff` and `$stable`, to waveforms with known outcomes. It showed that **the pinned fork can miss violations**.
+
+```bash
+export INFORMAL=/path/to/kirimasim-formal NATIVE=/path/to/kirimasim-formal-native KIRIMASIM=/path/to/kirimasim
+python3 run.py --properties --plan
+./check.sh --properties runs/properties-01
+python3 audit_results.py properties runs/properties-01
+```
+
+Keep upstream `informal` beside `INFORMAL`. `./check.sh --all` includes this suite.
+
+## A violation the fork misses
+
+In this design `a` is 1 and `b` is 0 at sample 1. The violation is certain at that point, whatever `c` does next.
+
+```systemverilog
+module lost(input logic clk, rst_n);
+  logic [2:0] n = 3'd0;
+  logic a, b, c;
+  always_ff @(posedge clk) n <= n + 3'd1;
+  assign a = n == 3'd1;
+  assign b = 1'b0;
+  assign c = 1'b0;
+  as_rst: assume property (@(posedge clk) rst_n == (n != 3'd2));
+  ap_x: assert property (@(posedge clk) disable iff (!rst_n) a |-> b ##1 c);
+endmodule
+```
+
+[![The violation is certain at sample 1. Native and the simulator report it there. The fork waits until sample 2, where rst_n is 0, cancels the attempt and reports BOUNDED_SAFE.](diagrams/property-late.svg)](diagrams/property-late.svg)
+
+| Tool | `ap_x` at depths 2, 3 and 5 |
+|---|---|
+| Native | `FAILED` at sample 1 |
+| kirimasim | Fails at sample 1 (15 ns) |
+| Fork | `BOUNDED_SAFE` |
+
+The fork waits for the last sample of the longest possible attempt before it decides. This has three effects.
+
+| Effect | When it happens |
+|---|---|
+| A violation or cover hit is reported at a later sample | The outcome is certain partway through the sequence |
+| A violation near the end of the bound is not reported | The samples it waits for lie beyond the depth |
+| A violation or cover hit disappears | The `disable iff` condition becomes true during the wait |
+
+The cause is in svlang (266a4ed), which converts SystemVerilog for the fork. The fork's CLI passes on the resulting verdict.
+
+### How to avoid it
+
+Split `a |-> b ##1 c` into two assertions, `a |-> b` and `a |=> c`. Each is decided at its last sample, so the fork reports it correctly.
+
+## Forms in the suite
+
+Each design holds four sets of waveforms, with the same form of assertion and a cover on each. The cover confirms that the premise held and the check passed. All assertions hold in the correct version. The faulty version changes one bit in each set and violates at least two of them.
+
+| Kind | Forms | Examples | Native |
+|---|---:|---|---|
+| Implications and delays | 17 | `a \|-> b`, `a \|-> ##2 b`, `a ##1 b \|=> c` | Supported |
+| Fixed repetition | 5 | `a[*2] \|-> b`, `a \|=> b[*2]` | Supported |
+| Comparison with the previous sample | 7 | `$past`, `$stable`, `$changed`, `$rose`, `$fell` | Supported |
+| Sequences of varying length | 7 | `##[1:2]`, `##[1:$]`, `[*1:2]`, `first_match`, `[->1]` | Rejected |
+| Combined sequences | 4 | `and`, `or`, `intersect`, `throughout` | Rejected |
+| Combined properties | 9 | `not`, `implies`, `iff`, `if`–`else`, `nexttime`, `until` | Rejected |
+
+Every form appears with and without `disable iff (!rst_n)`, which gives 98 pairs and 196 designs at depth 7. For the 20 forms that native rejects, we check for exit code 2 and a one-line diagnostic.
+
+## Where expectations and waveforms come from
+
+[property_model.py](../property_model.py) computes the expectations. Following IEEE 1800 clause 16, it steps through the attempt that starts at each sample and records when it is certain to fail or match. It uses no checker output. [Unit tests](../test_properties.py) compare it with values worked out by hand.
+
+The waveforms are stored in [property_waves.json](../property_waves.json). We gave the evaluator likely misreadings one at a time, such as `|=>` for `|->`, a delay or count off by one, or an ignored `disable iff`, and chose waveforms on which each one changes the result. The unit tests list the few pairs that mean the same thing and cannot be told apart.
+
+In replay we compare the time and number of all failures that the simulator reports.
+
+## How the fork's differences are handled
+
+For the fork, expectations follow the rule that it decides at the end of the longest attempt. They differ from the standard in 42 of the 196 designs, where 34 assertion failures and six cover hits disappear. `summary.json` records the 42 as `late_fork_results`.
+
+This suite will fail once svlang is fixed. Then remove the special case from `view` in [run.py](../run.py).
+
+## Faults that the other suites miss
+
+On December 23, 2026, we planted each of these faults in a copy of the pinned native checker. The existing tests are the 542 conditions that native can decide, plus hierarchical labels.
+
+| Planted fault | Existing tests | This suite |
+|---|---|---|
+| Treat `\|->` as `\|=>` | Missed | Detected |
+| Shorten `##N` by one for N of 2 or more | Missed | Detected |
+| Drop one repetition from `[*N]` | Missed | Detected |
+| Check only the first condition of a sequence | Missed | Detected |
+| Ignore `disable iff` | Missed | Detected |
+| Check `disable iff` only at the first sample | Missed | Detected |
+| Check `disable iff` only at the last sample | Missed | Detected |
+| Ignore `disable iff` on covers | Missed | Detected |
+| Wait for the end of the sequence, like the fork | Missed | Detected |
+| Swap `$stable` and `$changed` | Missed | Detected |
+| `$rose` and `$fell` ignore the previous value | Missed | Detected |
+| `$past` returns the current value | Detected | Detected |
+
+## What was checked
+
+With the pinned native revision (2d85e59) built on macOS arm64, all 392 checks met expectations. The CI record is in [Results](results.md#standard-regression).
+
+The `disable iff` condition is assumed to change at most once between clock edges. The suite leaves out `$past` or `$rose` before the first sample, sequences in `assume`, multiple clocks, `strong` and local variables. The fork cannot decide nested implications such as `a |-> b |=> c` and exits with 3.

@@ -2,7 +2,7 @@
 """Decode the pinned InFormal waveforms and native JSON evidence."""
 import re
 
-from oracle import FIELDS, INPUTS, OUTPUTS, REPLAY_INITIAL, WIDTHS, port_type, step, width
+from oracle import FIELDS, INPUTS, OUTPUTS, WIDTHS, known_start, port_type, step, width
 
 
 def check(condition, msg):
@@ -174,7 +174,7 @@ def check_sim_wave(path, top, flags, frames, *, mutant):
     """kirimasim emits shortened vectors and updates registers after the sampling edge."""
     ports = INPUTS[top]
     initial = frames[0][len(ports):]
-    state = initial if top in REPLAY_INITIAL else None
+    state = known_start(top, flags, initial)
     values = {}
     last = len(frames) * 10000
     now = None

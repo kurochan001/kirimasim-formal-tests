@@ -8,6 +8,7 @@ import fifo_model
 import lite_model
 import machines
 import pigeon_model
+import properties
 
 
 CASES = {
@@ -55,6 +56,15 @@ RESET_CASES = {
 # For these designs, the first reset does not erase every possible initial
 # state in the mutants. Both replays must start from the witness values.
 REPLAY_INITIAL = {"boot"}
+
+
+def known_start(top, flags, witness):
+    """Registers before the first edge, or None if the simulator must show X."""
+    if top == "waves":
+        return properties.state(flags, 0)
+    return witness if top in REPLAY_INITIAL else None
+
+
 VECTOR_CASES = {
     "sign_ok": ("sign_extend", ()),
     "sign_zero": ("sign_extend", ("ZERO_EXTEND",)),
@@ -84,6 +94,7 @@ WIDTHS = {"add2": {"a": 2, "b": 2, "sum": 2},
           "patch4": {"d": 2, "q": 4}, "asc2": {"d": 2, "q": 2},
           "wide65": {"q": 65},
           "expr": {"a": 3, "b": 2, **dict.fromkeys(expressions.LANES, expressions.WIDTH)},
+          "waves": {"n": 3},
           "pigeons": {"seat": pigeon_model.PIGEONS * pigeon_model.HOLES}}
 
 
@@ -104,6 +115,8 @@ def control_flags(flags):
         return machines.Machine(flags.table)
     if isinstance(flags, expressions.Lanes):
         return expressions.Lanes(flags.specs)
+    if isinstance(flags, properties.Waves):
+        return flags._replace(flips=())
     return tuple(flag for flag in flags if flag in ("ONE_SLOT", "DELAY2") or flag in LIMITS)
 
 
@@ -113,6 +126,7 @@ INPUTS = {
     "burst": burst_model.INPUTS,
     "pigeons": pigeon_model.INPUTS,
     "expr": expressions.INPUTS,
+    "waves": properties.INPUTS,
     "prefix": ("rst_n", "d"),
     "timer": ("rst_n",),
     "boot": ("rst_n", "en", "d"),
@@ -137,6 +151,7 @@ OUTPUTS = {
     "burst": burst_model.State._fields,
     "pigeons": pigeon_model.State._fields,
     "expr": expressions.LANES,
+    "waves": properties.STATE,
     "prefix": ("first", "second", "third", "q"),
     "timer": tuple(f"q{i}" for i in range(8)),
     "boot": ("q", "valid"),
@@ -160,6 +175,7 @@ ASSERTS = {
     "burst": burst_model.ASSERTS,
     "pigeons": pigeon_model.ASSERTS,
     "expr": expressions.ASSERTS,
+    "waves": properties.ASSERTS,
     "prefix": ("ap_reset", "ap_data"),
     "timer": ("ap_reset", "ap_last"),
     "boot": ("ap_q", "ap_valid", "ap_load", "ap_hold"),
@@ -185,6 +201,7 @@ COVERS = {
     "burst": burst_model.COVERS,
     "pigeons": pigeon_model.COVERS,
     "expr": expressions.COVERS,
+    "waves": properties.COVERS,
     "prefix": ("cp_initial", "cp_start", "cp_data", "cp_end"),
     "timer": ("cp_before", "cp_last"),
     "boot": ("cp_00", "cp_01", "cp_10", "cp_11", "cp_rereset"),
@@ -210,6 +227,8 @@ def assertions(top, flags):
 
 
 def assumptions(flags):
+    if isinstance(flags, properties.Waves):
+        return ["as_rst"]
     labels = ["as_initial_reset"] + [
         name for flag, name in [("CONTRADICT", "as_no_reset"), ("HOLD_RESET", "as_lock"),
                                 ("EXCLUDE_BOTH", "as_mutex")] if flag in flags]
@@ -227,6 +246,8 @@ def first_illegal(flags):
 
 def legal(flags, t, inputs):
     r = inputs[0]
+    if isinstance(flags, properties.Waves):
+        return r == int(flags.reset[t])
     limit = first_illegal(flags)
     return not ((t == 0 and r) or (limit is not None and t >= limit)
                 or ("HOLD_RESET" in flags and r) or ("EXCLUDE_BOTH" in flags and all(inputs)))
@@ -252,6 +273,8 @@ def step(top, flags, t, inputs, state):
         return pigeon_model.step(flags, inputs, state)
     if top == "expr":
         return expressions.step(flags, inputs)
+    if top == "waves":
+        return properties.state(flags, t + 1)
     if top == "prefix":
         r, d = inputs
         return 1, int(t >= 1), int(t >= 2), (d ^ ("INVERT_DATA" in flags)) if r else 0
@@ -450,6 +473,9 @@ def covers(top, t, inputs, state, flags=()):
     if top == "expr":
         yield from expressions.covers(flags, inputs, state)
         return
+    if top == "waves":
+        yield from (key for key in properties.events(flags, t) if key in properties.COVERS)
+        return
     if top == "prefix":
         if not t and not inputs[0]:
             yield "cp_initial"
@@ -568,6 +594,8 @@ def reference(top, flags, depth):
 
 def reference_depths(top, flags, depths):
     """Explore each legal prefix once, taking a separate snapshot at each bound."""
+    if top == "waves":
+        return {depth: properties.reference(flags, depth) for depth in depths}
     requested = set(depths)
     maximum = max(requested)
     # All legal initial states. Every check needs at most the following sample.
