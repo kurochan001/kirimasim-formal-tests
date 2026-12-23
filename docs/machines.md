@@ -40,7 +40,12 @@ python3 sweep.py --all-flips --stop 2 --out runs/flips
 python3 audit_sweep.py --all-flips --stop 2 runs/flips
 ```
 
-By default the runner selects one bit per table. With `--all-flips` it generates a control plus 16 mutants, each flipping one bit in positions 0–15. Three checks per version give 51 runs per table. Replay every counterexample on both the mutant and control as usual. Budget stops occur only between tables.
+| Option | Versions per table | Runs per table | Measured range | Measured runs |
+|---|---|---:|---|---:|
+| None | Control and one mutant with a selected bit flipped | 6 | All 65,536 tables | 393,216 |
+| `--all-flips` | Control and 16 mutants, one per bit position | 51 | First 4,096 tables | 208,896 |
+
+Each version gets three checks. `packed_fsm` runs on the fork and `split_fsm` on both checkers. Replay every counterexample on both the mutant and control as usual. Budget stops occur only between tables.
 
 Each table's `mutations` in `results.jsonl` contains 16 entries in bit order. Pass `--all-flips` to the auditor as well. It detects mixed modes, missing or duplicate entries and incorrect order.
 

@@ -49,27 +49,31 @@ For the extended suite, use `./check.sh --extended "$out"` with a fresh path. Ex
 
 [CI](.github/workflows/regression.yml) runs unit tests on pull requests. Relevant pushes to main and manual runs also build both checkers and the simulator, run ten standard suites and audit the eight that emit JUnit. The [run at 21831dc](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51206816583) passed 115 unit tests and all ten suites.
 
-[Generated machines](docs/machines.md) require all three binaries. CI runs `python3 sweep.py --stop 8 --out runs/machines`. To flip each of 16 bits separately, add `--all-flips` to both generation and audit. Split long runs with `--start` and `--stop`. Summaries remain partial until completion.
+### Standard regression suites
 
-Run [hierarchy probes](docs/hierarchy.md) with `python3 hierarchy.py --out runs/hierarchy-01`. It requires native verdicts and evidence, and checks the shell evidence separately because the fork's CLI rejects these labels. Preserve instance paths when comparing repeated labels.
+`./check.sh --all` runs these suites and the extended suite. Use the commands below to run one suite, and keep the listed conditions when you change it.
 
-The [FIFO data suite](docs/fifo.md) compares both checkers via `./check.sh --fifo`. The [reference queue](fifo_model.py) checks contents in order. Simultaneous requests when full accept only the read here. The `occupancy` design replaces an entry.
+| Suite | Command | When changing it |
+|---|---|---|
+| [FIFO data](docs/fifo.md) | `./check.sh --fifo` | The [reference queue](fifo_model.py) checks contents in order. Simultaneous requests when full accept only the read here. The `occupancy` design replaces an entry. |
+| [Small bus example](docs/bus.md) | `./check.sh --bus` | One fixed address, one data bit and one strobe bit isolate write request combinations, response stability, concurrent reads and writes and reset. Keep `DELAY2` in the control for delayed replay. |
+| [Read bursts](docs/burst.md) | `./check.sh --burst` | Hold up to two requests of one or two beats each. Check ID and last-beat signaling. A full queue rejects new requests even when the head completes on that edge. |
+| [Power-up reset](docs/reset.md) | `./check.sh --reset` | Only `boot` in `REPLAY_INITIAL` sets and immediately releases the initial witness state before the first clock. Continue checking for initial X values on other circuits. |
+| [Depth limit](docs/bounds.md) | `./check.sh --bounds` | Preview one depth with `python3 run.py --bounds --depths 256 --plan`. Depth intervals include both endpoints. |
+| [Later assumption conflicts](docs/prefix.md) | `./check.sh --prefix` | Replay counterexamples on legal prefixes even when the overall verdict is INCONSISTENT. Here assumptions depend on sample index and current input. Constraints depending on earlier inputs or states would require per-state checks that the next observation is possible. |
+| [Vectors](docs/vectors.md) | `./check.sh --vectors-both` | Require evidence from both checkers. Use `--vectors` only with native builds before vector support. |
+| [Generated machines](docs/machines.md) | `python3 sweep.py --stop 8 --out runs/machines` | Requires all three binaries. To flip each of 16 bits separately, add `--all-flips` to both generation and audit. Split long runs with `--start` and `--stop`. Summaries remain partial until completion. |
+| [Hierarchical labels](docs/hierarchy.md) | `python3 hierarchy.py --out runs/hierarchy-01` | Requires native verdicts and evidence. The fork's CLI rejects these labels, so shell evidence is checked separately. Preserve instance paths when comparing repeated labels. |
 
-The [small bus example](docs/bus.md) uses `./check.sh --bus`. One fixed address, one data bit and one strobe bit isolate write request combinations, response stability, concurrent reads and writes and reset. Keep `DELAY2` in the control for delayed replay.
+### Optional experiments with external checkers
 
-The [read burst suite](docs/burst.md) runs with `./check.sh --burst`. Hold up to two requests of one or two beats each. Check ID and last-beat signaling. A full queue rejects new requests even when the head completes on that edge.
+Standard CI runs only the unit tests that need no external checkers. Along with `INFORMAL`, [set up](docs/induction.md#reproduce-the-experiment) `PROOF_TOOLS` and `CERT_CHECK`.
 
-Use `./check.sh --reset` for [power-up tests](docs/reset.md). Only `boot` in `REPLAY_INITIAL` sets and immediately releases the initial witness state before the first clock. Continue checking for initial X values on other circuits.
-
-Use `./check.sh --bounds` for the [depth limit](docs/bounds.md). A single-depth preview is `python3 run.py --bounds --depths 256 --plan`. Depth intervals include both endpoints.
-
-Use `./check.sh --prefix` for [later assumption conflicts](docs/prefix.md). Replay counterexamples on legal prefixes even when the overall verdict is INCONSISTENT. Here assumptions depend on sample index and current input. Constraints depending on earlier inputs or states would require per-state checks that the next observation is possible.
-
-Run [independent induction checks](docs/induction.md) with `python3 induction.py --out runs/induction-01`. Along with the three executables set `PROOF_TOOLS` and `CERT_CHECK`. CI runs unit tests without the external checkers. Keep upstream shell experiments in their own schema outside 0.2 bounded verdicts.
-
-For [IC3 state machines](docs/ic3.md), use `python3 proof_sweep.py --out runs/ic3` for eight tables and `python3 audit_proofs.py --stop 8 --recheck runs/ic3` for external validation. IC3 bit-level traces and display VCDs may have different lengths. BMC still checks earliest observations.
-
-For [antecedent reachability](docs/vacuity.md), use the same external tools and `python3 vacuity.py --out runs/vacuity-01`. Confirm unreachable premises for `ap_shift` in the one-entry FIFO and every assertion except `ap_reset` under continuous reset.
+| Experiment | Command | When reading results |
+|---|---|---|
+| [Independent induction checks](docs/induction.md) | `python3 induction.py --out runs/induction-01` | Also requires `NATIVE` and `KIRIMASIM`. Keep upstream shell experiments in their own schema outside 0.2 bounded verdicts. |
+| [IC3 state machines](docs/ic3.md) | `python3 proof_sweep.py --out runs/ic3`<br>`python3 audit_proofs.py --stop 8 --recheck runs/ic3` | Covers eight tables, then rechecks certificates and traces. IC3 bit-level traces and display VCDs may have different lengths. BMC still checks earliest observations. |
+| [Antecedent reachability](docs/vacuity.md) | `python3 vacuity.py --out runs/vacuity-01` | Confirm unreachable premises for `ap_shift` in the one-entry FIFO and every assertion except `ap_reset` under continuous reset. |
 
 ## Investigate discrepancies
 

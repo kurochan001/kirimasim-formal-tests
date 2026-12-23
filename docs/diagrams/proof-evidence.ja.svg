@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="470" viewBox="0 0 960 470" role="img" aria-labelledby="title desc" lang="ja"
+     font-family="Helvetica Neue, Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" font-size="18" fill="#19334a">
+  <title id="title">到達可能と到達不能を裏付ける証拠</title>
+  <desc id="desc">上流シェルが RTL をビットレベルのモデルに変換して IC3 を実行する。到達可能ならトレースを aigsim と参照モデルで、到達不能なら不変条件を Certifaiger と Kissat で検査する。RTL からモデルへの変換は信頼する範囲に残る。</desc>
+  <style>
+    .bold { font-weight: 700; font-size: 21px }
+    .strong { font-weight: 700 }
+    .small { font-size: 16px; fill: #435b70 }
+    .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace }
+    .white { fill: #fff }
+    .teal { fill: #00695e }
+    .blue { fill: #214fb4 }
+    .orange { fill: #874600 }
+    .line { fill: none; stroke: #425f78; stroke-width: 2.5; stroke-linejoin: round }
+  </style>
+  <rect width="960" height="470" rx="16" fill="#f5f8fc"/>
+  <rect x="16" y="16" width="330" height="232" rx="14" fill="#fff1da"/>
+  <text x="181" y="48" class="bold orange" text-anchor="middle">信頼する範囲</text>
+  <rect x="44" y="66" width="274" height="56" rx="10" fill="#16354f"/>
+  <text x="181" y="101" class="strong white" text-anchor="middle">RTL design.sv</text>
+  <path class="line" d="M181 122 L181 145"/>
+  <path fill="#425f78" d="M173 142 L189 142 L181 154z"/>
+  <rect x="44" y="156" width="274" height="74" rx="10" fill="#fff" stroke="#94a9bf" stroke-width="1.5"/>
+  <text x="181" y="187" class="strong" text-anchor="middle">上流シェルの変換</text>
+  <text x="181" y="214" class="small" text-anchor="middle">RTL からビットレベルへ</text>
+  <path class="line" d="M181 230 L181 275"/>
+  <path fill="#425f78" d="M173 272 L189 272 L181 284z"/>
+  <rect x="44" y="286" width="274" height="76" rx="10" fill="#fff" stroke="#94a9bf" stroke-width="1.5"/>
+  <text x="181" y="318" class="strong" text-anchor="middle">ビットレベルのモデル</text>
+  <text x="181" y="345" class="small" text-anchor="middle">IC3 が判定と証拠を探す</text>
+  <path class="line" d="M318 325 L372 325 L372 124 L391 124"/>
+  <path fill="#425f78" d="M388 116 L388 132 L400 124z"/>
+  <path class="line" d="M372 292 L391 292"/>
+  <path fill="#425f78" d="M388 284 L388 300 L400 292z"/>
+  <rect x="402" y="62" width="214" height="124" rx="12" fill="#dff5ef" stroke="#55a89c" stroke-width="1.5"/>
+  <text x="509" y="104" class="bold mono teal" text-anchor="middle">covered</text>
+  <text x="509" y="138" class="strong" text-anchor="middle">到達トレース</text>
+  <text x="509" y="166" class="small" text-anchor="middle">上流が出力</text>
+  <path class="line" d="M616 124 L643 124"/>
+  <path fill="#425f78" d="M640 116 L640 132 L652 124z"/>
+  <rect x="654" y="62" width="282" height="124" rx="12" fill="#fff" stroke="#94a9bf" stroke-width="1.5"/>
+  <text x="795" y="98" class="strong" text-anchor="middle">トレースの検査</text>
+  <text x="795" y="132" class="small" text-anchor="middle">aigsim でモデル上を再生</text>
+  <text x="795" y="160" class="small" text-anchor="middle">RTL 波形を参照モデルで検算</text>
+  <rect x="402" y="230" width="214" height="124" rx="12" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="509" y="272" class="bold mono blue" text-anchor="middle">unreachable</text>
+  <text x="509" y="306" class="strong" text-anchor="middle">帰納的不変条件</text>
+  <text x="509" y="334" class="small" text-anchor="middle">上流が出力</text>
+  <path class="line" d="M616 292 L643 292"/>
+  <path fill="#425f78" d="M640 284 L640 300 L652 292z"/>
+  <rect x="654" y="230" width="282" height="124" rx="12" fill="#fff" stroke="#94a9bf" stroke-width="1.5"/>
+  <text x="795" y="266" class="strong" text-anchor="middle">不変条件の検査</text>
+  <text x="795" y="300" class="small" text-anchor="middle">Certifaiger が検査条件を生成</text>
+  <text x="795" y="328" class="small" text-anchor="middle">Kissat が反例の不在を確認</text>
+  <text x="669" y="42" class="strong" text-anchor="middle">証拠を保存し、別に検査する範囲</text>
+  <rect x="16" y="398" width="920" height="54" rx="10" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5"/>
+  <text x="476" y="432" class="strong" text-anchor="middle">時間切れや証拠の不足は合格にしない。両 CLI の共通判定は有界のまま。</text>
+</svg>

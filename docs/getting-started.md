@@ -20,6 +20,10 @@ A **sample** is the set of values we read at a rising edge. We start counting at
 | 1 | 1 | 1 | 1 | 0 | 0 |
 | 2 | 1 | 0 | 0 | **1** | **0** |
 
+Here are the same three samples as waveforms.
+
+[![At sample 1 event_i and w1c are both 1. At sample 2 pending is 1 in the correct circuit and 0 when clear wins.](diagrams/irq-race.svg)](diagrams/irq-race.svg)
+
 This sequence demonstrates that the faulty circuit can lose an interrupt. We call it a **counterexample**. In simulation you can drive the circuit with inputs you choose. Here a formal checker searches the allowed initial values and inputs for any sequence that breaks a rule within a given range.
 
 ## 2. Check your prediction with Python

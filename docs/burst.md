@@ -32,6 +32,8 @@ The [reference model](../burst_model.py) stores each request as an ID and remain
 
 For `burst_loss`, accept a two-beat request with ID 0 at sample 1. At sample 2, transfer the first beat and accept ID 1. Sample 3 should show the last beat of ID 0 with ID 1 waiting behind it. The mutant retains only the head. Depth 3 ends too early. Depth 4 detects the failure.
 
+[![At sample 2 the first beat of ID 0 completes while ID 1 arrives. At sample 3 the correct circuit holds both requests and the faulty one has lost ID 1.](diagrams/burst-loss.svg)](diagrams/burst-loss.svg)
+
 All eight control covers are reached at depth 4. With continuous reset, `burst_locked` misses all of them and gives INCONCLUSIVE. The pinned tools ran 7 cases × depths 2, 3, 4, 5 and 12 × 2 checkers, giving 10 BOUNDED_SAFE, 28 FAILED and 32 INCONCLUSIVE across 70 runs. We checked 362 witnesses and replayed 34 pairs, including cases with multiple failures.
 
 This design omits addresses, memory, data, writes and error responses. It assumes neither request stability when full nor eventual response acceptance. The original RAM, complete AXI4 verification and unbounded proofs are outside this test.

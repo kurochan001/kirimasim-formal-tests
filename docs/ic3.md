@@ -13,6 +13,8 @@ A missed cover at BMC depth 6 leaves later reachability open. [proof_sweep.py](.
 | Reachable | `covered` | `aigsim` checks the bit-level trace and the reference model checks the RTL waveform |
 | Unreachable | `unreachable` | Certifaiger, Kissat and related tools check the invariant |
 
+[![The conversion from RTL to a bit-level model is trusted. aigsim and the reference model check traces. Certifaiger and Kissat check invariants.](diagrams/proof-evidence.svg)](diagrams/proof-evidence.svg)
+
 To test a cover, use a property that fails upon reaching the target. In this context `unsafe` in certificate results means the state was reached. Accept `unreachable` only after external validation of the invariant. The upstream translation from RTL to the bit-level model remains trusted.
 
 ## Run and audit

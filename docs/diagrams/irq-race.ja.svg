@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="484" viewBox="0 0 960 484" role="img" aria-labelledby="title desc" lang="ja"
+     font-family="Helvetica Neue, Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" font-size="18" fill="#19334a">
+  <title id="title">通知と消去が重なったときの pending</title>
+  <desc id="desc">サンプル1で event_i と w1c がともに1。サンプル2の pending は正常版が1、消去を優先した版が0になり、ap_set に違反する。</desc>
+  <style>
+    .bold { font-weight: 700; font-size: 21px }
+    .strong { font-weight: 700 }
+    .small { font-size: 16px; fill: #435b70 }
+    .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace }
+    .white { fill: #fff }
+    .teal { fill: #00695e }
+    .blue { fill: #214fb4 }
+    .orange { fill: #874600 }
+    .line { fill: none; stroke: #425f78; stroke-width: 2.5; stroke-linejoin: round }
+  </style>
+  <rect width="960" height="484" rx="16" fill="#f5f8fc"/>
+  <rect x="300" y="18" width="412" height="48" rx="10" fill="#16354f"/>
+  <text x="506" y="49" class="bold white" text-anchor="middle">深さ2で観測する範囲</text>
+  <rect x="716" y="18" width="208" height="48" rx="10" fill="#ffdfaa"/>
+  <text x="820" y="49" class="strong orange" text-anchor="middle">深さ3で追加</text>
+  <rect x="300" y="78" width="624" height="340" rx="10" fill="#fff"/>
+  <rect x="508" y="78" width="208" height="340" rx="0" fill="#eaf1ff"/>
+  <rect x="716" y="78" width="208" height="340" rx="10" fill="#fff1da"/>
+  <text x="404" y="105" class="bold" text-anchor="middle">0</text>
+  <text x="404" y="132" class="small" text-anchor="middle">5 ns</text>
+  <path d="M508 85V411" stroke="#b2c2d3" stroke-dasharray="5 5"/>
+  <text x="612" y="105" class="bold blue" text-anchor="middle">1</text>
+  <text x="612" y="132" class="small" text-anchor="middle">15 ns</text>
+  <path d="M716 85V411" stroke="#b2c2d3" stroke-dasharray="5 5"/>
+  <text x="820" y="105" class="bold orange" text-anchor="middle">2</text>
+  <text x="820" y="132" class="small" text-anchor="middle">25 ns</text>
+  <path d="M300 146h624 M300 201h624 M300 255h624 M300 309h624 M300 363h624" stroke="#d6e0ed"/>
+  <text x="30" y="106" class="strong">サンプル番号</text>
+  <text x="30" y="133" class="small">再生時刻</text>
+  <text x="30" y="181" class="mono strong">rst_n</text>
+  <text x="128" y="181" class="small">0でリセット</text>
+  <path d="M308 187H508V162H716H924" fill="none" stroke="#345975" stroke-width="3.5" stroke-linejoin="round"/>
+  <text x="404" y="176" text-anchor="middle" font-size="17">0</text>
+  <text x="612" y="186" text-anchor="middle" font-size="17">1</text>
+  <text x="820" y="186" text-anchor="middle" font-size="17">1</text>
+  <text x="30" y="235" class="mono strong">event_i</text>
+  <text x="128" y="235" class="small">新しい通知</text>
+  <path d="M308 241H508V216H716V241H924" fill="none" stroke="#345975" stroke-width="3.5" stroke-linejoin="round"/>
+  <text x="404" y="230" text-anchor="middle" font-size="17">0</text>
+  <text x="612" y="240" text-anchor="middle" font-size="17">1</text>
+  <text x="820" y="230" text-anchor="middle" font-size="17">0</text>
+  <text x="30" y="289" class="mono strong">w1c</text>
+  <text x="128" y="289" class="small">消去の要求</text>
+  <path d="M308 295H508V270H716V295H924" fill="none" stroke="#345975" stroke-width="3.5" stroke-linejoin="round"/>
+  <text x="404" y="284" text-anchor="middle" font-size="17">0</text>
+  <text x="612" y="294" text-anchor="middle" font-size="17">1</text>
+  <text x="820" y="284" text-anchor="middle" font-size="17">0</text>
+  <text x="30" y="343" class="mono strong teal">pending</text>
+  <text x="128" y="343" class="strong teal">正常版</text>
+  <path d="M308 337h192" fill="none" stroke="#91a2b8" stroke-width="2" stroke-dasharray="5 6"/>
+  <rect x="370" y="325" width="68" height="24" fill="#fff"/>
+  <text x="404" y="343" class="small" text-anchor="middle">任意</text>
+  <path d="M508 349H716V324H924" fill="none" stroke="#007967" stroke-width="3.5" stroke-linejoin="round"/>
+  <text x="612" y="338" text-anchor="middle" font-size="17">0</text>
+  <text x="820" y="348" text-anchor="middle" font-size="17">1</text>
+  <text x="30" y="397" class="mono strong orange">pending</text>
+  <text x="128" y="397" class="strong orange">消去優先版</text>
+  <path d="M308 391h192" fill="none" stroke="#91a2b8" stroke-width="2" stroke-dasharray="5 6"/>
+  <rect x="370" y="379" width="68" height="24" fill="#fff"/>
+  <text x="404" y="397" class="small" text-anchor="middle">任意</text>
+  <path d="M508 403H716H924" fill="none" stroke="#ad4e00" stroke-width="3.5" stroke-linejoin="round"/>
+  <text x="612" y="392" text-anchor="middle" font-size="17">0</text>
+  <text x="820" y="392" text-anchor="middle" font-size="17">0</text>
+  <rect x="738" y="369" width="164" height="42" rx="8" fill="none" stroke="#ad4e00" stroke-width="2"/>
+  <text x="262" y="448" class="strong blue" text-anchor="middle">サンプル1で通知と消去が同時に届く</text>
+  <path class="line" d="M444 442 L507 442"/>
+  <path fill="#425f78" d="M504 434 L504 450 L516 442z"/>
+  <text x="734" y="448" class="strong orange" text-anchor="middle">サンプル2で ap_set は pending＝1 を要求</text>
+</svg>

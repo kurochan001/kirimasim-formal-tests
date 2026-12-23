@@ -29,6 +29,14 @@ done
 
 Local runs use your binaries without switching to the revisions in [versions.json](../versions.json). `./check.sh --all` requires four-state replay. See [how the tools fit together](related-repositories.md).
 
+### Should I use the pinned or the latest tools?
+
+| Goal | Revision |
+|---|---|
+| Compare counts with these documents or CI | The pins in [versions.json](../versions.json) |
+| Try new checker features | Each repository's `main`. Read [how it differs from the pin](related-repositories.md#pinned-and-latest-revisions) first. |
+| Move a pin | Pass all ten suites and CI with the new revision, then update `versions.json` and the [results](results.md) |
+
 ### What if the output directory already exists?
 
 To keep records separate, the runner requires a fresh path. Omit the directory with `./check.sh --all` to generate one under `runs/`. When calling `run.py` directly, choose a new path on each run.
@@ -53,11 +61,16 @@ This runs 15 extended cases × 2 depths × 2 checkers. Expect 60 runs, 96 witnes
 | 3 | `BOUNDED_SAFE` | No violation through sample 2. Both covers hit. | Verdict and witnesses match. |
 | 4 | `FAILED` | `ap_quiet` fails at sample 3. | Correct label, time and counterexample. During replay only the mutant fails. |
 
-See how one extra sample affects the result in the [waveform and RTL](regression.md#1-why-the-bug-first-appears-at-depth-4).
+See how one extra sample affects the result in the [waveform and RTL](regression.md#1-why-the-bug-first-appears-at-depth-4). In the standard regression on December 23, 2026, 348 of 894 checks gave `FAILED`, all as expected. See the [chart and table by suite](results.md#december-23-native-vectors-and-hierarchy).
 
 ### How do INCONCLUSIVE and INCONSISTENT differ?
 
-`INCONCLUSIVE` leaves a question open. For example, `irq_masked` forbids simultaneous requests, so the required `cp_both` is never hit. `INCONSISTENT` means no inputs satisfy the assumptions through the requested depth. For example, `irq_conflict` requires reset to be both asserted and released at the first sample.
+| Verdict | Meaning | Example | What to check next |
+|---|---|---|---|
+| `INCONCLUSIVE` | Legal inputs exist, but required evidence is missing | `irq_masked` forbids simultaneous requests, so the required `cp_both` is out of reach | Missed covers, depth and overly strong assumptions |
+| `INCONSISTENT` | No legal input sequence reaches the requested depth | `irq_conflict` requires reset and its release at the first sample | The conflicting assumptions and the first impossible sample |
+
+The [verdict order diagram](glossary.md#verdicts) shows how these relate to the other verdicts.
 
 ### Does exit code 2 mean conflicting assumptions?
 

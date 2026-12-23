@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="494" viewBox="0 0 960 494" role="img" aria-labelledby="title desc" lang="en"
+     font-family="Helvetica Neue, Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" font-size="18" fill="#19334a">
+  <title id="title">A spurious induction failure and a real counterexample</title>
+  <desc id="desc">After reset the correct circuit moves only between 00 and 01. The one-step failure from 10 to 11 starts in an unreachable state. The faulty circuit runs 00, 01, 11 and fails at sample 3.</desc>
+  <style>
+    .bold { font-weight: 700; font-size: 21px }
+    .strong { font-weight: 700 }
+    .small { font-size: 16px; fill: #435b70 }
+    .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace }
+    .white { fill: #fff }
+    .teal { fill: #00695e }
+    .blue { fill: #214fb4 }
+    .orange { fill: #874600 }
+    .line { fill: none; stroke: #425f78; stroke-width: 2.5; stroke-linejoin: round }
+  </style>
+  <rect width="960" height="494" rx="16" fill="#f5f8fc"/>
+  <rect x="24" y="18" width="444" height="340" rx="12" fill="#fff" stroke="#94a9bf" stroke-width="1.5"/>
+  <text x="246" y="52" class="bold teal" text-anchor="middle">Correct</text>
+  <path class="line" d="M128 168 L128 241"/>
+  <path fill="#425f78" d="M120 238 L136 238 L128 250z"/>
+  <text x="116" y="214" class="mono" text-anchor="end" font-size="15">sel=1</text>
+  <path class="line" d="M160 248 L160 175"/>
+  <path fill="#425f78" d="M168 178 L152 178 L160 166z"/>
+  <text x="172" y="214" class="mono" font-size="15">sel=0</text>
+  <path class="line" d="M114 110C60 86 60 174 104 150"/>
+  <path fill="#425f78" d="M99 143L106 158L114 146z"/>
+  <text x="88" y="96" class="mono" text-anchor="middle" font-size="15">sel=0</text>
+  <path class="line" d="M114 266C60 242 60 330 104 306"/>
+  <path fill="#425f78" d="M99 299L106 314L114 302z"/>
+  <text x="88" y="252" class="mono" text-anchor="middle" font-size="15">sel=1</text>
+  <path class="line" d="M354 168 L354 239" stroke-dasharray="6 5" style="stroke:#ad4e00"/>
+  <path fill="#ad4e00" d="M346 236 L362 236 L354 248z"/>
+  <path class="line" d="M384 266C438 242 438 330 394 306"/>
+  <path fill="#425f78" d="M399 299L392 314L384 302z"/>
+  <circle cx="144" cy="130" r="36" fill="#dcf6ee" stroke="#007967" stroke-width="2.5"/>
+  <text x="144" y="139" class="mono strong" text-anchor="middle" font-size="25">00</text>
+  <circle cx="144" cy="286" r="36" fill="#dcf6ee" stroke="#007967" stroke-width="2.5"/>
+  <text x="144" y="295" class="mono strong" text-anchor="middle" font-size="25">01</text>
+  <circle cx="354" cy="130" r="36" fill="#e5edf6" stroke="#91a2b8" stroke-width="2.5" stroke-dasharray="6 5"/>
+  <text x="354" y="139" class="mono strong" text-anchor="middle" font-size="25">10</text>
+  <circle cx="354" cy="286" r="36" fill="#e5edf6" stroke="#91a2b8" stroke-width="2.5" stroke-dasharray="6 5"/>
+  <text x="354" y="295" class="mono strong" text-anchor="middle" font-size="25">11</text>
+  <text x="354" y="80" class="small" text-anchor="middle">unreachable</text>
+  <text x="354" y="346" class="small" text-anchor="middle">unreachable</text>
+  <text x="342" y="214" class="strong orange" text-anchor="end" font-size="16">one-step failure</text>
+  <rect x="492" y="18" width="444" height="340" rx="12" fill="#fff" stroke="#94a9bf" stroke-width="1.5"/>
+  <text x="714" y="52" class="bold orange" text-anchor="middle">Faulty</text>
+  <path class="line" d="M596 168 L596 241"/>
+  <path fill="#425f78" d="M588 238 L604 238 L596 250z"/>
+  <text x="584" y="214" class="mono" text-anchor="end" font-size="15">sel=1</text>
+  <path class="line" d="M628 248 L628 175"/>
+  <path fill="#425f78" d="M636 178 L620 178 L628 166z"/>
+  <text x="640" y="214" class="mono" font-size="15">sel=0</text>
+  <path class="line" d="M582 110C528 86 528 174 572 150"/>
+  <path fill="#425f78" d="M567 143L574 158L582 146z"/>
+  <text x="556" y="96" class="mono" text-anchor="middle" font-size="15">sel=0</text>
+  <path class="line" d="M648 286 L773 286" style="stroke:#ad4e00"/>
+  <path fill="#ad4e00" d="M770 278 L770 294 L782 286z"/>
+  <text x="715" y="274" class="mono orange strong" text-anchor="middle" font-size="15">sel=1</text>
+  <path class="line" d="M822 168 L822 239" stroke-dasharray="6 5"/>
+  <path fill="#425f78" d="M814 236 L830 236 L822 248z"/>
+  <path class="line" d="M852 266C906 242 906 330 862 306"/>
+  <path fill="#425f78" d="M867 299L860 314L852 302z"/>
+  <circle cx="612" cy="130" r="36" fill="#dcf6ee" stroke="#007967" stroke-width="2.5"/>
+  <text x="612" y="139" class="mono strong" text-anchor="middle" font-size="25">00</text>
+  <circle cx="612" cy="286" r="36" fill="#dcf6ee" stroke="#007967" stroke-width="2.5"/>
+  <text x="612" y="295" class="mono strong" text-anchor="middle" font-size="25">01</text>
+  <circle cx="822" cy="130" r="36" fill="#e5edf6" stroke="#91a2b8" stroke-width="2.5" stroke-dasharray="6 5"/>
+  <text x="822" y="139" class="mono strong" text-anchor="middle" font-size="25">10</text>
+  <circle cx="822" cy="286" r="36" fill="#fff0d9" stroke="#ad4e00" stroke-width="2.5"/>
+  <text x="822" y="295" class="mono strong" text-anchor="middle" font-size="25">11</text>
+  <text x="660" y="136" class="small">sample 1</text>
+  <text x="612" y="346" class="small" text-anchor="middle">sample 2</text>
+  <text x="822" y="346" class="strong orange" text-anchor="middle">fails at sample 3</text>
+  <text x="246" y="392" class="strong" text-anchor="middle">10 → 11 is not a real counterexample</text>
+  <text x="246" y="420" class="small" text-anchor="middle">Assuming two states in a row, nothing enters 10</text>
+  <text x="714" y="392" class="strong" text-anchor="middle">Apply sel=1 twice after reset</text>
+  <text x="714" y="420" class="small" text-anchor="middle">In replay only the faulty circuit fails at 35 ns</text>
+  <path d="M24 440h912" stroke="#bbcad9"/>
+  <circle cx="60" cy="467" r="9" fill="#dcf6ee" stroke="#007967" stroke-width="2"/>
+  <text x="78" y="473" class="small">reachable</text>
+  <circle cx="210" cy="467" r="9" fill="#e5edf6" stroke="#91a2b8" stroke-width="2" stroke-dasharray="4 3"/>
+  <text x="228" y="473" class="small">unreachable</text>
+  <text x="918" y="473" class="small" text-anchor="end">Digits are hi, lo. rst_n=0 returns any state to 00.</text>
+</svg>

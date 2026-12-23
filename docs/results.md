@@ -13,6 +13,17 @@ These measurements are from December 16, 2026, except for the [standard regressi
 
 ## Standard regression
 
+| Date | Record | Unit tests | Bounded checks | Rejection tests | Witnesses | Replay pairs |
+|---|---|---:|---:|---:|---:|---:|
+| December 13 | [First 42 runs](validation.md) | 9 | 42 | 0 | 26 | 6 |
+| December 15 | [CI at 53b1876](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/49419457007) | 30 | 120 | 0 | 164 | 36 |
+| December 16 | [CI at 0e9f78f](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/49773650383) | 112 | 782 | 100 | 3,363 | 332 |
+| December 23 | [CI at 21831dc](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51206816583) | 115 | 894 | 0 | 3,664 | 374 |
+
+This table leaves out the upstream shell hierarchy probes.
+
+### December 16, ten suites with the pinned tools
+
 [GitHub Actions on Ubuntu 24.04 at 0e9f78f](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/49773650383) passed 112 unit tests. Counts for all ten suites matched macOS arm64. Direct upstream shell probes are separate from the CLI checks.
 
 | Check | Matched | Witnesses | Mutant and control replay pairs |
@@ -34,11 +45,31 @@ The [native pin](../versions.json) moved from f65afec to [2d85e59](https://githu
 
 The increase of 112 bounded checks consists of 100 native vector checks and 12 native hierarchy checks.
 
+[![Stacked bars of 894 bounded checks in ten suites. 174 BOUNDED_SAFE, 6 COVERED, 348 FAILED, 336 INCONCLUSIVE and 30 INCONSISTENT.](diagrams/suite-verdicts.svg)](diagrams/suite-verdicts.svg)
+
+| Suite | Bounded checks | BOUNDED_SAFE | COVERED | FAILED | INCONCLUSIVE | INCONSISTENT | Witnesses | Replay pairs |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [extended](regression.md) | 120 | 36 | 6 | 36 | 34 | 8 | 164 | 36 |
+| [fifo](fifo.md) | 176 | 12 | 0 | 78 | 86 | 0 | 752 | 78 |
+| [bus](bus.md) | 168 | 24 | 0 | 72 | 72 | 0 | 1,272 | 72 |
+| [burst](burst.md) | 70 | 10 | 0 | 28 | 32 | 0 | 362 | 34 |
+| [reset](reset.md) | 40 | 8 | 0 | 28 | 4 | 0 | 232 | 40 |
+| [bounds](bounds.md) | 12 | 2 | 0 | 2 | 8 | 0 | 12 | 2 |
+| [prefix](prefix.md) | 48 | 4 | 0 | 8 | 14 | 22 | 132 | 12 |
+| [vectors-both](vectors.md) | 200 | 70 | 0 | 66 | 64 | 0 | 538 | 68 |
+| [machines](machines.md) | 48 | 6 | 0 | 24 | 18 | 0 | 168 | 24 |
+| [hierarchy](hierarchy.md) | 12 | 2 | 0 | 6 | 4 | 0 | 32 | 8 |
+| **Total** | **894** | **174** | **6** | **348** | **336** | **30** | **3,664** | **374** |
+
+Every count matched its expectation. `FAILED` means an intended fault was found. `INCONCLUSIVE` marks cases where the depth is too short or an assumption is too strong to reach a cover. `hierarchy` counts the 12 native checks and leaves out the upstream shell probes.
+
 ### Comparison builds
 
 On macOS arm64 we combined [fork 8cc1215](https://github.com/kurochan001/kirimasim-formal/commit/8cc12152f4d1ff3f4ee51ffefc796ae7693ada7e), [native ccab7a2](https://github.com/kurochan001/kirimasim-formal-native/commit/ccab7a2e9ebba880eaf019edd54daff927a8ccb6) and [kirimasim 0.6.2 dd31846](https://github.com/kurochan001/kirimasim/commit/dd31846ae5478205726ec67747fafb3d396b7a4b). The simulator used its specified slang revision `6a300f1`.
 
 With the [tests at 0e9f78f](https://github.com/kurochan001/kirimasim-formal-tests/commit/0e9f78fd7e605500d0d66429df20e11124817755), all ten suites matched the pinned outcomes and counts. We audited saved RTL, witnesses and replays for eight individual suites. Separately, the induction and IC3 examples each had one proof and two traces checked externally. The CI pins did not change in this comparison.
+
+On December 23 we ran all ten suites on macOS arm64 with [native fdd9e17](https://github.com/kurochan001/kirimasim-formal-native/commit/fdd9e17) and [kirimasim 0.7.1 053feada](https://github.com/kurochan001/kirimasim/commit/053feadaa250). All 894 bounded checks and the counts for each suite matched CI with the pinned tools. The source of [2c1c9da](https://github.com/kurochan001/kirimasim-formal-native/commit/2c1c9da) on the native `main` branch is identical to fdd9e17. The fork was a local build whose source we did not match to the pin, so treat this run as supplementary.
 
 ## All depths
 

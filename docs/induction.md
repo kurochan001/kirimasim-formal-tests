@@ -15,6 +15,8 @@ States are written in `hi, lo` order. With `rst_n=0` every state returns to `00`
 | 10 | 11 | 11 | 11 | 11 |
 | 11 | 11 | 11 | 11 | 11 |
 
+[![The correct circuit reaches only 00 and 01. The one-step failure goes from unreachable 10 to 11. The faulty circuit runs 00, 01, 11 and fails at sample 3.](diagrams/induction-states.svg)](diagrams/induction-states.svg)
+
 1. **Base case.** Initial reset gives `00` at sample 1. Sample 2 is either `00` or `01`. Both satisfy the property.
 2. **One-step induction.** Starting from any state satisfying the property permits `10 → 11` even on the control. State `10` is unreachable after reset, so this path is excluded from real counterexamples.
 3. **Two-step induction.** Look for two consecutive good states followed by `11`. No predecessor enters `10`, ruling out such a path on the control. Independently check every transition to confirm the high bit stays 0 when it starts at 0.
@@ -41,6 +43,23 @@ Standard CI omits these external checkers. The experiment verifies the SHA-256 o
 | [Certifaiger 10.4.1, b540f0c, MIT](https://github.com/Froleyks/certifaiger/blob/b540f0c595f07fc4e66c2f7e12de9ad97ce56888/LICENSE) | Generate obligations for the certificate |
 | [AIGER 039ec1a, MIT-style terms for the parts used](https://github.com/arminbiere/aiger/blob/039ec1a2cc37d3093ac35c4b6df65336b346f409/LICENSE) | Split and convert obligations with `aigsplit` and `aigtocnf`. Validate counterexamples and premise reachability with `aigsim`. The experiment omits `bliftoaig`, which has separate terms. |
 | [Kissat 4.0.4, 8af8e56, MIT-style terms](https://github.com/arminbiere/kissat/blob/8af8e56f174b778aef3aa45af9f739b2a5f492c2/LICENSE) | Check that no counterexample exists to each obligation |
+
+## Compare native k-induction
+
+The [pinned](../versions.json) native checker has an experimental `--k-induct` mode. It shows the effect of the step count on the same circuit without the upstream shell or external checkers.
+
+```bash
+"$NATIVE" --k-induct ap_safe guard 2 rtl/guard.sv runs/native-k2
+python3 -m json.tool runs/native-k2/k-induction.json
+```
+
+| Steps K | Control | Mutant (`ESCAPE`) |
+|---:|---|---|
+| 1 | `STEP_SAT`, exit 4. Fails on `10 → 11` | `STEP_SAT`, exit 4 |
+| 2 | `ALL_UNSAT`, exit 0 | `STEP_SAT`, exit 4 |
+| 3 | `ALL_UNSAT`, exit 0 | `BASE_FAILED`, exit 1. Real counterexample at sample 3 |
+
+The base case covers K observations starting at sample 1. The mutant fails at sample 3, so K = 2 does not yet give a real counterexample. The native checker's [own test](https://github.com/kurochan001/kirimasim-formal-native/blob/2d85e596ca637f499e7e535cded0478d2c674e9c/tests/k_induction.py) compares these six results with expectations derived by [induction.py](../induction.py). The mode writes no certificate, so it does not count as required evidence below.
 
 ## Required evidence and scope
 

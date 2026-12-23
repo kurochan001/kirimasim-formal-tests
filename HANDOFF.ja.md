@@ -49,27 +49,31 @@ PY
 
 [CI](.github/workflows/regression.yml) はプルリクエストで単体試験を行います。対象ファイルの main へのプッシュと手動実行では、さらに両検証器とシミュレータをビルドし、通常の10試験群を実行して JUnit のある8試験群を再検査します。[21831dc の実行](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51206816583)では単体試験115件と全10試験群が合格しました。
 
-[状態機械の生成試験](docs/machines.ja.md)には3つの実行ファイルが必要です。CI は `python3 sweep.py --stop 8 --out runs/machines` を実行します。各表の16か所を1つずつ反転するときは生成と集計の両方に `--all-flips` を付けます。長い検査は `--start` と `--stop` で分割します。完走前の集計は部分結果です。
+### 通常回帰の試験群
 
-[階層ラベルの調査](docs/hierarchy.ja.md)は `python3 hierarchy.py --out runs/hierarchy-01` で実行します。独自版には判定と証拠を要求します。フォークの CLI はこのラベルを拒否するので、シェルの証拠は別に検算します。同名のアサーションを末尾の名前だけで比較しないでください。
+`./check.sh --all` はこの表の試験群と拡張回帰を実行します。個別に実行するときのコマンドと、変更時に守る条件をまとめます。
 
-[FIFO のデータ試験](docs/fifo.ja.md)は `./check.sh --fifo` で両方式を比較します。[参照キュー](fifo_model.py)で先頭から順に内容を検算します。満杯時に同時要求があるとき、こちらは読み出しのみ、`occupancy` は入れ替えです。
+| 試験群 | 個別のコマンド | 変更するときの注意 |
+|---|---|---|
+| [FIFO のデータ](docs/fifo.ja.md) | `./check.sh --fifo` | [参照キュー](fifo_model.py)で先頭から順に内容を検算する。満杯時の同時要求では読み出しだけを受け付ける。`occupancy` は入れ替え |
+| [バス教材の縮小例](docs/bus.ja.md) | `./check.sh --bus` | 固定アドレス1個、データとストローブ各1ビットに絞り、書き込み要求の組み合わせ、応答保持、同時読み書き、リセットを確認する。遅延2の再生では正常版にも `DELAY2` を残す |
+| [読み出しバースト](docs/burst.ja.md) | `./check.sh --burst` | 各1〜2ビートの要求を2件まで保持し、ID と最終ビートの通知を検査する。満杯だったエッジは、先頭の要求を完了しても次を受け付けない |
+| [電源投入時のリセット](docs/reset.ja.md) | `./check.sh --reset` | `REPLAY_INITIAL` に入れた `boot` だけは、最初のクロック前に反例の初期状態を設定して直ちに解放する。ほかの回路は初期値が X であることを引き続き検査する |
+| [深さの上限](docs/bounds.ja.md) | `./check.sh --bounds` | 1つの深さの期待値は `python3 run.py --bounds --depths 256 --plan` で確認する。範囲指定は両端を含む |
+| [途中で矛盾する仮定](docs/prefix.ja.md) | `./check.sh --prefix` | 全体が INCONSISTENT でも合法な区間での反例を再生する。今の参照モデルでは、仮定がサンプル番号と当該入力だけで決まる。直前の入力や状態に依存する制約を加えるときは、次の観測が可能かを状態ごとに調べる |
+| [多ビット](docs/vectors.ja.md) | `./check.sh --vectors-both` | 両方式の証拠を要求する。`--vectors` は多ビット対応前の独自版にだけ使う |
+| [状態機械の生成](docs/machines.ja.md) | `python3 sweep.py --stop 8 --out runs/machines` | 3つの実行ファイルが必要。16か所を1つずつ反転するときは生成と集計の両方に `--all-flips` を付ける。長い検査は `--start` と `--stop` で分割する。完走前の集計は部分結果 |
+| [階層ラベル](docs/hierarchy.ja.md) | `python3 hierarchy.py --out runs/hierarchy-01` | 独自版には判定と証拠を要求する。フォークの CLI はこのラベルを拒否するので、シェルの証拠は別に検算する。同名のアサーションを末尾の名前だけで比較しない |
 
-[バス教材の縮小例](docs/bus.ja.md)は `./check.sh --bus` です。固定アドレス1個、データとストローブ各1ビットに絞り、書き込み要求の組み合わせ、応答保持、同時読み書きとリセットを確認します。遅延2の再生では正常版にも `DELAY2` を残します。
+### 外部検査器を使う任意の実験
 
-[読み出しバースト](docs/burst.ja.md)は `./check.sh --burst` です。各1〜2ビートの要求を2件まで保持し、ID と最終ビートの通知を検査します。満杯だったエッジは、先頭の要求を完了しても次を受け付けません。
+通常の CI では、外部検査器を必要としない単体試験だけを実行します。`INFORMAL` に加えて `PROOF_TOOLS` と `CERT_CHECK` を[準備](docs/induction.ja.md#再現手順)します。
 
-[電源投入時のリセット試験](docs/reset.ja.md)は `./check.sh --reset` で実行します。`REPLAY_INITIAL` に入れた `boot` だけは、最初のクロック前に反例の初期状態を設定して直ちに解放します。ほかの回路は初期値が X であることを引き続き検査します。
-
-[深さの上限試験](docs/bounds.ja.md)は `./check.sh --bounds` で実行します。個別の深さを再現する場合は `python3 run.py --bounds --depths 256 --plan` のように指定します。範囲指定の両端を含みます。
-
-[途中で仮定が矛盾する試験](docs/prefix.ja.md)は `./check.sh --prefix` です。全体が INCONSISTENT でも合法な区間での反例を再生します。今の参照モデルでは、仮定がサンプル番号と当該入力だけで決まります。直前の入力や状態に依存する制約を追加するときは、次の観測が可能かを状態ごとに調べる必要があります。
-
-[帰納法の独立検査](docs/induction.ja.md)は `python3 induction.py --out runs/induction-01` で実行します。通常の3本に加え、`PROOF_TOOLS` と `CERT_CHECK` が必要です。CI では検査器を必要としない単体試験を実行します。上流シェルの結果は実験用の別スキーマに保存し、0.2 の有界判定に混ぜません。
-
-[状態機械の IC3 試験](docs/ic3.ja.md)は `python3 proof_sweep.py --out runs/ic3` で先頭8表を確認し、`python3 audit_proofs.py --stop 8 --recheck runs/ic3` で証明書とトレースを再検査します。IC3 のビットレベルのトレースと表示用の VCD は異なる長さになり得ます。BMC の最初の観測時点の検査は変更していません。
-
-[前提の到達性](docs/vacuity.ja.md)は同じ外部検査器を用意し、`python3 vacuity.py --out runs/vacuity-01` で確認します。1段 FIFO の `ap_shift` と、常時リセット時の `ap_reset` 以外のすべての assert は、前提が成立しないことまで検査します。
+| 実験 | コマンド | 読み取るときの注意 |
+|---|---|---|
+| [帰納法の独立検査](docs/induction.ja.md) | `python3 induction.py --out runs/induction-01` | `NATIVE` と `KIRIMASIM` も必要。上流シェルの結果は実験用の別スキーマに保存し、0.2 の有界判定に混ぜない |
+| [状態機械の IC3](docs/ic3.ja.md) | `python3 proof_sweep.py --out runs/ic3`<br>`python3 audit_proofs.py --stop 8 --recheck runs/ic3` | 先頭8表を確認し、証明書とトレースを再検査する。IC3 のビットレベルのトレースと表示用の VCD は異なる長さになり得る。BMC では最初の観測時点を引き続き検査する |
+| [前提の到達性](docs/vacuity.ja.md) | `python3 vacuity.py --out runs/vacuity-01` | 1段 FIFO の `ap_shift` と、常時リセット時の `ap_reset` 以外のすべての assert は、前提が成立しないことまで検査する |
 
 ## 不一致を調べる順序
 

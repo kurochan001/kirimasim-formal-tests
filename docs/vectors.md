@@ -43,6 +43,8 @@ Every design requires synchronous reset at sample 0 and allows later resets. Sma
 | patch_ok, patch_clear | [Update either half of four bits](../rtl/patch4.sv). Mutant clears the high half on a low write. | ap_low at 3 |
 | wide_ok, wide_truncate | [65-bit increment](../rtl/wide65.sv). Mutant truncates at 64 bits. | ap_inc at 3 |
 
+[![Correct and faulty bit patterns for sign extension, ascending indices, a partial update and a 65-bit carry.](diagrams/vector-faults.svg)](diagrams/vector-faults.svg)
+
 - Signed `10` (−2) extends to `110`. Zero extension gives positive `010` and misses `cp_negative`.
 - In `asc2` the left end of `d[0:1]` is most significant. The fork emits normalized `[1:0]` in VCD and kirimasim emits the original `[0:1]`. `cp_left` requires `10` and `cp_right` requires `01`, testing both mappings.
 - In `patch4`, writing the low half first can still reach `1001` even if a low write clears the high half. `cp_mixed` alone cannot check retention.
@@ -50,7 +52,13 @@ Every design requires synchronous reset at sample 0 and allows later resets. Sma
 
 ## Results from both checkers
 
-On December 23, 2026, [Linux CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51206816583) ran depths 2–6 with the native checker at [2d85e59](https://github.com/kurochan001/kirimasim-formal-native/commit/2d85e596ca637f499e7e535cded0478d2c674e9c). All 200 bounded checks matched. Each checker gave 35 BOUNDED_SAFE, 33 FAILED and 32 INCONCLUSIVE, with 269 witnesses and 34 replay pairs.
+On December 23, 2026, [Linux CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51206816583) ran depths 2–6 with the native checker at [2d85e59](https://github.com/kurochan001/kirimasim-formal-native/commit/2d85e596ca637f499e7e535cded0478d2c674e9c). All 200 bounded checks matched.
+
+| Checker | Bounded checks | BOUNDED_SAFE | FAILED | INCONCLUSIVE | Witnesses | Replay pairs |
+|---|---:|---:|---:|---:|---:|---:|
+| Fork | 100 | 35 | 33 | 32 | 269 | 34 |
+| Native | 100 | 35 | 33 | 32 | 269 | 34 |
+| Total | 200 | 70 | 66 | 64 | 538 | 68 |
 
 ## Results on December 16
 

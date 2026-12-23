@@ -13,6 +13,17 @@
 
 ## 通常の回帰
 
+| 日付 | 記録 | 単体試験 | 有界検査 | 拒否試験 | 証拠 | 再生 |
+|---|---|---:|---:|---:|---:|---:|
+| 12月13日 | [初期の42実行](validation.ja.md) | 9 | 42 | 0 | 26 | 6組 |
+| 12月15日 | [53b1876 の CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/49419457007) | 30 | 120 | 0 | 164 | 36組 |
+| 12月16日 | [0e9f78f の CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/49773650383) | 112 | 782 | 100 | 3,363 | 332組 |
+| 12月23日 | [21831dc の CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51206816583) | 115 | 894 | 0 | 3,664 | 374組 |
+
+この表に上流シェルの階層調査は含めていません。
+
+### 12月16日　固定版の10試験群
+
 [GitHub Actions の実行記録（0e9f78f、Ubuntu 24.04）](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/49773650383)で単体試験112件が合格し、10試験群の件数が macOS arm64 での結果と一致しました。通常の両 CLI に渡す試験と、上流シェルを直接調べる試験は分けています。
 
 | 検査 | 期待と一致した件数 | 証拠 | 不具合版と正常版の再生 |
@@ -34,11 +45,31 @@
 
 有界検査が112件増えた内訳は、独自版の多ビット100件と階層ラベル12件です。
 
+[![10試験群の有界検査894件を判定別に積み上げた横棒グラフ。BOUNDED_SAFE 174、COVERED 6、FAILED 348、INCONCLUSIVE 336、INCONSISTENT 30。](diagrams/suite-verdicts.ja.svg)](diagrams/suite-verdicts.ja.svg)
+
+| 試験群 | 有界検査 | BOUNDED_SAFE | COVERED | FAILED | INCONCLUSIVE | INCONSISTENT | 証拠 | 再生（組） |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [extended](regression.ja.md) | 120 | 36 | 6 | 36 | 34 | 8 | 164 | 36 |
+| [fifo](fifo.ja.md) | 176 | 12 | 0 | 78 | 86 | 0 | 752 | 78 |
+| [bus](bus.ja.md) | 168 | 24 | 0 | 72 | 72 | 0 | 1,272 | 72 |
+| [burst](burst.ja.md) | 70 | 10 | 0 | 28 | 32 | 0 | 362 | 34 |
+| [reset](reset.ja.md) | 40 | 8 | 0 | 28 | 4 | 0 | 232 | 40 |
+| [bounds](bounds.ja.md) | 12 | 2 | 0 | 2 | 8 | 0 | 12 | 2 |
+| [prefix](prefix.ja.md) | 48 | 4 | 0 | 8 | 14 | 22 | 132 | 12 |
+| [vectors-both](vectors.ja.md) | 200 | 70 | 0 | 66 | 64 | 0 | 538 | 68 |
+| [machines](machines.ja.md) | 48 | 6 | 0 | 24 | 18 | 0 | 168 | 24 |
+| [hierarchy](hierarchy.ja.md) | 12 | 2 | 0 | 6 | 4 | 0 | 32 | 8 |
+| **計** | **894** | **174** | **6** | **348** | **336** | **30** | **3,664** | **374** |
+
+どの行も期待値と一致した件数です。`FAILED` は意図した不具合の検出、`INCONCLUSIVE` は深さ不足や過剰な仮定で cover に届かない条件を表します。`hierarchy` は独自版の12件だけを数え、上流シェルの調査は含めていません。
+
 ### 別の版での照合
 
 macOS arm64 で、[フォーク 8cc1215](https://github.com/kurochan001/kirimasim-formal/commit/8cc12152f4d1ff3f4ee51ffefc796ae7693ada7e)、[独自版 ccab7a2](https://github.com/kurochan001/kirimasim-formal-native/commit/ccab7a2e9ebba880eaf019edd54daff927a8ccb6)、[kirimasim 0.6.2 dd31846](https://github.com/kurochan001/kirimasim/commit/dd31846ae5478205726ec67747fafb3d396b7a4b) を組み合わせました。シミュレータにはこの版が指定する slang `6a300f1` を使いました。
 
 [0e9f78f の試験](https://github.com/kurochan001/kirimasim-formal-tests/commit/0e9f78fd7e605500d0d66429df20e11124817755)で、10試験群の合否と件数は固定版と一致しました。個別の8試験群は保存した RTL、証拠と再生結果も再検査しました。別途、帰納法と IC3 の例でそれぞれ証明1件とトレース2件を外部検査しました。この照合では CI の固定版を変更していません。
+
+12月23日には macOS arm64 で、独自版 [fdd9e17](https://github.com/kurochan001/kirimasim-formal-native/commit/fdd9e17) と [kirimasim 0.7.1 053feada](https://github.com/kurochan001/kirimasim/commit/053feadaa250) を使って10試験群を実行しました。有界検査894件と各試験群の件数は、固定版の CI と一致しました。独自版の `main` にある [2c1c9da](https://github.com/kurochan001/kirimasim-formal-native/commit/2c1c9da) のソースは fdd9e17 と同じです。フォークは固定版と同じソースかを確認していない手元のビルドなので、参考の記録として扱います。
 
 ## すべての深さで照合した結果
 

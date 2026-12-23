@@ -15,6 +15,8 @@ python3 run.py --prefix --plan
 
 ## 深さ4での結果
 
+[![6条件をサンプル0から3まで並べた図。prefix_bug と prefix_stop3 はサンプル2で違反する。stop1、stop2、stop3、clean3 はそれぞれ1、2、3、3で合法な入力がなくなる。](diagrams/prefix-cases.ja.svg)](diagrams/prefix-cases.ja.svg)
+
 | 条件 | 初めて不可能なサンプル | 判定 | `ap_data` | 到達した cover のサンプル |
 |---|---:|---|---|---|
 | `prefix_ok` | なし | BOUNDED_SAFE | BOUNDED_SAFE | 0、1、2、3 |

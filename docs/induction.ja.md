@@ -15,6 +15,8 @@
 | 10 | 11 | 11 | 11 | 11 |
 | 11 | 11 | 11 | 11 | 11 |
 
+[![正常版で到達できるのは00と01だけ。1段の失敗は到達不能な10から11への遷移で起きる。不具合版は00、01、11と進み、サンプル3で違反する。](diagrams/induction-states.ja.svg)](diagrams/induction-states.ja.svg)
+
 1. **基底**　初回リセット後のサンプル1は `00` です。サンプル2は `00` か `01` で、どちらも性質を満たします。
 2. **1段の帰納検査**　性質を満たす任意の状態から始めると、正常版でも `10 → 11` で失敗します。`10` はリセット後に到達できないため、この経路を実反例には数えません。
 3. **2段の帰納検査**　性質を満たす連続した2状態から、次に `11` に入る経路を調べます。先行状態から `10` に入る遷移がないため、正常版に該当する経路はありません。別の確認方法として、正常版で上位ビットが0のまま保たれることも全遷移で確かめます。
@@ -41,6 +43,23 @@ python3 induction.py --engine informal-ic3 --out runs/ic3-01
 | [Certifaiger 10.4.1、b540f0c、MIT](https://github.com/Froleyks/certifaiger/blob/b540f0c595f07fc4e66c2f7e12de9ad97ce56888/LICENSE) | 証明書が満たすべき条件を生成 |
 | [AIGER 039ec1a、使用部分は MIT 形式](https://github.com/arminbiere/aiger/blob/039ec1a2cc37d3093ac35c4b6df65336b346f409/LICENSE) | `aigsplit` と `aigtocnf` で条件を分離・変換し、`aigsim` で反例と前提の到達を確認。ライセンスの例外に当たる `bliftoaig` は不使用 |
 | [Kissat 4.0.4、8af8e56、MIT 形式](https://github.com/arminbiere/kissat/blob/8af8e56f174b778aef3aa45af9f739b2a5f492c2/LICENSE) | 各条件への反例が存在しないことを検査 |
+
+## 独自版の k 帰納法と比べる
+
+[固定版](../versions.json)の独自版には、k 帰納法を調べる試験機能 `--k-induct` があります。上流シェルや外部検査器を使わずに、同じ回路で段数の違いを確かめられます。
+
+```bash
+"$NATIVE" --k-induct ap_safe guard 2 rtl/guard.sv runs/native-k2
+python3 -m json.tool runs/native-k2/k-induction.json
+```
+
+| 段数 K | 正常版 | 不具合版（`ESCAPE`） |
+|---:|---|---|
+| 1 | `STEP_SAT`、終了値4。`10 → 11` で失敗 | `STEP_SAT`、終了値4 |
+| 2 | `ALL_UNSAT`、終了値0 | `STEP_SAT`、終了値4 |
+| 3 | `ALL_UNSAT`、終了値0 | `BASE_FAILED`、終了値1。サンプル3の実反例 |
+
+基底で調べるのはサンプル1から K 回の観測です。不具合版の違反はサンプル3なので、K＝2 ではまだ実反例になりません。独自版の[試験](https://github.com/kurochan001/kirimasim-formal-native/blob/2d85e596ca637f499e7e535cded0478d2c674e9c/tests/k_induction.py)は、[induction.py](../induction.py) から求めた期待値とこの6通りを照合しています。この機能は証明書を出力しないので、下の「採用する証拠」には数えません。
 
 ## 採用する証拠と保証範囲
 

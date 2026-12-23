@@ -49,6 +49,10 @@ These are **overall verdicts for one checker invocation**. The regression passes
 
 Unsupported inputs can also cause [exit code 2](faq.md#does-exit-code-2-mean-conflicting-assumptions). Code 3 indicates an execution error. Read the report and diagnostics together.
 
+The verdict follows the order below. For example, a design with a counterexample is still `INCONSISTENT` overall when no legal input reaches the requested depth.
+
+[![Checks run in order: completion, a legal trace, counterexamples, covers and completed search, then whether an assertion exists. The first match sets the verdict and exit code.](diagrams/verdict-flow.svg)](diagrams/verdict-flow.svg)
+
 | Term used elsewhere | Meaning |
 |---|---|
 | `NOT_REACHED` | The native checker did not reach an individual cover within the bound. It may be reachable later. |

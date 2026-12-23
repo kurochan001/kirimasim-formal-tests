@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="440" viewBox="0 0 960 440" role="img" aria-labelledby="title desc" lang="ja"
+     font-family="Helvetica Neue, Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" font-size="18" fill="#19334a">
+  <title id="title">深さ254、255、256で観測できる範囲</title>
+  <desc id="desc">サンプル N の値は N−1。深さ254は値252まで、深さ255は値253まで、深さ256は次の値まで観測する。最後の値は正常版が254、不具合版が255で、深さ256だけが違いを見分ける。</desc>
+  <style>
+    .bold { font-weight: 700; font-size: 21px }
+    .strong { font-weight: 700 }
+    .small { font-size: 16px; fill: #435b70 }
+    .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace }
+    .white { fill: #fff }
+    .teal { fill: #00695e }
+    .blue { fill: #214fb4 }
+    .orange { fill: #874600 }
+    .line { fill: none; stroke: #425f78; stroke-width: 2.5; stroke-linejoin: round }
+  </style>
+  <rect width="960" height="440" rx="16" fill="#f5f8fc"/>
+  <rect x="196" y="20" width="468" height="178" rx="10" fill="#fff"/>
+  <rect x="564" y="20" width="100" height="178" rx="10" fill="#fff1da"/>
+  <path d="M364 27V191" stroke="#b2c2d3" stroke-dasharray="5 5"/>
+  <path d="M464 27V191" stroke="#b2c2d3" stroke-dasharray="5 5"/>
+  <path d="M564 27V191" stroke="#b2c2d3" stroke-dasharray="5 5"/>
+  <path d="M196 70h468 M196 134h468" stroke="#d6e0ed"/>
+  <text x="30" y="53" class="strong">サンプル番号</text>
+  <text x="30" y="108" class="strong teal">正常版の値</text>
+  <text x="30" y="172" class="strong orange">不具合版の値</text>
+  <text x="280" y="53" class="small" text-anchor="middle">0 … 252</text>
+  <text x="414" y="53" class="bold" text-anchor="middle">253</text>
+  <text x="514" y="53" class="bold" text-anchor="middle">254</text>
+  <text x="614" y="53" class="bold" text-anchor="middle">255</text>
+  <text x="280" y="108" class="small" text-anchor="middle">任意、0 … 251</text>
+  <text x="414" y="108" class="bold" text-anchor="middle">252</text>
+  <text x="514" y="108" class="bold" text-anchor="middle">253</text>
+  <text x="614" y="108" class="bold teal" text-anchor="middle">254</text>
+  <text x="280" y="172" class="small" text-anchor="middle">任意、0 … 251</text>
+  <text x="414" y="172" class="bold" text-anchor="middle">252</text>
+  <text x="514" y="172" class="bold" text-anchor="middle">253</text>
+  <text x="614" y="172" class="bold orange" text-anchor="middle">255</text>
+  <text x="800" y="53" class="strong" text-anchor="middle">全体の判定</text>
+  <text x="800" y="104" class="small" text-anchor="middle">値253の次は254のはず。</text>
+  <text x="800" y="130" class="small" text-anchor="middle">不具合版は255へ飛ぶ。</text>
+  <text x="30" y="254" class="strong">深さ254</text>
+  <rect x="196" y="220" width="264" height="54" rx="10" fill="#16354f"/>
+  <text x="328" y="254" class="strong white" text-anchor="middle">サンプル0〜253を観測</text>
+  <text x="684" y="243" class="strong">両版とも INCONCLUSIVE</text>
+  <text x="684" y="267" class="small">cover はどちらも未達</text>
+  <text x="30" y="324" class="strong">深さ255</text>
+  <rect x="196" y="290" width="364" height="54" rx="10" fill="#16354f"/>
+  <text x="378" y="324" class="strong white" text-anchor="middle">サンプル0〜254を観測</text>
+  <text x="684" y="313" class="strong">両版とも INCONCLUSIVE</text>
+  <text x="684" y="337" class="small">cp_last が未達</text>
+  <text x="30" y="394" class="strong">深さ256</text>
+  <rect x="196" y="360" width="464" height="54" rx="10" fill="#fff0d9" stroke="#d29b49" stroke-width="1.5"/>
+  <text x="428" y="394" class="strong orange" text-anchor="middle">サンプル0〜255を観測</text>
+  <text x="684" y="383" class="strong teal">正常版 BOUNDED_SAFE</text>
+  <text x="684" y="407" class="strong orange">不具合版 FAILED</text>
+</svg>

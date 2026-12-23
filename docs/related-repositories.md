@@ -31,6 +31,18 @@ Solid arrows mark calls in the standard `./check.sh --all` regression. Dashed ar
 
 Both checkers receive the same `design.sv` and depth. [oracle.py](../oracle.py) enumerates inputs and states from the specification to determine the first observable violation or cover hit. [run.py](../run.py) and [evidence.py](../evidence.py) validate each backend independently. The native checker and simulator share [slang](https://github.com/kurochan001/slang). The fork uses a separate front end, [svlang](https://github.com/mayurkubavat/svlang).
 
+### Pinned and latest revisions
+
+CI results count only for the pinned revisions. This table compares them with each `main` branch as checked on December 23, 2026.
+
+| Repository | Pinned | `main` | Main difference |
+|---|---|---|---|
+| kirimasim-formal | [97fcdeb](https://github.com/kurochan001/kirimasim-formal/commit/97fcdeb53dc7933edd69deaecd348a6d5db38ddb) | [5cca453](https://github.com/kurochan001/kirimasim-formal/commit/5cca453) | Merges upstream v0.2.1 and adds CI. The added CLI source is unchanged. |
+| kirimasim-formal-native | [2d85e59](https://github.com/kurochan001/kirimasim-formal-native/commit/2d85e596ca637f499e7e535cded0478d2c674e9c) | [2c1c9da](https://github.com/kurochan001/kirimasim-formal-native/commit/2c1c9da) | Adds experimental invariant search with `--find-invariant` |
+| kirimasim | [2772e55](https://github.com/kurochan001/kirimasim/commit/2772e55f59805d366c3e7621301860683f3605ea), after 0.6.1 | [a178610](https://github.com/kurochan001/kirimasim/commit/a178610), after 0.7.1 | Includes releases 0.6.2, 0.7.0 and 0.7.1 |
+
+See [comparison builds](results.md#comparison-builds) for a standard regression with newer revisions. Before moving a pin, all ten suites must pass in CI.
+
 ### Two entry points in the fork
 
 | Executable | Called by | Results |
@@ -46,9 +58,9 @@ For example, the upstream shell can distinguish identical labels in different ch
 |---|---|---|
 | [kirimasim-tests](https://github.com/kurochan001/kirimasim-tests) | Checks simulator behavior against SystemVerilog semantics | Here we check formal verdicts and counterexamples and use the simulator to replay them. |
 | [lsi-verification-handbook](https://github.com/kurochan001/lsi-verification-handbook/tree/7293e382044ef74973b57f02519b1575e7a05e9e) | Verification exercises | The [FIFO](fifo.md), [bus](bus.md) and [burst](burst.md) examples adapt selected rules to small designs both checkers can handle. These results cover only those adaptations. |
-| [kirimasim-unr](https://github.com/kurochan001/kirimasim-unr) | Uses both checkers to investigate coverage items missed by simulation | Optional proof experiments use its [build instructions](https://github.com/kurochan001/kirimasim-unr/blob/e371ef27611cb7da0e1b5b29e99c6d020c7ecc3f/tools/build-proof-tools.sh). `CERT_CHECK` points to the fork's [certificate script](https://github.com/kurochan001/kirimasim-formal/blob/97fcdeb53dc7933edd69deaecd348a6d5db38ddb/scripts/certificate_check.py). |
-| [kirimasim-regress](https://github.com/kurochan001/kirimasim-regress) | Runs test plans and aggregates results | UNR can emit `formal.json` for regression. Direct integration with this suite is future work. |
-| [kirima-meta](https://github.com/kurochan001/kirima-meta/blob/main/manifest.toml) | Tracks repositories and revisions across the series | The manifest reviewed on December 16, 2026 included kirimasim, UNR and regress. It did not track the fork, native checker or this suite. |
+| [kirimasim-unr](https://github.com/kurochan001/kirimasim-unr) | Sorts coverage points missed by simulation into reachable, unreachable and undecided, using both checkers | Its [L2 tests](https://github.com/kurochan001/kirimasim-unr/blob/eed9ec6d401610b2d61d50d147a3148f930729ad/tests/README.md#例題-l2) take RTL and expectations from this suite. In return, optional proof experiments here use its [build instructions](https://github.com/kurochan001/kirimasim-unr/blob/e371ef27611cb7da0e1b5b29e99c6d020c7ecc3f/tools/build-proof-tools.sh). `CERT_CHECK` points to the fork's [certificate script](https://github.com/kurochan001/kirimasim-formal/blob/97fcdeb53dc7933edd69deaecd348a6d5db38ddb/scripts/certificate_check.py). |
+| [kirimasim-regress](https://github.com/kurochan001/kirimasim-regress) | Runs test plans and aggregates results | It can judge formal checks recorded by a runner, and UNR emits `formal.json` for it. Direct integration with this suite is future work. |
+| [kirima-meta](https://github.com/kurochan001/kirima-meta/blob/main/manifest.toml) | Tracks repositories and revisions across the series | The manifest reviewed on December 23, 2026 included kirimasim, UNR and regress. It did not track the fork, native checker or this suite. |
 
 ## Where to start investigating
 

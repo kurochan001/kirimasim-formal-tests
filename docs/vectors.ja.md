@@ -43,6 +43,8 @@ python3 run.py --vectors-both --plan
 | patch_ok、patch_clear | [4ビットの上半分・下半分の更新](../rtl/patch4.sv)。変更版は下半分の更新時に上半分をクリア | ap_low が3 |
 | wide_ok、wide_truncate | [65ビットの加算](../rtl/wide65.sv)。変更版は64ビットで切り捨て | ap_inc が3 |
 
+[![符号拡張、昇順の添字、部分更新、65ビット加算の4例について、正常版と変更版のビット列を比べた図。](diagrams/vector-faults.ja.svg)](diagrams/vector-faults.ja.svg)
+
 - 符号付きの 10（−2）を代入すると 110 です。ゼロ拡張した 010 は正で、負の状態を観測する cp_negative に到達しません。
 - asc2 では d[0:1] の左端が最上位ビットです。フォークは正規化した [1:0]、kirimasim は元の [0:1] を VCD に出力します。cp_left は 10、cp_right は 01 を要求し、インデックスと値の対応を両方向で確認します。
 - patch4 では下半分の書き込みで上半分が消えても、下半分を先に書けば値 1001 に到達できます。cp_mixed だけでは保持の正しさは判定できません。
@@ -50,7 +52,13 @@ python3 run.py --vectors-both --plan
 
 ## 両方式での確認記録
 
-2026年12月23日、[Linux CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51206816583) で独自版 [2d85e59](https://github.com/kurochan001/kirimasim-formal-native/commit/2d85e596ca637f499e7e535cded0478d2c674e9c) を使い、深さ2〜6を調べました。有界検査200件がすべて期待に一致しました。どちらの方式も BOUNDED_SAFE 35件、FAILED 33件、INCONCLUSIVE 32件で、証拠は269件、再生は34組です。
+2026年12月23日、[Linux CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51206816583) で独自版 [2d85e59](https://github.com/kurochan001/kirimasim-formal-native/commit/2d85e596ca637f499e7e535cded0478d2c674e9c) を使い、深さ2〜6を調べました。有界検査200件がすべて期待に一致しました。
+
+| 方式 | 有界検査 | BOUNDED_SAFE | FAILED | INCONCLUSIVE | 証拠 | 再生 |
+|---|---:|---:|---:|---:|---:|---:|
+| フォーク | 100 | 35 | 33 | 32 | 269 | 34組 |
+| 独自版 | 100 | 35 | 33 | 32 | 269 | 34組 |
+| 計 | 200 | 70 | 66 | 64 | 538 | 68組 |
 
 ## 12月16日の確認記録
 

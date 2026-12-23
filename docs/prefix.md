@@ -15,6 +15,8 @@ Three other registers track the first three edges, including reset. `as_limit` f
 
 ## Results at depth 4
 
+[![Six cases across samples 0 to 3. prefix_bug and prefix_stop3 violate at sample 2. Legal input runs out at samples 1, 2, 3 and 3 for stop1, stop2, stop3 and clean3.](diagrams/prefix-cases.svg)](diagrams/prefix-cases.svg)
+
 | Case | First impossible sample | Overall | `ap_data` | Cover hit samples |
 |---|---:|---|---|---|
 | `prefix_ok` | None | BOUNDED_SAFE | BOUNDED_SAFE | 0, 1, 2, 3 |

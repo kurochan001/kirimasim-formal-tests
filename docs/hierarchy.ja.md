@@ -13,6 +13,8 @@
 | フォーク内の上流シェル | 詳細なプロパティ名が Tcl の台帳、raw.json、VCD に残ります。各々を独立に検算します。 |
 | kirimasim | 同じ行番号の違反でも診断の `tb.dut.left` と `tb.dut.right` で区別できます。 |
 
+[![left と right が同じラベルを持つ。独自版は left.ap_sample、上流シェルは branches.left.ap_sample、kirimasim は tb.dut.left で区別し、フォークの CLI は終了値3で拒否する。](diagrams/hierarchy-labels.ja.svg)](diagrams/hierarchy-labels.ja.svg)
+
 [調査用スクリプト](../hierarchy.py) は、独自版の判定、証拠、再生をほかの有界検査と同じ方法で調べます。フォークは CLI の診断まで確認し、別に上流のシェルの証拠を検算します。終了値3を有界検査の合格に読み替えたり、共通形式の report.json を合成したりしません。どちらかの挙動が変わった場合は調査が失敗します。
 
 ## 手順

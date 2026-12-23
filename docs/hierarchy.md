@@ -13,6 +13,8 @@
 | Upstream shell in the fork | Qualified names survive in the Tcl inventory, `raw.json` and VCDs. Check each independently. |
 | kirimasim | Diagnostic paths `tb.dut.left` and `tb.dut.right` distinguish violations on the same line. |
 
+[![left and right share labels. The native checker uses left.ap_sample, the upstream shell branches.left.ap_sample and kirimasim tb.dut.left. The fork's CLI exits 3.](diagrams/hierarchy-labels.svg)](diagrams/hierarchy-labels.svg)
+
 The [probe](../hierarchy.py) checks native verdicts, witnesses and replays like any other bounded suite. For the fork it checks the CLI's exact diagnostic, then validates shell evidence separately. It never counts exit 3 as a bounded success or synthesizes a shared report. If either behavior changes, the probe fails.
 
 ## Procedure

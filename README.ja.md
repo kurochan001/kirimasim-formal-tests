@@ -80,6 +80,10 @@ export KIRIMASIM="$PWD/../kirimasim/build/src/driver/kirimasim"
 | [状態機械](docs/machines.ja.md) | 全65,536表で各1か所を変更して393,216実行。先頭4,096表の各16か所で208,896実行 |
 | [IC3 の証明と到達例](docs/ic3.ja.md) | 全65,536表 × 4状態。トレース210,688件、不変条件51,456件を外部で検査 |
 
+通常の `--all` の894件を判定ごとに分けると次のようになります。約4割の `FAILED` は、意図して入れた不具合を検出した結果です。証拠と再生の件数は[試験群ごとの表](docs/results.ja.md#12月23日独自版の多ビットと階層)にあります。
+
+[![10試験群の有界検査894件を判定別に積み上げた横棒グラフ。BOUNDED_SAFE 174、COVERED 6、FAILED 348、INCONCLUSIVE 336、INCONSISTENT 30。](docs/diagrams/suite-verdicts.ja.svg)](docs/diagrams/suite-verdicts.ja.svg)
+
 ### 個別の試験を選ぶ
 
 次の表の再生数は `KIRIMASIM` を指定した場合の値です。1組につき正常版と不具合版を各1回再生します。初期の42実行は拡張回帰に含まれ、`--all` では1回だけ数えます。
@@ -105,7 +109,19 @@ export KIRIMASIM="$PWD/../kirimasim/build/src/driver/kirimasim"
 | [状態機械](docs/machines.ja.md) | 同じ遷移表を2ビットのレジスタと1ビットのレジスタ2本で表し、各状態への最短距離と1ビットの故障を調べます。CI は8表を使います。 |
 | [階層ラベル](docs/hierarchy.ja.md) | 独自版と上流シェルで、子回路の同名ラベルをインスタンスごとに検査します。フォークの CLI は階層ラベルに未対応です。 |
 
-多ビット試験の FIFO は、満杯時の同時要求で1件入れ替えます。データ試験では同じ条件で読み出しだけを受け付けます。
+多ビット試験の FIFO は、満杯時の同時要求で1件入れ替えます。データ試験では同じ条件で読み出しだけを受け付けます。[2つの FIFO の違い](docs/fifo.ja.md#受付と保持の規則)を図で確認できます。
+
+[固定版](versions.json)の各ツールが対応する範囲は次のとおりです。
+
+| 機能 | フォークの CLI | 上流シェル | 独自版 | このリポジトリでの検査 |
+|---|---|---|---|---|
+| 1ビットと packed の多ビットの有界検査 | 対応 | 対応 | 対応 | 通常回帰で両方式の判定を照合 |
+| 子回路の同名ラベル | 未対応 | 対応 | 対応 | 通常回帰で独自版の判定と上流シェルの証拠を検査 |
+| 時間予算の指定 | 未対応 | 対応 | 対応 | なし |
+| k 帰納法 | 未対応 | 対応 | 試験機能 | 任意の実験で上流シェルの証明書を外部検査 |
+| IC3 による証明 | 未対応 | 対応 | 未対応 | 同上 |
+
+独自版の `main` には、不変条件を探す試験機能が加わりました。[固定版と最新版の差](docs/related-repositories.ja.md#固定版と最新版の差)を参照してください。
 
 ### 帰納法と証明書を試す
 
@@ -117,7 +133,16 @@ export KIRIMASIM="$PWD/../kirimasim/build/src/driver/kirimasim"
 
 ### GitHub Actions で実行する
 
-[Formal regression](https://github.com/kurochan001/kirimasim-formal-tests/actions/workflows/regression.yml) の **Run workflow** から実行できます。`main` に試験コード、RTL、`versions.json`、`docs/baseline.json`、`docs/spec-0.3.ja.md`、ワークフローのいずれかの変更をプッシュした場合も、両検証器とシミュレータをビルドして `./check.sh --all` を実行します。保存後に JUnit がある8試験群を再検査します。プルリクエストでは Python の単体試験を実行します。
+[Formal regression](https://github.com/kurochan001/kirimasim-formal-tests/actions/workflows/regression.yml) は、きっかけによって実行する範囲が変わります。
+
+| きっかけ | 単体試験 | ビルドと通常の10試験群 | 保存結果の再検査 |
+|---|---|---|---|
+| プルリクエスト | 実行 | なし | なし |
+| 下記の対象ファイルを変えた `main` へのプッシュ | 実行 | 実行 | JUnit がある8試験群 |
+| 対象ファイル以外だけを変えた `main` へのプッシュ | なし | なし | なし |
+| 画面の **Run workflow** | 実行 | 実行 | JUnit がある8試験群 |
+
+対象ファイルは、Python の試験コード、RTL、`check.sh`、`versions.json`、`docs/baseline.json`、`docs/spec-0.3.ja.md`、ワークフローです。ビルドするのは[固定版](versions.json)の両検証器とシミュレータです。
 
 ## 結果を調べる
 

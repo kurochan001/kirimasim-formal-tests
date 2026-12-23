@@ -21,6 +21,8 @@ On the edge from 253 to 254, the mutant assigns the low bit again, skipping to 2
 | 255 | 254 | `cp_before` hit | Same. The next sample is beyond the bound. |
 | 256 | 255 | `cp_last` also hit. BOUNDED_SAFE | `ap_last` fails. FAILED |
 
+[![Samples 253, 254 and 255 hold 252, 253 and 254 in the correct circuit. Only the last value differs in the faulty one. Only depth 256 observes sample 255.](diagrams/depth-256.svg)](diagrams/depth-256.svg)
+
 Both designs give INCONCLUSIVE at depths 254 and 255. At 256 the mutant misses `cp_last`. We read maximal witnesses from both checkers and validate all 256 samples of inputs and transitions. In four-state replay only the mutant fails at 2,555 ns. The pinned runs matched all 12 invocations, 12 witnesses and two replay pairs.
 
 ## Try other depths

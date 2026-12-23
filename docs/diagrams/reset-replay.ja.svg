@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="412" viewBox="0 0 960 412" role="img" aria-labelledby="title desc" lang="ja"
+     font-family="Helvetica Neue, Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" font-size="18" fill="#19334a">
+  <title id="title">同じ初期値から比べるリセット漏れ</title>
+  <desc id="desc">boot_full は初期値11が最初のリセットで消えず、サンプル1で違反する。boot_once は最初のリセットで00になるが、書き込み後の再リセットが効かず、サンプル3で違反する。</desc>
+  <style>
+    .bold { font-weight: 700; font-size: 21px }
+    .strong { font-weight: 700 }
+    .small { font-size: 16px; fill: #435b70 }
+    .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace }
+    .white { fill: #fff }
+    .teal { fill: #00695e }
+    .blue { fill: #214fb4 }
+    .orange { fill: #874600 }
+    .line { fill: none; stroke: #425f78; stroke-width: 2.5; stroke-linejoin: round }
+  </style>
+  <rect width="960" height="412" rx="16" fill="#f5f8fc"/>
+  <text x="30" y="128" class="strong">サンプル</text>
+  <text x="30" y="154" class="small">再生時刻</text>
+  <text x="30" y="206" class="strong">エッジでの入力</text>
+  <text x="30" y="262" class="strong teal">正常版</text>
+  <text x="30" y="326" class="strong orange">不具合版</text>
+  <rect x="176" y="18" width="244" height="74" rx="10" fill="#16354f"/>
+  <text x="298" y="48" class="bold white mono" text-anchor="middle">boot_full</text>
+  <text x="298" y="76" class="white" text-anchor="middle" font-size="16">両方1なら消えない</text>
+  <rect x="176" y="100" width="244" height="254" rx="10" fill="#fff"/>
+  <rect x="298" y="100" width="122" height="254" rx="10" fill="#fff1da"/>
+  <path d="M176 170h244 M176 222h244 M176 290h244" stroke="#d6e0ed"/>
+  <text x="237" y="128" class="bold" text-anchor="middle">0</text>
+  <text x="237" y="154" class="small" text-anchor="middle">5 ns</text>
+  <text x="237" y="202" class="small" text-anchor="middle">リセット</text>
+  <rect x="203" y="236" width="68" height="40" rx="8" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5"/>
+  <text x="237" y="264" class="bold mono" text-anchor="middle">11</text>
+  <rect x="203" y="300" width="68" height="40" rx="8" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5"/>
+  <text x="237" y="328" class="bold mono" text-anchor="middle">11</text>
+  <path d="M298 107V347" stroke="#b2c2d3" stroke-dasharray="5 5"/>
+  <text x="359" y="128" class="bold orange" text-anchor="middle">1</text>
+  <text x="359" y="154" class="small" text-anchor="middle">15 ns</text>
+  <text x="359" y="202" class="small" text-anchor="middle">任意</text>
+  <rect x="325" y="236" width="68" height="40" rx="8" fill="#dff5ef" stroke="#55a89c" stroke-width="1.5"/>
+  <text x="359" y="264" class="bold mono" text-anchor="middle">00</text>
+  <rect x="325" y="300" width="68" height="40" rx="8" fill="#fff0d9" stroke="#d29b49" stroke-width="1.5"/>
+  <text x="359" y="328" class="bold mono orange" text-anchor="middle">11</text>
+  <rect x="444" y="18" width="492" height="74" rx="10" fill="#16354f"/>
+  <text x="690" y="48" class="bold white mono" text-anchor="middle">boot_once</text>
+  <text x="690" y="76" class="white" text-anchor="middle" font-size="16">2回目以降のリセットが効かない</text>
+  <rect x="444" y="100" width="492" height="254" rx="10" fill="#fff"/>
+  <rect x="813" y="100" width="123" height="254" rx="10" fill="#fff1da"/>
+  <path d="M444 170h492 M444 222h492 M444 290h492" stroke="#d6e0ed"/>
+  <text x="505" y="128" class="bold" text-anchor="middle">0</text>
+  <text x="505" y="154" class="small" text-anchor="middle">5 ns</text>
+  <text x="505" y="202" class="small" text-anchor="middle">リセット</text>
+  <rect x="471" y="236" width="68" height="40" rx="8" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5"/>
+  <text x="505" y="264" class="bold mono" text-anchor="middle">11</text>
+  <rect x="471" y="300" width="68" height="40" rx="8" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5"/>
+  <text x="505" y="328" class="bold mono" text-anchor="middle">11</text>
+  <path d="M567 107V347" stroke="#b2c2d3" stroke-dasharray="5 5"/>
+  <text x="628" y="128" class="bold" text-anchor="middle">1</text>
+  <text x="628" y="154" class="small" text-anchor="middle">15 ns</text>
+  <text x="628" y="202" class="mono" text-anchor="middle" font-size="16">en=d=1</text>
+  <rect x="594" y="236" width="68" height="40" rx="8" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5"/>
+  <text x="628" y="264" class="bold mono" text-anchor="middle">00</text>
+  <rect x="594" y="300" width="68" height="40" rx="8" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5"/>
+  <text x="628" y="328" class="bold mono" text-anchor="middle">00</text>
+  <path d="M690 107V347" stroke="#b2c2d3" stroke-dasharray="5 5"/>
+  <text x="751" y="128" class="bold" text-anchor="middle">2</text>
+  <text x="751" y="154" class="small" text-anchor="middle">25 ns</text>
+  <text x="751" y="202" class="small" text-anchor="middle">再リセット</text>
+  <rect x="717" y="236" width="68" height="40" rx="8" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5"/>
+  <text x="751" y="264" class="bold mono" text-anchor="middle">11</text>
+  <rect x="717" y="300" width="68" height="40" rx="8" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5"/>
+  <text x="751" y="328" class="bold mono" text-anchor="middle">11</text>
+  <path d="M813 107V347" stroke="#b2c2d3" stroke-dasharray="5 5"/>
+  <text x="874" y="128" class="bold orange" text-anchor="middle">3</text>
+  <text x="874" y="154" class="small" text-anchor="middle">35 ns</text>
+  <text x="874" y="202" class="small" text-anchor="middle">任意</text>
+  <rect x="840" y="236" width="68" height="40" rx="8" fill="#dff5ef" stroke="#55a89c" stroke-width="1.5"/>
+  <text x="874" y="264" class="bold mono" text-anchor="middle">00</text>
+  <rect x="840" y="300" width="68" height="40" rx="8" fill="#fff0d9" stroke="#d29b49" stroke-width="1.5"/>
+  <text x="874" y="328" class="bold mono orange" text-anchor="middle">11</text>
+  <text x="480" y="390" class="small" text-anchor="middle">数字は q、valid の順。時刻0で両版に同じ初期値を与え、最初の立ち上がりより前に解放する。</text>
+</svg>

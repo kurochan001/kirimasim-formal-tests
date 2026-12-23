@@ -80,6 +80,10 @@ On December 23, 2026, [Linux CI](https://github.com/kurochan001/kirimasim-formal
 | [State machines](docs/machines.md) | 393,216 runs with one bit flipped per table across 65,536 tables. 208,896 runs with every bit flipped individually in the first 4,096 tables |
 | [IC3 proofs and witnesses](docs/ic3.md) | 65,536 tables × 4 states. External checks of 210,688 traces and 51,456 invariants |
 
+The chart splits the 894 checks in `--all` by verdict. About 40% are `FAILED` because the suites contain intended faults for the checkers to find. Witness and replay counts are in the [table by suite](docs/results.md#december-23-native-vectors-and-hierarchy).
+
+[![Stacked bars of 894 bounded checks in ten suites. 174 BOUNDED_SAFE, 6 COVERED, 348 FAILED, 336 INCONCLUSIVE and 30 INCONSISTENT.](docs/diagrams/suite-verdicts.svg)](docs/diagrams/suite-verdicts.svg)
+
 ### Choose an individual suite
 
 Replay counts assume `KIRIMASIM` is set. A pair runs the faulty and correct designs once each. The extended suite includes the 42 initial runs, which count only once in `--all`.
@@ -105,7 +109,19 @@ The standard regression runs the seven suites from `--extended` through `--prefi
 | [State machines](docs/machines.md) | Compare a two-bit register with two single-bit registers, shortest distances and single-bit faults. CI uses eight tables. |
 | [Hierarchical labels](docs/hierarchy.md) | The native checker and the upstream shell distinguish identical labels in child instances. The fork's CLI lacks hierarchical label support. |
 
-With simultaneous requests when full, the vector FIFO replaces one item. The FIFO data test accepts only the read.
+With simultaneous requests when full, the vector FIFO replaces one item. The FIFO data test accepts only the read. See the [diagram of both FIFOs](docs/fifo.md#acceptance-and-retention).
+
+The [pinned](versions.json) tools support the following features.
+
+| Feature | Fork CLI | Upstream shell | Native checker | Checked here |
+|---|---|---|---|---|
+| Bounded checks on scalars and packed vectors | Yes | Yes | Yes | Standard regression compares both checkers |
+| Identical labels in child instances | No | Yes | Yes | Standard regression checks native verdicts and upstream evidence |
+| Time budget options | No | Yes | Yes | No |
+| k-induction | No | Yes | Experimental | Optional experiment with external checks of upstream certificates |
+| IC3 proofs | No | Yes | No | Same as above |
+
+The native `main` branch has since gained an experimental invariant search. See [pinned and latest revisions](docs/related-repositories.md#pinned-and-latest-revisions).
 
 ### Try induction and certificates
 
@@ -117,7 +133,16 @@ The [optional induction and IC3 experiment](docs/induction.md) contrasts a one-s
 
 ### Run on GitHub Actions
 
-Select **Run workflow** in [Formal regression](https://github.com/kurochan001/kirimasim-formal-tests/actions/workflows/regression.yml). Pushes to `main` that change Python code, RTL, `check.sh`, `versions.json`, `docs/baseline.json`, `docs/spec-0.3.ja.md` or the workflow also build both checkers and the simulator, run `./check.sh --all` and audit the eight suites with JUnit reports. Pull requests run the Python unit tests.
+What [Formal regression](https://github.com/kurochan001/kirimasim-formal-tests/actions/workflows/regression.yml) runs depends on the trigger.
+
+| Trigger | Unit tests | Build and ten standard suites | Audit of saved results |
+|---|---|---|---|
+| Pull request | Yes | No | No |
+| Push to `main` that changes a file listed below | Yes | Yes | Eight suites with JUnit reports |
+| Push to `main` that changes only other files | No | No | No |
+| **Run workflow** button | Yes | Yes | Eight suites with JUnit reports |
+
+The listed files are Python code, RTL, `check.sh`, `versions.json`, `docs/baseline.json`, `docs/spec-0.3.ja.md` and the workflow. The build uses the [pinned](versions.json) checkers and simulator.
 
 ## Inspect results
 

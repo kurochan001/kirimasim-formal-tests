@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="504" viewBox="0 0 960 504" role="img" aria-labelledby="title desc" lang="en"
+     font-family="Helvetica Neue, Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" font-size="18" fill="#19334a">
+  <title id="title">Where six cases stay legal at depth 4</title>
+  <desc id="desc">Rows are cases and columns are samples 0 to 3. Legal samples reach covers. prefix_bug and prefix_stop3 violate at sample 2. In prefix_stop3 the violation survives the assumption conflict at sample 3.</desc>
+  <style>
+    .bold { font-weight: 700; font-size: 21px }
+    .strong { font-weight: 700 }
+    .small { font-size: 16px; fill: #435b70 }
+    .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace }
+    .white { fill: #fff }
+    .teal { fill: #00695e }
+    .blue { fill: #214fb4 }
+    .orange { fill: #874600 }
+    .line { fill: none; stroke: #425f78; stroke-width: 2.5; stroke-linejoin: round }
+  </style>
+  <rect width="960" height="504" rx="16" fill="#f5f8fc"/>
+  <defs><pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="9" height="9" fill="#dde5ee"/><path d="M0 0V9" stroke="#b5c3d2" stroke-width="3"/></pattern></defs>
+  <text x="312" y="40" class="bold" text-anchor="middle">0</text>
+  <text x="312" y="66" class="mono" text-anchor="middle" font-size="15">cp_initial</text>
+  <text x="424" y="40" class="bold" text-anchor="middle">1</text>
+  <text x="424" y="66" class="mono" text-anchor="middle" font-size="15">cp_start</text>
+  <text x="536" y="40" class="bold" text-anchor="middle">2</text>
+  <text x="536" y="66" class="mono" text-anchor="middle" font-size="15">cp_data</text>
+  <text x="648" y="40" class="bold" text-anchor="middle">3</text>
+  <text x="648" y="66" class="mono" text-anchor="middle" font-size="15">cp_end</text>
+  <text x="30" y="40" class="strong">Sample</text>
+  <text x="30" y="66" class="small">Cover reached there</text>
+  <text x="824" y="40" class="strong" text-anchor="middle">Overall</text>
+  <text x="824" y="66" class="small" text-anchor="middle">depth 4</text>
+  <text x="30" y="104" class="mono strong">prefix_ok</text>
+  <text x="30" y="126" class="small">correct, no limit</text>
+  <rect x="259" y="82" width="106" height="50" rx="8" fill="#fff" stroke="#94a9bf" stroke-width="1.5"/>
+  <circle cx="312" cy="107" r="7" fill="#007967"/>
+  <rect x="371" y="82" width="106" height="50" rx="8" fill="#fff" stroke="#94a9bf" stroke-width="1.5"/>
+  <circle cx="424" cy="107" r="7" fill="#007967"/>
+  <rect x="483" y="82" width="106" height="50" rx="8" fill="#fff" stroke="#94a9bf" stroke-width="1.5"/>
+  <circle cx="536" cy="107" r="7" fill="#007967"/>
+  <rect x="595" y="82" width="106" height="50" rx="8" fill="#fff" stroke="#94a9bf" stroke-width="1.5"/>
+  <circle cx="648" cy="107" r="7" fill="#007967"/>
+  <text x="824" y="114" class="mono strong teal" text-anchor="middle">BOUNDED_SAFE</text>
+  <text x="30" y="162" class="mono strong">prefix_bug</text>
+  <text x="30" y="184" class="small">inverted, no limit</text>
+  <rect x="259" y="140" width="106" height="50" rx="8" fill="#fff" stroke="#94a9bf" stroke-width="1.5"/>
+  <circle cx="312" cy="165" r="7" fill="#007967"/>
+  <rect x="371" y="140" width="106" height="50" rx="8" fill="#fff" stroke="#94a9bf" stroke-width="1.5"/>
+  <circle cx="424" cy="165" r="7" fill="#007967"/>
+  <rect x="483" y="140" width="106" height="50" rx="8" fill="#fff0d9" stroke="#d29b49" stroke-width="1.5"/>
+  <circle cx="504" cy="165" r="7" fill="#007967"/>
+  <text x="548" y="171" class="strong orange" text-anchor="middle">fails</text>
+  <rect x="595" y="140" width="106" height="50" rx="8" fill="#fff" stroke="#94a9bf" stroke-width="1.5"/>
+  <circle cx="648" cy="165" r="7" fill="#007967"/>
+  <text x="824" y="172" class="mono strong orange" text-anchor="middle">FAILED</text>
+  <text x="30" y="220" class="mono strong">prefix_stop1</text>
+  <text x="30" y="242" class="small">inverted, 1 illegal</text>
+  <rect x="259" y="198" width="106" height="50" rx="8" fill="#fff" stroke="#94a9bf" stroke-width="1.5"/>
+  <circle cx="312" cy="223" r="7" fill="#007967"/>
+  <rect x="371" y="198" width="106" height="50" rx="8" fill="url(#hatch)"/>
+  <rect x="384" y="209" width="80" height="28" rx="6" fill="#fff"/>
+  <text x="424" y="229" class="small" text-anchor="middle">illegal</text>
+  <rect x="483" y="198" width="106" height="50" rx="8" fill="url(#hatch)"/>
+  <rect x="595" y="198" width="106" height="50" rx="8" fill="url(#hatch)"/>
+  <text x="824" y="230" class="mono strong" text-anchor="middle">INCONSISTENT</text>
+  <text x="30" y="278" class="mono strong">prefix_stop2</text>
+  <text x="30" y="300" class="small">inverted, 2 illegal</text>
+  <rect x="259" y="256" width="106" height="50" rx="8" fill="#fff" stroke="#94a9bf" stroke-width="1.5"/>
+  <circle cx="312" cy="281" r="7" fill="#007967"/>
+  <rect x="371" y="256" width="106" height="50" rx="8" fill="#fff" stroke="#94a9bf" stroke-width="1.5"/>
+  <circle cx="424" cy="281" r="7" fill="#007967"/>
+  <rect x="483" y="256" width="106" height="50" rx="8" fill="url(#hatch)"/>
+  <rect x="496" y="267" width="80" height="28" rx="6" fill="#fff"/>
+  <text x="536" y="287" class="small" text-anchor="middle">illegal</text>
+  <rect x="595" y="256" width="106" height="50" rx="8" fill="url(#hatch)"/>
+  <text x="824" y="288" class="mono strong" text-anchor="middle">INCONSISTENT</text>
+  <text x="30" y="336" class="mono strong">prefix_stop3</text>
+  <text x="30" y="358" class="small">inverted, 3 illegal</text>
+  <rect x="259" y="314" width="106" height="50" rx="8" fill="#fff" stroke="#94a9bf" stroke-width="1.5"/>
+  <circle cx="312" cy="339" r="7" fill="#007967"/>
+  <rect x="371" y="314" width="106" height="50" rx="8" fill="#fff" stroke="#94a9bf" stroke-width="1.5"/>
+  <circle cx="424" cy="339" r="7" fill="#007967"/>
+  <rect x="483" y="314" width="106" height="50" rx="8" fill="#fff0d9" stroke="#d29b49" stroke-width="1.5"/>
+  <circle cx="504" cy="339" r="7" fill="#007967"/>
+  <text x="548" y="345" class="strong orange" text-anchor="middle">fails</text>
+  <rect x="595" y="314" width="106" height="50" rx="8" fill="url(#hatch)"/>
+  <rect x="608" y="325" width="80" height="28" rx="6" fill="#fff"/>
+  <text x="648" y="345" class="small" text-anchor="middle">illegal</text>
+  <text x="824" y="338" class="mono strong" text-anchor="middle">INCONSISTENT</text>
+  <text x="824" y="360" class="small" text-anchor="middle">evidence at 2 is valid</text>
+  <text x="30" y="394" class="mono strong">prefix_clean3</text>
+  <text x="30" y="416" class="small">correct, 3 illegal</text>
+  <rect x="259" y="372" width="106" height="50" rx="8" fill="#fff" stroke="#94a9bf" stroke-width="1.5"/>
+  <circle cx="312" cy="397" r="7" fill="#007967"/>
+  <rect x="371" y="372" width="106" height="50" rx="8" fill="#fff" stroke="#94a9bf" stroke-width="1.5"/>
+  <circle cx="424" cy="397" r="7" fill="#007967"/>
+  <rect x="483" y="372" width="106" height="50" rx="8" fill="#fff" stroke="#94a9bf" stroke-width="1.5"/>
+  <circle cx="536" cy="397" r="7" fill="#007967"/>
+  <rect x="595" y="372" width="106" height="50" rx="8" fill="url(#hatch)"/>
+  <rect x="608" y="383" width="80" height="28" rx="6" fill="#fff"/>
+  <text x="648" y="403" class="small" text-anchor="middle">illegal</text>
+  <text x="824" y="404" class="mono strong" text-anchor="middle">INCONSISTENT</text>
+  <path d="M24 446h912" stroke="#bbcad9"/>
+  <circle cx="40" cy="474" r="7" fill="#007967"/>
+  <text x="56" y="480" class="small">cover reached</text>
+  <rect x="230" y="463" width="34" height="22" rx="5" fill="#fff0d9" stroke="#d29b49" stroke-width="1.5"/>
+  <text x="274" y="480" class="small">ap_data violated</text>
+  <rect x="470" y="463" width="34" height="22" rx="5" fill="url(#hatch)"/>
+  <text x="514" y="480" class="small">no input satisfies the assumptions</text>
+</svg>

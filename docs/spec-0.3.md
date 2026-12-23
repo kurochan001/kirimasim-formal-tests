@@ -2,7 +2,18 @@
 
 [日本語](spec-0.3.ja.md) · [README](../README.md) · [Documentation guide](README.md) · [Getting started](getting-started.md) · [Glossary](glossary.md) · [FAQ](faq.md)
 
-December 16, 2026. These extensions follow [0.2](spec.md). The pinned CLIs and [initial 42 runs](baseline.json) remain usable. Budgets, native vector output and unbounded proofs still need implementation and testing in the relevant checkers. As of December 23, 2026, the pinned native checker writes the D4 signal table and vector traces, and [both checkers pass the vector cases](vectors.md).
+December 16, 2026. These extensions follow [0.2](spec.md). The pinned CLIs and [initial 42 runs](baseline.json) remain usable. Progress differs between proposals and checkers.
+
+## Implementation status
+
+This table reflects the [pinned revisions](../versions.json) on December 23, 2026.
+
+| Proposal | Fork CLI | Native checker | Checked by this suite |
+|---|---|---|---|
+| [Signal table and vector values](#2-signal-table-and-value-encoding-d4) | Values in VCD. No `signals` table | Supported | [Vector cases](vectors.md) on both checkers |
+| [Time budgets](#3-time-budgets-and-reasons-for-missing-goals-d2-f1-f2-n1) | No option. Fixed at 3 s per query and 25 s in total | Set with `--query-timeout-ms` and `--total-timeout-s` | No |
+| `reason` for unresolved results | No | Written with `--details` or a budget option | No |
+| [Unbounded `PROVEN` verdict](#4-accepting-unbounded-verdicts-f4-f7-n2) | No | No. Experimental induction modes write separate JSON | [Upstream certificates](induction.md) in optional experiments |
 
 ## 1. Verification sequence
 

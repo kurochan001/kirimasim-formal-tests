@@ -31,6 +31,18 @@
 
 両検証器には同じ `design.sv` と深さを渡します。[oracle.py](../oracle.py) は回路の仕様から入力と状態を列挙し、最初に違反や到達を観測できる時点を求めます。[run.py](../run.py) と [evidence.py](../evidence.py) は各検証器の出力を別々に検算します。独自版とシミュレータは [slang](https://github.com/kurochan001/slang) を共有します。フォーク側の [svlang](https://github.com/mayurkubavat/svlang) とは別のフロントエンドです。
 
+### 固定版と最新版の差
+
+CI が合格の根拠にするのは固定版だけです。次の表は2026年12月23日に確認した各 `main` との差です。
+
+| リポジトリ | 固定版 | 確認した `main` | 主な差 |
+|---|---|---|---|
+| kirimasim-formal | [97fcdeb](https://github.com/kurochan001/kirimasim-formal/commit/97fcdeb53dc7933edd69deaecd348a6d5db38ddb) | [5cca453](https://github.com/kurochan001/kirimasim-formal/commit/5cca453) | 上流 v0.2.1 の取り込みと CI の追加。追加 CLI のソースは同じ |
+| kirimasim-formal-native | [2d85e59](https://github.com/kurochan001/kirimasim-formal-native/commit/2d85e596ca637f499e7e535cded0478d2c674e9c) | [2c1c9da](https://github.com/kurochan001/kirimasim-formal-native/commit/2c1c9da) | 不変条件を探す試験機能 `--find-invariant` |
+| kirimasim | [2772e55](https://github.com/kurochan001/kirimasim/commit/2772e55f59805d366c3e7621301860683f3605ea)（0.6.1 の後） | [a178610](https://github.com/kurochan001/kirimasim/commit/a178610)（0.7.1 の後） | 0.6.2、0.7.0、0.7.1 のリリースを含む |
+
+最新に近い組み合わせで通常回帰を実行した記録は[別の版での照合](results.ja.md#別の版での照合)にあります。固定版を上げるときは、CI の全10試験群を通してから採用します。
+
 ### 同じフォークにある2つの入口
 
 | 実行ファイル | 呼び出す箇所 | 扱う結果 |
@@ -46,9 +58,9 @@
 |---|---|---|
 | [kirimasim-tests](https://github.com/kurochan001/kirimasim-tests) | シミュレータが SystemVerilog の仕様どおりに動くかを検査する | こちらの `kirimasim-formal-tests` は検証器の判定と反例を検査し、シミュレータを反例の再生に使う |
 | [lsi-verification-handbook](https://github.com/kurochan001/lsi-verification-handbook/tree/7293e382044ef74973b57f02519b1575e7a05e9e) | 検証教材 | [FIFO](fifo.ja.md)、[独立した読み書き](bus.ja.md)、[バースト](burst.ja.md) の仕様を参考に、両検証器で扱える小規模な回路を作成。教材の全課題の合格は意味しない |
-| [kirimasim-unr](https://github.com/kurochan001/kirimasim-unr) | シミュレーションで未到達の項目を調べる。両検証器を利用する別のツール | 任意の証明検査で [ビルド手順](https://github.com/kurochan001/kirimasim-unr/blob/e371ef27611cb7da0e1b5b29e99c6d020c7ecc3f/tools/build-proof-tools.sh) を利用。`CERT_CHECK` はフォーク側の [検査スクリプト](https://github.com/kurochan001/kirimasim-formal/blob/97fcdeb53dc7933edd69deaecd348a6d5db38ddb/scripts/certificate_check.py) を指す |
-| [kirimasim-regress](https://github.com/kurochan001/kirimasim-regress) | 検証計画に従って試験を実行し、結果を集約する | UNR には回帰向けの `formal.json` 出力がある。この共通試験からの直接連携は今後の課題 |
-| [kirima-meta](https://github.com/kurochan001/kirima-meta/blob/main/manifest.toml) | シリーズのリポジトリと版を管理する | 2026年12月16日に確認した管理表には kirimasim、UNR、regress などを収録。フォーク・独自版・この共通試験の3つは管理表の対象外 |
+| [kirimasim-unr](https://github.com/kurochan001/kirimasim-unr) | シミュレーションで未到達の項目を、到達できるもの、到達できないもの、未決に分ける。両検証器を利用する別のツール | UNR の[例題 L2](https://github.com/kurochan001/kirimasim-unr/blob/eed9ec6d401610b2d61d50d147a3148f930729ad/tests/README.md#例題-l2)は、このリポジトリの RTL と参照モデルを期待値に使う。こちらは任意の証明検査で [ビルド手順](https://github.com/kurochan001/kirimasim-unr/blob/e371ef27611cb7da0e1b5b29e99c6d020c7ecc3f/tools/build-proof-tools.sh) を利用。`CERT_CHECK` はフォーク側の [検査スクリプト](https://github.com/kurochan001/kirimasim-formal/blob/97fcdeb53dc7933edd69deaecd348a6d5db38ddb/scripts/certificate_check.py) を指す |
+| [kirimasim-regress](https://github.com/kurochan001/kirimasim-regress) | 検証計画に従って試験を実行し、結果を集約する | ランナーが記録したフォーマル検査を判定する機能があり、UNR は回帰向けの `formal.json` を出力する。この共通試験からの直接連携は今後の課題 |
+| [kirima-meta](https://github.com/kurochan001/kirima-meta/blob/main/manifest.toml) | シリーズのリポジトリと版を管理する | 2026年12月23日に確認した管理表には kirimasim、UNR、regress などを収録。フォーク・独自版・この共通試験の3つは管理表の対象外 |
 
 ## 問題を追うときの入口
 

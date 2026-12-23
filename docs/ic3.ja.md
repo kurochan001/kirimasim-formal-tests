@@ -13,6 +13,8 @@
 | 到達可能 | `covered` | `aigsim` によるビットレベルのトレースと、参照モデルによる RTL 波形の検算 |
 | 到達不能 | `unreachable` | Certifaiger と Kissat などによる不変条件の検査 |
 
+[![RTL からビットレベルのモデルへの変換は信頼する範囲。到達トレースは aigsim と参照モデルで、不変条件は Certifaiger と Kissat で検査する。](diagrams/proof-evidence.ja.svg)](diagrams/proof-evidence.ja.svg)
+
 cover の成立を調べるため、対象の状態に到達すると破れる性質を使います。証明書の `unsafe` はその状態への到達を表します。`unreachable` は不変条件を外部検査できた場合に限って採用します。上流が行う RTL からビットレベルへの変換は信頼する範囲に残ります。
 
 ## 実行と再検査

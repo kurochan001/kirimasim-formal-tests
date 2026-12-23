@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="476" viewBox="0 0 960 476" role="img" aria-labelledby="title desc" lang="ja"
+     font-family="Helvetica Neue, Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" font-size="18" fill="#19334a">
+  <title id="title">読み書きが同時に来たときの2つの FIFO</title>
+  <desc id="desc">3段の FIFO で読み出しと書き込みが同時に来た場合。空では書き込みだけ、途中では両方を受け付ける。満杯ではデータ試験が読み出しだけを受けて2件に減り、占有数試験は入れ替えて3件のままになる。</desc>
+  <style>
+    .bold { font-weight: 700; font-size: 21px }
+    .strong { font-weight: 700 }
+    .small { font-size: 16px; fill: #435b70 }
+    .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace }
+    .white { fill: #fff }
+    .teal { fill: #00695e }
+    .blue { fill: #214fb4 }
+    .orange { fill: #874600 }
+    .line { fill: none; stroke: #425f78; stroke-width: 2.5; stroke-linejoin: round }
+  </style>
+  <rect width="960" height="476" rx="16" fill="#f5f8fc"/>
+  <rect x="698" y="16" width="234" height="392" rx="12" fill="#fff1da"/>
+  <text x="30" y="116" class="strong">エッジの直前</text>
+  <text x="30" y="142" class="small">左が先頭</text>
+  <text x="30" y="216" class="strong">データ試験</text>
+  <text x="30" y="242" class="small mono">fifo_data</text>
+  <text x="30" y="336" class="strong">占有数試験</text>
+  <text x="30" y="362" class="small mono">occupancy</text>
+  <text x="331" y="48" class="bold" text-anchor="middle">空</text>
+  <rect x="244" y="88" width="54" height="50" rx="8" fill="#fff" stroke="#b2c2d3" stroke-dasharray="4 4"/>
+  <rect x="304" y="88" width="54" height="50" rx="8" fill="#fff" stroke="#b2c2d3" stroke-dasharray="4 4"/>
+  <rect x="364" y="88" width="54" height="50" rx="8" fill="#fff" stroke="#b2c2d3" stroke-dasharray="4 4"/>
+  <rect x="244" y="190" width="54" height="50" rx="8" fill="#fff0d9" stroke="#d29b49" stroke-width="1.5"/>
+  <text x="271" y="223" class="bold orange" text-anchor="middle">D</text>
+  <rect x="304" y="190" width="54" height="50" rx="8" fill="#fff" stroke="#b2c2d3" stroke-dasharray="4 4"/>
+  <rect x="364" y="190" width="54" height="50" rx="8" fill="#fff" stroke="#b2c2d3" stroke-dasharray="4 4"/>
+  <path class="line" d="M331 142 L331 177"/>
+  <path fill="#425f78" d="M323 174 L339 174 L331 186z"/>
+  <text x="331" y="268" class="strong" text-anchor="middle">書き込みだけ受理</text>
+  <rect x="244" y="310" width="174" height="50" rx="8" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5"/>
+  <text x="331" y="342" class="strong" text-anchor="middle">0件 → 1件</text>
+  <text x="331" y="390" class="small" text-anchor="middle">データ試験と同じ件数</text>
+  <text x="573" y="48" class="bold" text-anchor="middle">空きあり</text>
+  <rect x="486" y="88" width="54" height="50" rx="8" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="513" y="121" class="bold blue" text-anchor="middle">A</text>
+  <rect x="546" y="88" width="54" height="50" rx="8" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="573" y="121" class="bold blue" text-anchor="middle">B</text>
+  <rect x="606" y="88" width="54" height="50" rx="8" fill="#fff" stroke="#b2c2d3" stroke-dasharray="4 4"/>
+  <rect x="486" y="190" width="54" height="50" rx="8" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="513" y="223" class="bold blue" text-anchor="middle">B</text>
+  <rect x="546" y="190" width="54" height="50" rx="8" fill="#fff0d9" stroke="#d29b49" stroke-width="1.5"/>
+  <text x="573" y="223" class="bold orange" text-anchor="middle">D</text>
+  <rect x="606" y="190" width="54" height="50" rx="8" fill="#fff" stroke="#b2c2d3" stroke-dasharray="4 4"/>
+  <path class="line" d="M573 142 L573 177"/>
+  <path fill="#425f78" d="M565 174 L581 174 L573 186z"/>
+  <text x="573" y="268" class="strong" text-anchor="middle">両方を受理</text>
+  <rect x="486" y="310" width="174" height="50" rx="8" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5"/>
+  <text x="573" y="342" class="strong" text-anchor="middle">2件 → 2件</text>
+  <text x="573" y="390" class="small" text-anchor="middle">データ試験と同じ件数</text>
+  <text x="815" y="48" class="bold orange" text-anchor="middle">満杯</text>
+  <rect x="728" y="88" width="54" height="50" rx="8" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="755" y="121" class="bold blue" text-anchor="middle">A</text>
+  <rect x="788" y="88" width="54" height="50" rx="8" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="815" y="121" class="bold blue" text-anchor="middle">B</text>
+  <rect x="848" y="88" width="54" height="50" rx="8" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="875" y="121" class="bold blue" text-anchor="middle">C</text>
+  <rect x="728" y="190" width="54" height="50" rx="8" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="755" y="223" class="bold blue" text-anchor="middle">B</text>
+  <rect x="788" y="190" width="54" height="50" rx="8" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="815" y="223" class="bold blue" text-anchor="middle">C</text>
+  <rect x="848" y="190" width="54" height="50" rx="8" fill="#fff" stroke="#b2c2d3" stroke-dasharray="4 4"/>
+  <path class="line" d="M815 142 L815 177"/>
+  <path fill="#425f78" d="M807 174 L823 174 L815 186z"/>
+  <text x="815" y="268" class="strong" text-anchor="middle">読み出しだけ受理</text>
+  <rect x="728" y="310" width="174" height="50" rx="8" fill="#fff0d9" stroke="#d29b49" stroke-width="1.5"/>
+  <text x="815" y="342" class="strong orange" text-anchor="middle">3件 → 3件</text>
+  <text x="815" y="390" class="strong orange" text-anchor="middle">1件を入れ替える</text>
+  <path d="M24 72h912 M24 288h912" stroke="#c5d4e2"/>
+  <text x="480" y="446" class="small" text-anchor="middle">D は同じエッジで書き込むデータ。1段でも、満杯のデータ試験は1件から0件、占有数試験は1件のままになる。</text>
+</svg>

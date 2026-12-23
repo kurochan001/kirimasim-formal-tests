@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="424" viewBox="0 0 960 424" role="img" aria-labelledby="title desc" lang="ja"
+     font-family="Helvetica Neue, Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" font-size="18" fill="#19334a">
+  <title id="title">1ビート目と重なった次の要求が消える</title>
+  <desc id="desc">サンプル1で ID 0 の2ビート要求を受け付ける。サンプル2で1ビート目の受け渡しと ID 1 の要求が重なる。サンプル3で正常版は2件を保持し、変更版は ID 1 を失う。</desc>
+  <style>
+    .bold { font-weight: 700; font-size: 21px }
+    .strong { font-weight: 700 }
+    .small { font-size: 16px; fill: #435b70 }
+    .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace }
+    .white { fill: #fff }
+    .teal { fill: #00695e }
+    .blue { fill: #214fb4 }
+    .orange { fill: #874600 }
+    .line { fill: none; stroke: #425f78; stroke-width: 2.5; stroke-linejoin: round }
+  </style>
+  <rect width="960" height="424" rx="16" fill="#f5f8fc"/>
+  <rect x="174" y="20" width="762" height="326" rx="10" fill="#fff"/>
+  <rect x="428" y="20" width="254" height="326" rx="0" fill="#eaf1ff"/>
+  <rect x="682" y="20" width="254" height="326" rx="10" fill="#fff1da"/>
+  <text x="301" y="47" class="bold" text-anchor="middle">1</text>
+  <text x="301" y="74" class="small" text-anchor="middle">15 ns</text>
+  <path d="M428 27V339" stroke="#b2c2d3" stroke-dasharray="5 5"/>
+  <text x="555" y="47" class="bold blue" text-anchor="middle">2</text>
+  <text x="555" y="74" class="small" text-anchor="middle">25 ns</text>
+  <path d="M682 27V339" stroke="#b2c2d3" stroke-dasharray="5 5"/>
+  <text x="809" y="47" class="bold orange" text-anchor="middle">3</text>
+  <text x="809" y="74" class="small" text-anchor="middle">35 ns</text>
+  <path d="M174 88h762 M174 174h762 M174 260h762" stroke="#d6e0ed"/>
+  <text x="30" y="48" class="strong">サンプル番号</text>
+  <text x="30" y="75" class="small">再生時刻</text>
+  <text x="30" y="137" class="strong">この時点の入力</text>
+  <text x="30" y="212" class="strong teal">正常版</text>
+  <text x="30" y="238" class="small">保持する要求</text>
+  <text x="30" y="298" class="strong orange">変更版</text>
+  <text x="30" y="324" class="small">保持する要求</text>
+  <text x="301" y="137" class="small" text-anchor="middle">ID 0 を要求（2ビート）</text>
+  <rect x="185" y="190" width="114" height="54" rx="8" fill="#fff" stroke="#b2c2d3" stroke-width="1" stroke-dasharray="5 4"/>
+  <text x="242" y="223" class="small" text-anchor="middle">空き</text>
+  <rect x="303" y="190" width="114" height="54" rx="8" fill="#fff" stroke="#b2c2d3" stroke-width="1" stroke-dasharray="5 4"/>
+  <text x="360" y="223" class="small" text-anchor="middle">空き</text>
+  <rect x="185" y="276" width="114" height="54" rx="8" fill="#fff" stroke="#b2c2d3" stroke-width="1" stroke-dasharray="5 4"/>
+  <text x="242" y="309" class="small" text-anchor="middle">空き</text>
+  <rect x="303" y="276" width="114" height="54" rx="8" fill="#fff" stroke="#b2c2d3" stroke-width="1" stroke-dasharray="5 4"/>
+  <text x="360" y="309" class="small" text-anchor="middle">空き</text>
+  <text x="555" y="124" class="small blue" text-anchor="middle">ID 0 の1ビート目を受け渡し</text>
+  <text x="555" y="151" class="small blue" text-anchor="middle">同時に ID 1 を要求（1ビート）</text>
+  <rect x="439" y="190" width="114" height="54" rx="8" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="496" y="214" class="strong blue" text-anchor="middle">ID 0</text>
+  <text x="496" y="236" class="small" text-anchor="middle">残り2ビート</text>
+  <rect x="557" y="190" width="114" height="54" rx="8" fill="#fff" stroke="#b2c2d3" stroke-width="1" stroke-dasharray="5 4"/>
+  <text x="614" y="223" class="small" text-anchor="middle">空き</text>
+  <rect x="439" y="276" width="114" height="54" rx="8" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="496" y="300" class="strong blue" text-anchor="middle">ID 0</text>
+  <text x="496" y="322" class="small" text-anchor="middle">残り2ビート</text>
+  <rect x="557" y="276" width="114" height="54" rx="8" fill="#fff" stroke="#b2c2d3" stroke-width="1" stroke-dasharray="5 4"/>
+  <text x="614" y="309" class="small" text-anchor="middle">空き</text>
+  <text x="809" y="137" class="small" text-anchor="middle">要求なし</text>
+  <rect x="693" y="190" width="114" height="54" rx="8" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="750" y="214" class="strong blue" text-anchor="middle">ID 0</text>
+  <text x="750" y="236" class="small" text-anchor="middle">残り1ビート</text>
+  <rect x="811" y="190" width="114" height="54" rx="8" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="868" y="214" class="strong blue" text-anchor="middle">ID 1</text>
+  <text x="868" y="236" class="small" text-anchor="middle">残り1ビート</text>
+  <rect x="693" y="276" width="114" height="54" rx="8" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="750" y="300" class="strong blue" text-anchor="middle">ID 0</text>
+  <text x="750" y="322" class="small" text-anchor="middle">残り1ビート</text>
+  <rect x="811" y="276" width="114" height="54" rx="8" fill="#fff1da" stroke="#ad4e00" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="868" y="309" class="strong orange" text-anchor="middle">ID 1 が消失</text>
+  <text x="480" y="382" class="strong" text-anchor="middle">サンプル3で ap_count と ap_enqueue に違反する。深さ3では観測できず、深さ4で検出する。</text>
+  <text x="480" y="408" class="small" text-anchor="middle">左が先頭。残りビート数は rlast と qlast から求めた値。</text>
+</svg>

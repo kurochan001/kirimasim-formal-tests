@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="592" viewBox="0 0 960 592" role="img" aria-labelledby="title desc" lang="ja"
+     font-family="Helvetica Neue, Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" font-size="18" fill="#19334a">
+  <title id="title">多ビットで起きる4種類の取り違え</title>
+  <desc id="desc">符号拡張では10が110になるはずが010になる。昇順の添字では左端が最上位で10が01に反転する。部分更新では上半分の10が消える。65ビット加算ではビット64への桁上がりが消える。</desc>
+  <style>
+    .bold { font-weight: 700; font-size: 21px }
+    .strong { font-weight: 700 }
+    .small { font-size: 16px; fill: #435b70 }
+    .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace }
+    .white { fill: #fff }
+    .teal { fill: #00695e }
+    .blue { fill: #214fb4 }
+    .orange { fill: #874600 }
+    .line { fill: none; stroke: #425f78; stroke-width: 2.5; stroke-linejoin: round }
+  </style>
+  <rect width="960" height="592" rx="16" fill="#f5f8fc"/>
+  <rect x="24" y="18" width="450" height="254" rx="12" fill="#fff" stroke="#94a9bf" stroke-width="1.5"/>
+  <text x="44" y="51" class="bold">符号拡張</text>
+  <text x="454" y="51" class="mono small" text-anchor="end">sign_extend</text>
+  <text x="44" y="94" class="small">入力 d＝−2</text>
+  <rect x="278" y="68" width="38" height="40" rx="6" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="297" y="96" class="mono strong" text-anchor="middle" font-size="19">1</text>
+  <rect x="320" y="68" width="38" height="40" rx="6" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="339" y="96" class="mono strong" text-anchor="middle" font-size="19">0</text>
+  <path d="M44 122h410" stroke="#d6e0ed"/>
+  <text x="44" y="162" class="strong teal">正常版</text>
+  <text x="128" y="162" class="small">値は −2</text>
+  <rect x="278" y="136" width="38" height="40" rx="6" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="297" y="164" class="mono strong" text-anchor="middle" font-size="19">1</text>
+  <rect x="320" y="136" width="38" height="40" rx="6" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="339" y="164" class="mono strong" text-anchor="middle" font-size="19">1</text>
+  <rect x="362" y="136" width="38" height="40" rx="6" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="381" y="164" class="mono strong" text-anchor="middle" font-size="19">0</text>
+  <text x="44" y="214" class="strong orange">変更版</text>
+  <text x="128" y="214" class="small">値は +2</text>
+  <rect x="278" y="188" width="38" height="40" rx="6" fill="#fff0d9" stroke="#d29b49" stroke-width="1.5"/>
+  <text x="297" y="216" class="mono strong orange" text-anchor="middle" font-size="19">0</text>
+  <rect x="320" y="188" width="38" height="40" rx="6" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="339" y="216" class="mono strong" text-anchor="middle" font-size="19">1</text>
+  <rect x="362" y="188" width="38" height="40" rx="6" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="381" y="216" class="mono strong" text-anchor="middle" font-size="19">0</text>
+  <text x="44" y="255" class="small">最初の違反はサンプル2</text>
+  <rect x="486" y="18" width="450" height="254" rx="12" fill="#fff" stroke="#94a9bf" stroke-width="1.5"/>
+  <text x="506" y="51" class="bold">昇順の添字 d[0:1]</text>
+  <text x="916" y="51" class="mono small" text-anchor="end">asc2</text>
+  <text x="506" y="94" class="small">入力 d（左端が最上位）</text>
+  <rect x="740" y="68" width="38" height="40" rx="6" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="759" y="96" class="mono strong" text-anchor="middle" font-size="19">1</text>
+  <rect x="782" y="68" width="38" height="40" rx="6" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="801" y="96" class="mono strong" text-anchor="middle" font-size="19">0</text>
+  <path d="M506 122h410" stroke="#d6e0ed"/>
+  <text x="506" y="162" class="strong teal">正常版</text>
+  <text x="590" y="162" class="small">並びを保つ</text>
+  <rect x="740" y="136" width="38" height="40" rx="6" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="759" y="164" class="mono strong" text-anchor="middle" font-size="19">1</text>
+  <rect x="782" y="136" width="38" height="40" rx="6" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="801" y="164" class="mono strong" text-anchor="middle" font-size="19">0</text>
+  <text x="506" y="214" class="strong orange">変更版</text>
+  <text x="590" y="214" class="small">左右が反転</text>
+  <rect x="740" y="188" width="38" height="40" rx="6" fill="#fff0d9" stroke="#d29b49" stroke-width="1.5"/>
+  <text x="759" y="216" class="mono strong orange" text-anchor="middle" font-size="19">0</text>
+  <rect x="782" y="188" width="38" height="40" rx="6" fill="#fff0d9" stroke="#d29b49" stroke-width="1.5"/>
+  <text x="801" y="216" class="mono strong orange" text-anchor="middle" font-size="19">1</text>
+  <text x="506" y="255" class="small">最初の違反はサンプル2</text>
+  <rect x="24" y="284" width="450" height="254" rx="12" fill="#fff" stroke="#94a9bf" stroke-width="1.5"/>
+  <text x="44" y="317" class="bold">部分更新 q[1:0]</text>
+  <text x="454" y="317" class="mono small" text-anchor="end">patch4</text>
+  <text x="44" y="360" class="small">更新前の q、下半分に 01</text>
+  <rect x="278" y="334" width="38" height="40" rx="6" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="297" y="362" class="mono strong" text-anchor="middle" font-size="19">1</text>
+  <rect x="320" y="334" width="38" height="40" rx="6" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="339" y="362" class="mono strong" text-anchor="middle" font-size="19">0</text>
+  <rect x="362" y="334" width="38" height="40" rx="6" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="381" y="362" class="mono strong" text-anchor="middle" font-size="19">0</text>
+  <rect x="404" y="334" width="38" height="40" rx="6" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="423" y="362" class="mono strong" text-anchor="middle" font-size="19">0</text>
+  <path d="M44 388h410" stroke="#d6e0ed"/>
+  <text x="44" y="428" class="strong teal">正常版</text>
+  <text x="128" y="428" class="small">上半分は 10 のまま</text>
+  <rect x="278" y="402" width="38" height="40" rx="6" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="297" y="430" class="mono strong" text-anchor="middle" font-size="19">1</text>
+  <rect x="320" y="402" width="38" height="40" rx="6" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="339" y="430" class="mono strong" text-anchor="middle" font-size="19">0</text>
+  <rect x="362" y="402" width="38" height="40" rx="6" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="381" y="430" class="mono strong" text-anchor="middle" font-size="19">0</text>
+  <rect x="404" y="402" width="38" height="40" rx="6" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="423" y="430" class="mono strong" text-anchor="middle" font-size="19">1</text>
+  <text x="44" y="480" class="strong orange">変更版</text>
+  <text x="128" y="480" class="small">上半分が消える</text>
+  <rect x="278" y="454" width="38" height="40" rx="6" fill="#fff0d9" stroke="#d29b49" stroke-width="1.5"/>
+  <text x="297" y="482" class="mono strong orange" text-anchor="middle" font-size="19">0</text>
+  <rect x="320" y="454" width="38" height="40" rx="6" fill="#fff0d9" stroke="#d29b49" stroke-width="1.5"/>
+  <text x="339" y="482" class="mono strong orange" text-anchor="middle" font-size="19">0</text>
+  <rect x="362" y="454" width="38" height="40" rx="6" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="381" y="482" class="mono strong" text-anchor="middle" font-size="19">0</text>
+  <rect x="404" y="454" width="38" height="40" rx="6" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="423" y="482" class="mono strong" text-anchor="middle" font-size="19">1</text>
+  <text x="44" y="521" class="small">最初の違反はサンプル3</text>
+  <rect x="486" y="284" width="450" height="254" rx="12" fill="#fff" stroke="#94a9bf" stroke-width="1.5"/>
+  <text x="506" y="317" class="bold">65ビットの桁上がり</text>
+  <text x="916" y="317" class="mono small" text-anchor="end">wide65</text>
+  <text x="506" y="360" class="small">更新前の q、1 を加える</text>
+  <rect x="740" y="334" width="38" height="40" rx="6" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="759" y="362" class="mono strong" text-anchor="middle" font-size="19">0</text>
+  <rect x="782" y="334" width="124" height="40" rx="6" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="844" y="362" class="mono strong" text-anchor="middle" font-size="19">1 … 1</text>
+  <path d="M506 388h410" stroke="#d6e0ed"/>
+  <text x="506" y="428" class="strong teal">正常版</text>
+  <text x="590" y="428" class="small">ビット64が立つ</text>
+  <rect x="740" y="402" width="38" height="40" rx="6" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="759" y="430" class="mono strong" text-anchor="middle" font-size="19">1</text>
+  <rect x="782" y="402" width="124" height="40" rx="6" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="844" y="430" class="mono strong" text-anchor="middle" font-size="19">0 … 0</text>
+  <text x="506" y="480" class="strong orange">変更版</text>
+  <text x="590" y="480" class="small">ビット64が消える</text>
+  <rect x="740" y="454" width="38" height="40" rx="6" fill="#fff0d9" stroke="#d29b49" stroke-width="1.5"/>
+  <text x="759" y="482" class="mono strong orange" text-anchor="middle" font-size="19">0</text>
+  <rect x="782" y="454" width="124" height="40" rx="6" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="844" y="482" class="mono strong" text-anchor="middle" font-size="19">0 … 0</text>
+  <text x="506" y="521" class="small">最初の違反はサンプル3</text>
+  <text x="480" y="570" class="small" text-anchor="middle">左端が最上位ビット。橙色は変更版で誤るビット。</text>
+</svg>

@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="676" viewBox="0 0 960 676" role="img" aria-labelledby="title desc" lang="en"
+     font-family="Helvetica Neue, Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" font-size="18" fill="#19334a">
+  <title id="title">How a checker's overall verdict is decided</title>
+  <desc id="desc">Checks run in order: execution, consistent assumptions, counterexamples, covers and completed search, then whether any assertion exists. The first match sets the verdict and exit code.</desc>
+  <style>
+    .bold { font-weight: 700; font-size: 21px }
+    .strong { font-weight: 700 }
+    .small { font-size: 16px; fill: #435b70 }
+    .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace }
+    .white { fill: #fff }
+    .teal { fill: #00695e }
+    .blue { fill: #214fb4 }
+    .orange { fill: #874600 }
+    .line { fill: none; stroke: #425f78; stroke-width: 2.5; stroke-linejoin: round }
+  </style>
+  <rect width="960" height="676" rx="16" fill="#f5f8fc"/>
+  <rect x="24" y="22" width="500" height="76" rx="12" fill="#fff" stroke="#94a9bf" stroke-width="1.5"/>
+  <text x="274" y="55" class="strong" text-anchor="middle">Did the check run to completion?</text>
+  <text x="274" y="82" class="small" text-anchor="middle">Unsupported inputs and crashes give no verdict</text>
+  <path class="line" d="M524 60 L603 60"/>
+  <path fill="#425f78" d="M600 52 L600 68 L612 60z"/>
+  <text x="566" y="48" class="small" text-anchor="middle">No</text>
+  <rect x="614" y="22" width="322" height="76" rx="12" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5"/>
+  <text x="775" y="55" class="bold" text-anchor="middle">No verdict</text>
+  <text x="775" y="82" class="small" text-anchor="middle">Bad input 2 · Run error 3</text>
+  <path class="line" d="M274 98 L274 120"/>
+  <path fill="#425f78" d="M266 117 L282 117 L274 129z"/>
+  <text x="294" y="120" class="small">Yes</text>
+  <rect x="24" y="130" width="500" height="76" rx="12" fill="#fff" stroke="#94a9bf" stroke-width="1.5"/>
+  <text x="274" y="163" class="strong" text-anchor="middle">Is there a legal trace to the full depth?</text>
+  <text x="274" y="190" class="small" text-anchor="middle">Legal means every assumption holds</text>
+  <path class="line" d="M524 168 L603 168"/>
+  <path fill="#425f78" d="M600 160 L600 176 L612 168z"/>
+  <text x="566" y="156" class="small" text-anchor="middle">No</text>
+  <rect x="614" y="130" width="322" height="76" rx="12" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5"/>
+  <text x="775" y="163" class="bold mono" text-anchor="middle">INCONSISTENT</text>
+  <text x="775" y="190" class="small" text-anchor="middle">Exit 2 · Earlier evidence is kept</text>
+  <path class="line" d="M274 206 L274 228"/>
+  <path fill="#425f78" d="M266 225 L282 225 L274 237z"/>
+  <text x="294" y="228" class="small">Yes</text>
+  <rect x="24" y="238" width="500" height="76" rx="12" fill="#fff" stroke="#94a9bf" stroke-width="1.5"/>
+  <text x="274" y="271" class="strong" text-anchor="middle">Does a legal trace break an assertion?</text>
+  <text x="274" y="298" class="small" text-anchor="middle">The first violating sample is recorded</text>
+  <path class="line" d="M524 276 L603 276"/>
+  <path fill="#425f78" d="M600 268 L600 284 L612 276z"/>
+  <text x="566" y="264" class="small" text-anchor="middle">Yes</text>
+  <rect x="614" y="238" width="322" height="76" rx="12" fill="#fff0d9" stroke="#d29b49" stroke-width="1.5"/>
+  <text x="775" y="271" class="bold mono orange" text-anchor="middle">FAILED</text>
+  <text x="775" y="298" class="small" text-anchor="middle">Exit 1 · Counterexample found</text>
+  <path class="line" d="M274 314 L274 336"/>
+  <path fill="#425f78" d="M266 333 L282 333 L274 345z"/>
+  <text x="294" y="336" class="small">No</text>
+  <rect x="24" y="346" width="500" height="76" rx="12" fill="#fff" stroke="#94a9bf" stroke-width="1.5"/>
+  <text x="274" y="379" class="strong" text-anchor="middle">All covers reached and search complete?</text>
+  <text x="274" y="406" class="small" text-anchor="middle">One missed cover or timeout is enough to hold</text>
+  <path class="line" d="M524 384 L603 384"/>
+  <path fill="#425f78" d="M600 376 L600 392 L612 384z"/>
+  <text x="566" y="372" class="small" text-anchor="middle">No</text>
+  <rect x="614" y="346" width="322" height="76" rx="12" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="775" y="379" class="bold mono blue" text-anchor="middle">INCONCLUSIVE</text>
+  <text x="775" y="406" class="small" text-anchor="middle">Exit 4 · Undecided</text>
+  <path class="line" d="M274 422 L274 444"/>
+  <path fill="#425f78" d="M266 441 L282 441 L274 453z"/>
+  <text x="294" y="444" class="small">Yes</text>
+  <rect x="24" y="454" width="500" height="76" rx="12" fill="#fff" stroke="#94a9bf" stroke-width="1.5"/>
+  <text x="274" y="487" class="strong" text-anchor="middle">Does the plan contain an assertion?</text>
+  <text x="274" y="514" class="small" text-anchor="middle">Cover-only plans are reported separately</text>
+  <path class="line" d="M524 492 L603 492"/>
+  <path fill="#425f78" d="M600 484 L600 500 L612 492z"/>
+  <text x="566" y="480" class="small" text-anchor="middle">No</text>
+  <rect x="614" y="454" width="322" height="76" rx="12" fill="#dff5ef" stroke="#55a89c" stroke-width="1.5"/>
+  <text x="775" y="487" class="bold mono teal" text-anchor="middle">COVERED</text>
+  <text x="775" y="514" class="small" text-anchor="middle">Exit 0 · Every goal reached</text>
+  <path class="line" d="M274 530 L274 552"/>
+  <path fill="#425f78" d="M266 549 L282 549 L274 561z"/>
+  <text x="294" y="552" class="small">Yes</text>
+  <rect x="24" y="562" width="500" height="76" rx="12" fill="#dff5ef" stroke="#55a89c" stroke-width="1.5"/>
+  <text x="274" y="595" class="bold mono teal" text-anchor="middle">BOUNDED_SAFE</text>
+  <text x="274" y="622" class="small" text-anchor="middle">Exit 0 · No violation within the depth</text>
+  <rect x="554" y="562" width="382" height="76" rx="12" fill="#16354f"/>
+  <text x="745" y="594" class="strong white" text-anchor="middle">The regression result is separate</text>
+  <text x="745" y="621" class="white" text-anchor="middle" font-size="16">Pass = verdict, sample, evidence match</text>
+</svg>

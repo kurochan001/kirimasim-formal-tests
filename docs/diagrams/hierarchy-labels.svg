@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="482" viewBox="0 0 960 482" role="img" aria-labelledby="title desc" lang="en"
+     font-family="Helvetica Neue, Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" font-size="18" fill="#19334a">
+  <title id="title">How each tool tells identical labels apart</title>
+  <desc id="desc">branches contains left and right, each with ap_sample and cp_high. The native checker reports left.ap_sample, the upstream shell branches.left.ap_sample and kirimasim tb.dut.left. The fork's CLI rejects the label with exit code 3.</desc>
+  <style>
+    .bold { font-weight: 700; font-size: 21px }
+    .strong { font-weight: 700 }
+    .small { font-size: 16px; fill: #435b70 }
+    .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace }
+    .white { fill: #fff }
+    .teal { fill: #00695e }
+    .blue { fill: #214fb4 }
+    .orange { fill: #874600 }
+    .line { fill: none; stroke: #425f78; stroke-width: 2.5; stroke-linejoin: round }
+  </style>
+  <rect width="960" height="482" rx="16" fill="#f5f8fc"/>
+  <rect x="24" y="18" width="912" height="164" rx="14" fill="#16354f"/>
+  <text x="480" y="50" class="bold white" text-anchor="middle">branches (top)</text>
+  <rect x="52" y="68" width="414" height="94" rx="12" fill="#dff5ef" stroke="#55a89c" stroke-width="1.5"/>
+  <text x="259" y="102" class="bold mono teal" text-anchor="middle">left</text>
+  <text x="189" y="138" class="mono" text-anchor="middle">ap_sample</text>
+  <text x="339" y="138" class="mono" text-anchor="middle">cp_high</text>
+  <rect x="494" y="68" width="414" height="94" rx="12" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="701" y="102" class="bold mono blue" text-anchor="middle">right</text>
+  <text x="631" y="138" class="mono" text-anchor="middle">ap_sample</text>
+  <text x="781" y="138" class="mono" text-anchor="middle">cp_high</text>
+  <text x="480" y="216" class="strong" text-anchor="middle">How each tool names ap_sample inside left</text>
+  <rect x="24" y="234" width="450" height="104" rx="12" fill="#dff5ef" stroke="#55a89c" stroke-width="1.5"/>
+  <text x="249" y="265" class="strong teal" text-anchor="middle">Native checker</text>
+  <text x="249" y="295" class="mono strong" text-anchor="middle">left.ap_sample</text>
+  <text x="249" y="323" class="small" text-anchor="middle">Verdict and trace in report.json</text>
+  <rect x="486" y="234" width="450" height="104" rx="12" fill="#fff" stroke="#94a9bf" stroke-width="1.5"/>
+  <text x="711" y="265" class="strong" text-anchor="middle">Upstream informal shell</text>
+  <text x="711" y="295" class="mono strong" text-anchor="middle">branches.left.ap_sample</text>
+  <text x="711" y="323" class="small" text-anchor="middle">Ledger and VCD checked separately</text>
+  <rect x="24" y="350" width="450" height="104" rx="12" fill="#fff" stroke="#94a9bf" stroke-width="1.5"/>
+  <text x="249" y="381" class="strong" text-anchor="middle">kirimasim</text>
+  <text x="249" y="411" class="mono strong" text-anchor="middle">tb.dut.left</text>
+  <text x="249" y="439" class="small" text-anchor="middle">Replay diagnostic plus line number</text>
+  <rect x="486" y="350" width="450" height="104" rx="12" fill="#fff0d9" stroke="#d29b49" stroke-width="1.5"/>
+  <text x="711" y="381" class="strong orange" text-anchor="middle">Fork CLI</text>
+  <text x="711" y="411" class="mono strong" text-anchor="middle">branches.left.ap_sample</text>
+  <text x="711" y="439" class="small" text-anchor="middle">Rejected: exit 3, no report.json</text>
+</svg>

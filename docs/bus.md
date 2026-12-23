@@ -44,6 +44,8 @@ Here is one example from `lite2_bypass-d6/native/report.json`. The next sample s
 | 4 | `ar=1` coincides with the write. The read must capture 0. |
 | 5 | Both registers hold 1. The mutant saved 1 for the read, while the control saved 0. |
 
+[![A write and a read share the edge of sample 4. At sample 5 stored is 1 in both circuits, while rdata is 0 in the correct one and 1 in the faulty one.](diagrams/bus-bypass.svg)](diagrams/bus-bypass.svg)
+
 Here `ap_snapshot` fails at 55 ns. The property checks the saved output before response acceptance.
 
 ## Measured scope

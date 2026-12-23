@@ -24,6 +24,8 @@ The [reference model](../oracle.py) starts from all four values of `(q, valid)`.
 
 For `boot_full` start in `11` at sample 0. Even with consecutive resets, sample 1 still shows `11`. For `boot_once` reset first to `00`, drive `en=d=rst_n=1` at sample 1 and reset again at sample 2. The failure becomes visible at sample 3. Depth 3 gives `BOUNDED_SAFE` and depth 4 gives `FAILED`.
 
+[![boot_full still holds 11 at sample 1. boot_once clears to 00, then keeps 11 at sample 3 after a write and a second reset. The correct circuit returns to 00 in both.](diagrams/reset-replay.svg)](diagrams/reset-replay.svg)
+
 ## Match inputs and initial values
 
 1. Read the inputs and initial `q` and `valid` from each witness. Check the transitions and violation against the model.

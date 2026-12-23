@@ -24,6 +24,8 @@ Read and write acceptance depend independently on occupancy just before the edge
 
 The separate [occupancy design](../rtl/occupancy.sv) allows replacement when full. The two tests therefore expect different outcomes for the same requests.
 
+[![A three-entry FIFO with a simultaneous read and write. Counts agree when empty or partly full. When full, the data suite drops to two entries and the occupancy suite stays at three.](diagrams/fifo-simultaneous.svg)](diagrams/fifo-simultaneous.svg)
+
 Without a read, the output holds its value and `valid` is 0. Reset is required at sample 0 and allowed again at any point. It clears storage, read output and read count. Only the initial reset clears `flushed`. A later reset with data present sets it to 1. All starting states converge on reset and no goal checks pre-reset values, so the [reference model](../fifo_model.py) merges them.
 
 ## Counterexamples and cover hits
