@@ -25,6 +25,7 @@ SUITES = {
     "bounds": ("run.py", "--bounds"),
     "prefix": ("run.py", "--prefix"),
     "vectors-both": ("run.py", "--vectors-both"),
+    "operators": ("run.py", "--operators"),
     "machines": ("sweep.py", "--stop", "8"),
     "hierarchy": ("hierarchy.py",),
     "budget": ("budget.py",),
@@ -38,6 +39,7 @@ def verify_matrix(name, path, data, depths=None):
     run.check_inventory(plan, rows)
     expected = run.expectations(plan)
     assertions = {case: run.assertions(top, flags) for case, _, top, flags in plan}
+    refused = {case for case, _, top, flags in plan if run.rejects(name, "native", top, flags)}
     for key in ("tests", "failures", "witnesses", "replay_pairs"):
         check(type(data[key]) is int, f"invalid count for {key}")
     junit = ET.parse(path / "junit.xml").getroot()
@@ -48,7 +50,7 @@ def verify_matrix(name, path, data, depths=None):
     totals = Counter(bounded=0, rejections=0, witnesses=0, replay_pairs=0)
     for row in rows:
         case, depth, backend = row["case"], row["depth"], row["backend"]
-        reject = name == "vectors" and backend == "native"
+        reject = backend == "native" and case in refused
         label = "native.reject" if reject else backend
         check(inventory.pop((case, f"{label}.d{depth}"), 0) == 1, f"JUnit mismatch for {case} {label}")
         status, hits = ("UNSUPPORTED", {}) if reject else expected[case, depth]
@@ -65,7 +67,7 @@ def verify_matrix(name, path, data, depths=None):
     check(not inventory and data["tests"] == len(rows) and data["failures"] == 0 and
           data["witnesses"] == totals["witnesses"] and data["replay_pairs"] == totals["replay_pairs"],
           "inconsistent totals")
-    if name in ("vectors", "vectors-both"):
+    if name in run.COUNT_REJECTIONS:
         check(type(data["bounded_tests"]) is int and type(data["rejection_tests"]) is int
               and data["bounded_tests"] == totals["bounded"] and data["rejection_tests"] == totals["rejections"],
               "incorrect rejection count")

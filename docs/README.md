@@ -22,6 +22,7 @@ Start with [your first counterexample](getting-started.md). Fill in three rows f
 | [FIFO](fifo.md) · [Bus](bus.md) · [Read bursts](burst.md) | Check data order, independent acceptance and response timing |
 | [Reset](reset.md) · [Depth limit](bounds.md) · [Conflicting assumptions](prefix.md) | Find the first and last observable samples and a counterexample on a legal prefix |
 | [Vectors](vectors.md) · [State machines](machines.md) · [Hierarchical labels](hierarchy.md) | Check bit widths, transitions and properties with identical local names |
+| [Operators](operators.md) | See how width and signedness decide the value of an expression |
 | [Time budgets](budget.md) | Decide what remains trustworthy after a timeout |
 | [Induction](induction.md) · [IC3](ic3.md) · [Vacuity](vacuity.md) | Try optional experiments with unbounded proofs and the reachability of their premises |
 
@@ -41,6 +42,7 @@ Select a diagram on its page to open the SVG on its own.
 | [A read on the same edge as a write](bus.md#read-a-counterexample) | Bus |
 | [A request lost during the first beat](burst.md#first-failure-samples) | Read bursts |
 | [Faults in sign, index, partial update and carry](vectors.md#signedness-ranges-partial-writes-and-width-limits) | Vectors |
+| [A shift result that depends on a neighbor's signedness](operators.md#a-neighbors-signedness-changes-the-result) | Operators |
 | [How each tool names repeated labels](hierarchy.md#limits-of-the-pinned-tools) | Hierarchical labels |
 | [A wrong transition with unchanged arrival times](machines.md#matching-first-visits-can-hide-a-bad-transition) | State machines |
 | [Evidence and open samples after a timeout](budget.md#a-known-answer-that-takes-too-long-to-find) | Time budgets |

@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="470" viewBox="0 0 960 470" role="img" aria-labelledby="title desc" lang="en"
+     font-family="Helvetica Neue, Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" font-size="18" fill="#19334a">
+  <title id="title">A neighbor's signedness changes the same shift</title>
+  <desc id="desc">With sa equal to 100 and both b and sb equal to 0. (sa &gt;&gt;&gt; 1) + sb is signed throughout and goes through 1100 and 1110 to −2. (sa &gt;&gt;&gt; 1) + b is unsigned because of b and goes through 0100 and 0010 to 2.</desc>
+  <style>
+    .bold { font-weight: 700; font-size: 21px }
+    .strong { font-weight: 700 }
+    .small { font-size: 16px; fill: #435b70 }
+    .mono { font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace }
+    .white { fill: #fff }
+    .teal { fill: #00695e }
+    .blue { fill: #214fb4 }
+    .orange { fill: #874600 }
+    .line { fill: none; stroke: #425f78; stroke-width: 2.5; stroke-linejoin: round }
+  </style>
+  <rect width="960" height="470" rx="16" fill="#f5f8fc"/>
+  <rect x="16" y="16" width="928" height="172" rx="12" fill="#fff"/>
+  <text x="32" y="50" class="mono strong">(sa &gt;&gt;&gt; 1) + sb</text>
+  <text x="928" y="50" class="strong orange" text-anchor="end">sb is signed, so the whole expression is signed</text>
+  <text x="92" y="90" class="small mono" text-anchor="middle">sa</text>
+  <rect x="34" y="104" width="36" height="40" rx="7" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5"/>
+  <text x="52" y="131" class="mono strong" text-anchor="middle">1</text>
+  <rect x="74" y="104" width="36" height="40" rx="7" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5"/>
+  <text x="92" y="131" class="mono strong" text-anchor="middle">0</text>
+  <rect x="114" y="104" width="36" height="40" rx="7" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5"/>
+  <text x="132" y="131" class="mono strong" text-anchor="middle">0</text>
+  <path class="line" d="M162 124 L209 124"/>
+  <path fill="#425f78" d="M206 116 L206 132 L218 124z"/>
+  <text x="308" y="90" class="small" text-anchor="middle">Extend to 4 bits</text>
+  <rect x="230" y="104" width="36" height="40" rx="7" fill="#fff0d9" stroke="#d29b49" stroke-width="1.5"/>
+  <text x="248" y="131" class="mono strong orange" text-anchor="middle">1</text>
+  <rect x="270" y="104" width="36" height="40" rx="7" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5"/>
+  <text x="288" y="131" class="mono strong" text-anchor="middle">1</text>
+  <rect x="310" y="104" width="36" height="40" rx="7" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5"/>
+  <text x="328" y="131" class="mono strong" text-anchor="middle">0</text>
+  <rect x="350" y="104" width="36" height="40" rx="7" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5"/>
+  <text x="368" y="131" class="mono strong" text-anchor="middle">0</text>
+  <path class="line" d="M398 124 L445 124"/>
+  <path fill="#425f78" d="M442 116 L442 132 L454 124z"/>
+  <text x="544" y="90" class="small" text-anchor="middle">Shift right by 1</text>
+  <rect x="466" y="104" width="36" height="40" rx="7" fill="#fff0d9" stroke="#d29b49" stroke-width="1.5"/>
+  <text x="484" y="131" class="mono strong orange" text-anchor="middle">1</text>
+  <rect x="506" y="104" width="36" height="40" rx="7" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5"/>
+  <text x="524" y="131" class="mono strong" text-anchor="middle">1</text>
+  <rect x="546" y="104" width="36" height="40" rx="7" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5"/>
+  <text x="564" y="131" class="mono strong" text-anchor="middle">1</text>
+  <rect x="586" y="104" width="36" height="40" rx="7" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5"/>
+  <text x="604" y="131" class="mono strong" text-anchor="middle">0</text>
+  <path class="line" d="M634 124 L681 124"/>
+  <path fill="#425f78" d="M678 116 L678 132 L690 124z"/>
+  <text x="780" y="90" class="small mono" text-anchor="middle">+ sb</text>
+  <rect x="702" y="104" width="36" height="40" rx="7" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5"/>
+  <text x="720" y="131" class="mono strong" text-anchor="middle">1</text>
+  <rect x="742" y="104" width="36" height="40" rx="7" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5"/>
+  <text x="760" y="131" class="mono strong" text-anchor="middle">1</text>
+  <rect x="782" y="104" width="36" height="40" rx="7" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5"/>
+  <text x="800" y="131" class="mono strong" text-anchor="middle">1</text>
+  <rect x="822" y="104" width="36" height="40" rx="7" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5"/>
+  <text x="840" y="131" class="mono strong" text-anchor="middle">0</text>
+  <text x="876" y="131" class="strong orange">= −2</text>
+  <text x="308" y="170" class="small orange" text-anchor="middle">Copies the sign bit, 1</text>
+  <text x="544" y="170" class="small orange" text-anchor="middle">Copies the sign bit, 1</text>
+  <rect x="16" y="204" width="928" height="172" rx="12" fill="#fff"/>
+  <text x="32" y="238" class="mono strong">(sa &gt;&gt;&gt; 1) + b</text>
+  <text x="928" y="238" class="strong blue" text-anchor="end">b is unsigned, so the whole expression is unsigned</text>
+  <text x="92" y="278" class="small mono" text-anchor="middle">sa</text>
+  <rect x="34" y="292" width="36" height="40" rx="7" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5"/>
+  <text x="52" y="319" class="mono strong" text-anchor="middle">1</text>
+  <rect x="74" y="292" width="36" height="40" rx="7" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5"/>
+  <text x="92" y="319" class="mono strong" text-anchor="middle">0</text>
+  <rect x="114" y="292" width="36" height="40" rx="7" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5"/>
+  <text x="132" y="319" class="mono strong" text-anchor="middle">0</text>
+  <path class="line" d="M162 312 L209 312"/>
+  <path fill="#425f78" d="M206 304 L206 320 L218 312z"/>
+  <text x="308" y="278" class="small" text-anchor="middle">Extend to 4 bits</text>
+  <rect x="230" y="292" width="36" height="40" rx="7" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="248" y="319" class="mono strong blue" text-anchor="middle">0</text>
+  <rect x="270" y="292" width="36" height="40" rx="7" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5"/>
+  <text x="288" y="319" class="mono strong" text-anchor="middle">1</text>
+  <rect x="310" y="292" width="36" height="40" rx="7" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5"/>
+  <text x="328" y="319" class="mono strong" text-anchor="middle">0</text>
+  <rect x="350" y="292" width="36" height="40" rx="7" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5"/>
+  <text x="368" y="319" class="mono strong" text-anchor="middle">0</text>
+  <path class="line" d="M398 312 L445 312"/>
+  <path fill="#425f78" d="M442 304 L442 320 L454 312z"/>
+  <text x="544" y="278" class="small" text-anchor="middle">Shift right by 1</text>
+  <rect x="466" y="292" width="36" height="40" rx="7" fill="#e8f0ff" stroke="#7799d6" stroke-width="1.5"/>
+  <text x="484" y="319" class="mono strong blue" text-anchor="middle">0</text>
+  <rect x="506" y="292" width="36" height="40" rx="7" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5"/>
+  <text x="524" y="319" class="mono strong" text-anchor="middle">0</text>
+  <rect x="546" y="292" width="36" height="40" rx="7" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5"/>
+  <text x="564" y="319" class="mono strong" text-anchor="middle">1</text>
+  <rect x="586" y="292" width="36" height="40" rx="7" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5"/>
+  <text x="604" y="319" class="mono strong" text-anchor="middle">0</text>
+  <path class="line" d="M634 312 L681 312"/>
+  <path fill="#425f78" d="M678 304 L678 320 L690 312z"/>
+  <text x="780" y="278" class="small mono" text-anchor="middle">+ b</text>
+  <rect x="702" y="292" width="36" height="40" rx="7" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5"/>
+  <text x="720" y="319" class="mono strong" text-anchor="middle">0</text>
+  <rect x="742" y="292" width="36" height="40" rx="7" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5"/>
+  <text x="760" y="319" class="mono strong" text-anchor="middle">0</text>
+  <rect x="782" y="292" width="36" height="40" rx="7" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5"/>
+  <text x="800" y="319" class="mono strong" text-anchor="middle">1</text>
+  <rect x="822" y="292" width="36" height="40" rx="7" fill="#e5edf6" stroke="#b2c2d3" stroke-width="1.5"/>
+  <text x="840" y="319" class="mono strong" text-anchor="middle">0</text>
+  <text x="876" y="319" class="strong blue">= 2</text>
+  <text x="308" y="358" class="small blue" text-anchor="middle">Fills with 0</text>
+  <text x="544" y="358" class="small blue" text-anchor="middle">Fills with 0</text>
+  <rect x="16" y="392" width="928" height="62" rx="12" fill="#fff" stroke="#94a9bf" stroke-width="1.5"/>
+  <text x="480" y="430" class="strong" text-anchor="middle">b and sb are both 0, so the addition changes nothing. Only the signedness differs.</text>
+</svg>

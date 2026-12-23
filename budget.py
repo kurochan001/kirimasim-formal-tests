@@ -25,7 +25,7 @@ DEFAULT_QUERY_MS = 3000
 LAST_LIMIT = 2**31 - 1
 # Parsing and writing the report are outside the budget.
 GRACE_SECONDS = 15
-SUITES = tuple(name for name in run.MATRICES if name != "initial")
+SUITES = ("extended", "fifo", "bus", "burst", "reset", "bounds", "prefix", "vectors")
 LEGACY_KEYS = {"schema", "backend", "top", "depth", "assumptions", "properties", "status"}
 
 

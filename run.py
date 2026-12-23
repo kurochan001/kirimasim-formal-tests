@@ -10,6 +10,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import burst_model
+import expressions
 import fifo_model
 import lite_model
 import machines
@@ -217,7 +218,11 @@ MATRICES = {
     "bounds": (BOUND_CASES, (254, 255, 256)),
     "prefix": (PREFIX_CASES, (2, 3, 4, 5)),
     "vectors": (VECTOR_CASES, range(2, 7)),
+    "operators": (expressions.CASES, (3,)),
 }
+
+
+COUNT_REJECTIONS = ("vectors", "vectors-both", "operators")
 
 
 def matrix(suite="initial", depths=None):
@@ -251,10 +256,17 @@ def depth_range(value):
 def source_for(top, flags):
     if top in machines.TOPS:
         return machines.source(top, flags)
+    if top == "expr":
+        return expressions.source(flags)
     return "".join(f"`define {flag} 1\n" for flag in flags) + (ROOT / "rtl" / (top + ".sv")).read_text()
 
 
-def print_plan(plan, reject_native=False):
+def rejects(suite, backend, top, flags):
+    """Unsupported designs must be refused until the checker can really decide them."""
+    return backend == "native" and (suite == "vectors" or top == "expr" and not expressions.native_supported(flags))
+
+
+def print_plan(plan, suite):
     print("Expected results only (no checker executed)")
     print("case            depth  status          first sample per property")
     expected = expectations(plan)
@@ -262,15 +274,20 @@ def print_plan(plan, reject_native=False):
         status, first = expected[name, depth]
         hits = " ".join(f"{key}={t}" for key, t in sorted(first.items()))
         print(f"{name:<16}{depth:>3}    {status:<16}{hits or '-'}")
-    if reject_native:
-        print(f"{len(plan)} informal checks + {len(plan)} native rejection tests (no native vector verdict)")
+    refused = sum(rejects(suite, "native", top, flags) for _, _, top, flags in plan)
+    if refused:
+        print(f"{len(plan)} informal checks + {len(plan) - refused} native checks + "
+              f"{refused} native rejection tests (no native verdict)")
     else:
         print(f"{len(plan)} inputs x {len(BACKENDS)} backends = {len(plan) * len(BACKENDS)} planned runs")
 
 
 def check_rejection(top, folder, log, code):
-    check(code == 2, f"expected unsupported vector, got exit {code}")
+    check(code == 2, f"expected an unsupported design, got exit {code}")
     check(not (folder / "report.json").exists(), "unexpected verdict for unsupported design")
+    if top == "expr":
+        check(re.fullmatch(r"invalid or unsupported: [^\n]+", log.read_text().strip()), "expected one diagnostic")
+        return
     errors = {f"invalid or unsupported: expected scalar: {name}" for name in WIDTHS[top]}
     check(log.read_text().strip() in errors, "expected a scalar-only diagnostic naming a vector port")
 
@@ -324,6 +341,7 @@ def main():
         ("prefix", "check earlier evidence when assumptions later conflict"),
         ("vectors", "vector BMC and native rejection tests"),
         ("vectors-both", "require vector BMC from both engines"),
+        ("operators", "compare operators, widths and signedness, with native rejections"),
     ):
         suites.add_argument("--" + name, dest="suite", action="store_const", const=name, help=help_text)
     parser.set_defaults(suite="initial")
@@ -333,12 +351,11 @@ def main():
         parser.add_argument("--" + key, type=Path)
     parser.add_argument("--sim", type=Path, help="kirimasim executable for extra counterexample replay")
     options = parser.parse_args()
-    reject_native = options.suite == "vectors"
     plan = matrix(options.suite, options.depths)
     if options.plan:
         if options.out or options.sim or options.informal or options.native:
             parser.error("--plan cannot be combined with execution options")
-        print_plan(plan, reject_native)
+        print_plan(plan, options.suite)
         return 0
     if not options.out:
         parser.error("--out is required")
@@ -362,7 +379,7 @@ def main():
         sv.write_text(source)
         status, first = expected[case, depth]
         for backend in BACKENDS:
-            reject = reject_native and backend == "native"
+            reject = rejects(options.suite, backend, top, flags)
             label = f"{backend}.reject" if reject else backend
             test = ET.SubElement(suite, "testcase", classname=case, name=f"{label}.d{depth}")
             row = dict(case=case, backend=backend, depth=depth,
@@ -382,7 +399,7 @@ def main():
     ET.ElementTree(suite).write(options.out/"junit.xml", encoding="utf-8", xml_declaration=True)
     summary = dict(tests=len(results), failures=bad, witnesses=sum(r.get("witnesses", 0) for r in results),
                    replay_pairs=sum(r["replay"] for r in results), results=results)
-    if options.suite in ("vectors", "vectors-both"):
+    if options.suite in COUNT_REJECTIONS:
         summary["bounded_tests"] = sum(row["expected"] != "UNSUPPORTED" for row in results)
         summary["rejection_tests"] = len(results) - summary["bounded_tests"]
         print(f"{summary['bounded_tests']} bounded tests, {summary['rejection_tests']} rejection tests")

@@ -99,13 +99,14 @@ Replay counts assume `KIRIMASIM` is set. A pair runs the faulty and correct desi
 | `./check.sh --bounds` | [2 for a counter at the depth limit](docs/bounds.md) | 254, 255, 256 | 12 | 12 | 2 |
 | `./check.sh --prefix` | [6 including assumptions that become inconsistent](docs/prefix.md) | 2, 3, 4, 5 | 48 | 132 | 12 |
 
-The standard regression runs the seven suites from `--extended` through `--prefix` and the four below.
+The standard regression runs the seven suites from `--extended` through `--prefix` and the five below.
 
 ### Check feature support
 
 | Suite | What it checks |
 |---|---|
 | [Vectors](docs/vectors.md) · `--vectors-both` | Addition, counting, FIFO occupancy, sign extension, index direction, partial updates and a 65-bit carry. 100 bounded checks on each checker, with 538 witnesses and 68 replay pairs in total. |
+| [Operators](docs/operators.md) · `--operators` | Operators, bit widths and signedness, in single expressions and random combinations on every input value. 256 verdicts from both checkers, 40 native rejections of unsupported operators, 1,119 witnesses and 128 replay pairs. |
 | [State machines](docs/machines.md) | Compare a two-bit register with two single-bit registers, shortest distances and single-bit faults. CI uses eight tables. |
 | [Hierarchical labels](docs/hierarchy.md) | The native checker and the upstream shell distinguish identical labels in child instances. The fork's CLI lacks hierarchical label support. |
 | [Time budgets](docs/budget.md) · `--budget` | After a timeout, the native checker keeps its evidence and never reports unchecked samples as safe. 876 checks, counted apart from the shared bounded verdicts. |
@@ -117,6 +118,7 @@ The [pinned](versions.json) tools support the following features.
 | Feature | Fork CLI | Upstream shell | Native checker | Checked here |
 |---|---|---|---|---|
 | Bounded checks on scalars and packed vectors | Yes | Yes | Yes | Standard regression compares both checkers |
+| Shifts, multiplication, division and remainder | Yes | Yes | No | Standard regression checks fork verdicts and native [rejections](docs/operators.md#operators-the-native-checker-rejects) |
 | Identical labels in child instances | No | Yes | Yes | Standard regression checks native verdicts and upstream evidence |
 | Time budget options | No | Yes | Yes | Standard regression checks native [reports after a timeout](docs/budget.md) |
 | k-induction | No | Yes | Experimental | Optional experiment with external checks of upstream certificates |
@@ -136,12 +138,12 @@ The [optional induction and IC3 experiment](docs/induction.md) contrasts a one-s
 
 What [Formal regression](https://github.com/kurochan001/kirimasim-formal-tests/actions/workflows/regression.yml) runs depends on the trigger.
 
-| Trigger | Unit tests | Build and eleven standard suites | Audit of saved results |
+| Trigger | Unit tests | Build and twelve standard suites | Audit of saved results |
 |---|---|---|---|
 | Pull request | Yes | No | No |
-| Push to `main` that changes a file listed below | Yes | Yes | Eight suites with JUnit reports |
+| Push to `main` that changes a file listed below | Yes | Yes | Nine suites with JUnit reports |
 | Push to `main` that changes only other files | No | No | No |
-| **Run workflow** button | Yes | Yes | Eight suites with JUnit reports |
+| **Run workflow** button | Yes | Yes | Nine suites with JUnit reports |
 
 The listed files are Python code, RTL, `check.sh`, `versions.json`, `docs/baseline.json`, `docs/spec-0.3.ja.md` and the workflow. The build uses the [pinned](versions.json) checkers and simulator.
 
