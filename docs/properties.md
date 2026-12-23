@@ -102,6 +102,6 @@ On December 23, 2026, we planted each of these faults in a copy of the pinned na
 
 ## What was checked
 
-With the pinned native revision (2d85e59) built on macOS arm64, all 392 checks met expectations. The CI record is in [Results](results.md#standard-regression).
+With the pinned native revision (2d85e59) built on macOS arm64, all 392 checks met expectations. Native `main` at [b84a941](https://github.com/kurochan001/kirimasim-formal-native/commit/b84a941) gave the same results. The CI record is in [Results](results.md#standard-regression).
 
 The `disable iff` condition is assumed to change at most once between clock edges. The suite leaves out `$past` or `$rose` before the first sample, sequences in `assume`, multiple clocks, `strong` and local variables. The fork cannot decide nested implications such as `a |-> b |=> c` and exits with 3.

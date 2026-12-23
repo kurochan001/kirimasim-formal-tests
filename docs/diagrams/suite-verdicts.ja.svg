@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="520" viewBox="0 0 960 520" role="img" aria-labelledby="title desc" lang="ja"
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="590" viewBox="0 0 960 590" role="img" aria-labelledby="title desc" lang="ja"
      font-family="Helvetica Neue, Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" font-size="18" fill="#19334a">
-  <title id="title">通常回帰894件の判定の内訳</title>
-  <desc id="desc">10試験群の有界検査を判定ごとに積み上げた横棒。合計は BOUNDED_SAFE 174、COVERED 6、FAILED 348、INCONCLUSIVE 336、INCONSISTENT 30。</desc>
+  <title id="title">通常回帰の有界検査1,462件の判定の内訳</title>
+  <desc id="desc">12試験群の有界検査を判定ごとに積み上げた横棒。合計は BOUNDED_SAFE 456、COVERED 6、FAILED 632、INCONCLUSIVE 338、INCONSISTENT 30。</desc>
   <style>
     .bold { font-weight: 700; font-size: 21px }
     .strong { font-weight: 700 }
@@ -13,106 +13,120 @@
     .orange { fill: #874600 }
     .line { fill: none; stroke: #425f78; stroke-width: 2.5; stroke-linejoin: round }
   </style>
-  <rect width="960" height="520" rx="16" fill="#f5f8fc"/>
-  <rect x="16" y="74" width="928" height="398" rx="12" fill="#fff"/>
+  <rect width="960" height="590" rx="16" fill="#f5f8fc"/>
+  <rect x="16" y="74" width="928" height="468" rx="12" fill="#fff"/>
   <rect x="24" y="22" width="16" height="16" rx="4" fill="#00a888"/>
   <text x="48" y="36" class="mono" font-size="15">BOUNDED_SAFE</text>
-  <text x="48" y="58" class="small">174件</text>
+  <text x="48" y="58" class="small">456件</text>
   <rect x="210" y="22" width="16" height="16" rx="4" fill="#257de0"/>
   <text x="234" y="36" class="mono" font-size="15">COVERED</text>
   <text x="234" y="58" class="small">6件</text>
   <rect x="396" y="22" width="16" height="16" rx="4" fill="#f47230"/>
   <text x="420" y="36" class="mono" font-size="15">FAILED</text>
-  <text x="420" y="58" class="small">348件</text>
+  <text x="420" y="58" class="small">632件</text>
   <rect x="582" y="22" width="16" height="16" rx="4" fill="#6a4ce2"/>
   <text x="606" y="36" class="mono" font-size="15">INCONCLUSIVE</text>
-  <text x="606" y="58" class="small">336件</text>
+  <text x="606" y="58" class="small">338件</text>
   <rect x="768" y="22" width="16" height="16" rx="4" fill="#ee7fac"/>
   <text x="792" y="36" class="mono" font-size="15">INCONSISTENT</text>
   <text x="792" y="58" class="small">30件</text>
-  <path d="M356 92V446" stroke="#dbe4ee"/>
-  <text x="356" y="464" class="small" text-anchor="middle">50</text>
-  <path d="M526 92V446" stroke="#dbe4ee"/>
-  <text x="526" y="464" class="small" text-anchor="middle">100</text>
-  <path d="M696 92V446" stroke="#dbe4ee"/>
-  <text x="696" y="464" class="small" text-anchor="middle">150</text>
-  <path d="M866 92V446" stroke="#dbe4ee"/>
-  <text x="866" y="464" class="small" text-anchor="middle">200</text>
-  <text x="186" y="464" class="small" text-anchor="middle">0</text>
+  <path d="M296 92V516" stroke="#dbe4ee"/>
+  <text x="296" y="534" class="small" text-anchor="middle">50</text>
+  <path d="M406 92V516" stroke="#dbe4ee"/>
+  <text x="406" y="534" class="small" text-anchor="middle">100</text>
+  <path d="M516 92V516" stroke="#dbe4ee"/>
+  <text x="516" y="534" class="small" text-anchor="middle">150</text>
+  <path d="M626 92V516" stroke="#dbe4ee"/>
+  <text x="626" y="534" class="small" text-anchor="middle">200</text>
+  <path d="M736 92V516" stroke="#dbe4ee"/>
+  <text x="736" y="534" class="small" text-anchor="middle">250</text>
+  <path d="M846 92V516" stroke="#dbe4ee"/>
+  <text x="846" y="534" class="small" text-anchor="middle">300</text>
+  <text x="186" y="534" class="small" text-anchor="middle">0</text>
   <text x="172" y="114" class="mono" text-anchor="end" font-size="16">extended</text>
-  <rect x="186" y="96" width="120.4" height="24" fill="#00a888"/>
-  <text x="246.2" y="114" text-anchor="middle" style="fill:#191919;font-size:15px">36</text>
-  <rect x="308.4" y="96" width="18.4" height="24" fill="#257de0"/>
-  <rect x="328.8" y="96" width="120.4" height="24" fill="#f47230"/>
-  <text x="389" y="114" text-anchor="middle" style="fill:#191919;font-size:15px">36</text>
-  <rect x="451.2" y="96" width="113.6" height="24" fill="#6a4ce2"/>
-  <text x="508" y="114" text-anchor="middle" style="fill:#fff;font-size:15px">34</text>
-  <path d="M566.8 96h23.2a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-23.2z" fill="#ee7fac"/>
-  <text x="604" y="114" class="strong">120</text>
+  <rect x="186" y="96" width="77.2" height="24" fill="#00a888"/>
+  <text x="224.6" y="114" text-anchor="middle" style="fill:#191919;font-size:15px">36</text>
+  <rect x="265.2" y="96" width="11.2" height="24" fill="#257de0"/>
+  <rect x="278.4" y="96" width="77.2" height="24" fill="#f47230"/>
+  <text x="317" y="114" text-anchor="middle" style="fill:#191919;font-size:15px">36</text>
+  <rect x="357.6" y="96" width="72.8" height="24" fill="#6a4ce2"/>
+  <text x="394" y="114" text-anchor="middle" style="fill:#fff;font-size:15px">34</text>
+  <path d="M432.4 96h13.6a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-13.6z" fill="#ee7fac"/>
+  <text x="460" y="114" class="strong">120</text>
   <text x="172" y="149" class="mono" text-anchor="end" font-size="16">fifo</text>
-  <rect x="186" y="131" width="38.8" height="24" fill="#00a888"/>
-  <text x="205.4" y="149" text-anchor="middle" style="fill:#191919;font-size:15px">12</text>
-  <rect x="226.8" y="131" width="263.2" height="24" fill="#f47230"/>
-  <text x="358.4" y="149" text-anchor="middle" style="fill:#191919;font-size:15px">78</text>
-  <path d="M492 131h288.4a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-288.4z" fill="#6a4ce2"/>
-  <text x="638.2" y="149" text-anchor="middle" style="fill:#fff;font-size:15px">86</text>
-  <text x="794.4" y="149" class="strong">176</text>
+  <rect x="186" y="131" width="24.4" height="24" fill="#00a888"/>
+  <rect x="212.4" y="131" width="169.6" height="24" fill="#f47230"/>
+  <text x="297.2" y="149" text-anchor="middle" style="fill:#191919;font-size:15px">78</text>
+  <path d="M384 131h185.2a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-185.2z" fill="#6a4ce2"/>
+  <text x="478.6" y="149" text-anchor="middle" style="fill:#fff;font-size:15px">86</text>
+  <text x="583.2" y="149" class="strong">176</text>
   <text x="172" y="184" class="mono" text-anchor="end" font-size="16">bus</text>
-  <rect x="186" y="166" width="79.6" height="24" fill="#00a888"/>
-  <text x="225.8" y="184" text-anchor="middle" style="fill:#191919;font-size:15px">24</text>
-  <rect x="267.6" y="166" width="242.8" height="24" fill="#f47230"/>
-  <text x="389" y="184" text-anchor="middle" style="fill:#191919;font-size:15px">72</text>
-  <path d="M512.4 166h240.8a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-240.8z" fill="#6a4ce2"/>
-  <text x="634.8" y="184" text-anchor="middle" style="fill:#fff;font-size:15px">72</text>
-  <text x="767.2" y="184" class="strong">168</text>
+  <rect x="186" y="166" width="50.8" height="24" fill="#00a888"/>
+  <text x="211.4" y="184" text-anchor="middle" style="fill:#191919;font-size:15px">24</text>
+  <rect x="238.8" y="166" width="156.4" height="24" fill="#f47230"/>
+  <text x="317" y="184" text-anchor="middle" style="fill:#191919;font-size:15px">72</text>
+  <path d="M397.2 166h154.4a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-154.4z" fill="#6a4ce2"/>
+  <text x="476.4" y="184" text-anchor="middle" style="fill:#fff;font-size:15px">72</text>
+  <text x="565.6" y="184" class="strong">168</text>
   <text x="172" y="219" class="mono" text-anchor="end" font-size="16">burst</text>
-  <rect x="186" y="201" width="32" height="24" fill="#00a888"/>
-  <text x="202" y="219" text-anchor="middle" style="fill:#191919;font-size:15px">10</text>
-  <rect x="220" y="201" width="93.2" height="24" fill="#f47230"/>
-  <text x="266.6" y="219" text-anchor="middle" style="fill:#191919;font-size:15px">28</text>
-  <path d="M315.2 201h104.8a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-104.8z" fill="#6a4ce2"/>
-  <text x="369.6" y="219" text-anchor="middle" style="fill:#fff;font-size:15px">32</text>
-  <text x="434" y="219" class="strong">70</text>
+  <rect x="186" y="201" width="20" height="24" fill="#00a888"/>
+  <rect x="208" y="201" width="59.6" height="24" fill="#f47230"/>
+  <text x="237.8" y="219" text-anchor="middle" style="fill:#191919;font-size:15px">28</text>
+  <path d="M269.6 201h66.4a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-66.4z" fill="#6a4ce2"/>
+  <text x="304.8" y="219" text-anchor="middle" style="fill:#fff;font-size:15px">32</text>
+  <text x="350" y="219" class="strong">70</text>
   <text x="172" y="254" class="mono" text-anchor="end" font-size="16">reset</text>
-  <rect x="186" y="236" width="25.2" height="24" fill="#00a888"/>
-  <rect x="213.2" y="236" width="93.2" height="24" fill="#f47230"/>
-  <text x="259.8" y="254" text-anchor="middle" style="fill:#191919;font-size:15px">28</text>
-  <path d="M308.4 236h9.6a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-9.6z" fill="#6a4ce2"/>
-  <text x="332" y="254" class="strong">40</text>
+  <rect x="186" y="236" width="15.6" height="24" fill="#00a888"/>
+  <rect x="203.6" y="236" width="59.6" height="24" fill="#f47230"/>
+  <text x="233.4" y="254" text-anchor="middle" style="fill:#191919;font-size:15px">28</text>
+  <path d="M265.2 236h4.8a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-4.8z" fill="#6a4ce2"/>
+  <text x="284" y="254" class="strong">40</text>
   <text x="172" y="289" class="mono" text-anchor="end" font-size="16">bounds</text>
-  <rect x="186" y="271" width="4.8" height="24" fill="#00a888"/>
-  <rect x="192.8" y="271" width="4.8" height="24" fill="#f47230"/>
-  <path d="M199.6 271h23.2a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-23.2z" fill="#6a4ce2"/>
-  <text x="236.8" y="289" class="strong">12</text>
+  <rect x="186" y="271" width="2.4" height="24" fill="#00a888"/>
+  <rect x="190.4" y="271" width="2.4" height="24" fill="#f47230"/>
+  <path d="M194.8 271h13.6a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-13.6z" fill="#6a4ce2"/>
+  <text x="222.4" y="289" class="strong">12</text>
   <text x="172" y="324" class="mono" text-anchor="end" font-size="16">prefix</text>
-  <rect x="186" y="306" width="11.6" height="24" fill="#00a888"/>
-  <rect x="199.6" y="306" width="25.2" height="24" fill="#f47230"/>
-  <rect x="226.8" y="306" width="45.6" height="24" fill="#6a4ce2"/>
-  <text x="249.6" y="324" text-anchor="middle" style="fill:#fff;font-size:15px">14</text>
-  <path d="M274.4 306h70.8a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-70.8z" fill="#ee7fac"/>
-  <text x="311.8" y="324" text-anchor="middle" style="fill:#191919;font-size:15px">22</text>
-  <text x="359.2" y="324" class="strong">48</text>
+  <rect x="186" y="306" width="6.8" height="24" fill="#00a888"/>
+  <rect x="194.8" y="306" width="15.6" height="24" fill="#f47230"/>
+  <rect x="212.4" y="306" width="28.8" height="24" fill="#6a4ce2"/>
+  <path d="M243.2 306h44.4a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-44.4z" fill="#ee7fac"/>
+  <text x="267.4" y="324" text-anchor="middle" style="fill:#191919;font-size:15px">22</text>
+  <text x="301.6" y="324" class="strong">48</text>
   <text x="172" y="359" class="mono" text-anchor="end" font-size="16">vectors-both</text>
-  <rect x="186" y="341" width="236" height="24" fill="#00a888"/>
-  <text x="304" y="359" text-anchor="middle" style="fill:#191919;font-size:15px">70</text>
-  <rect x="424" y="341" width="222.4" height="24" fill="#f47230"/>
-  <text x="535.2" y="359" text-anchor="middle" style="fill:#191919;font-size:15px">66</text>
-  <path d="M648.4 341h213.6a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-213.6z" fill="#6a4ce2"/>
-  <text x="757.2" y="359" text-anchor="middle" style="fill:#fff;font-size:15px">64</text>
-  <text x="876" y="359" class="strong">200</text>
-  <text x="172" y="394" class="mono" text-anchor="end" font-size="16">machines</text>
-  <rect x="186" y="376" width="18.4" height="24" fill="#00a888"/>
-  <rect x="206.4" y="376" width="79.6" height="24" fill="#f47230"/>
-  <text x="246.2" y="394" text-anchor="middle" style="fill:#191919;font-size:15px">24</text>
-  <path d="M288 376h57.2a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-57.2z" fill="#6a4ce2"/>
-  <text x="318.6" y="394" text-anchor="middle" style="fill:#fff;font-size:15px">18</text>
-  <text x="359.2" y="394" class="strong">48</text>
-  <text x="172" y="429" class="mono" text-anchor="end" font-size="16">hierarchy</text>
-  <rect x="186" y="411" width="4.8" height="24" fill="#00a888"/>
-  <rect x="192.8" y="411" width="18.4" height="24" fill="#f47230"/>
-  <path d="M213.2 411h9.6a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-9.6z" fill="#6a4ce2"/>
-  <text x="236.8" y="429" class="strong">12</text>
-  <path d="M186 92V446" stroke="#94a9bf"/>
-  <text x="480" y="500" class="small" text-anchor="middle">横軸は有界検査の件数、棒の右端は試験群の合計。FAILED は意図した不具合を検出した件数で、すべて回帰では合格。</text>
-  <path d="M186 446H886" stroke="#94a9bf"/>
+  <rect x="186" y="341" width="152" height="24" fill="#00a888"/>
+  <text x="262" y="359" text-anchor="middle" style="fill:#191919;font-size:15px">70</text>
+  <rect x="340" y="341" width="143.2" height="24" fill="#f47230"/>
+  <text x="411.6" y="359" text-anchor="middle" style="fill:#191919;font-size:15px">66</text>
+  <path d="M485.2 341h136.8a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-136.8z" fill="#6a4ce2"/>
+  <text x="555.6" y="359" text-anchor="middle" style="fill:#fff;font-size:15px">64</text>
+  <text x="636" y="359" class="strong">200</text>
+  <text x="172" y="394" class="mono" text-anchor="end" font-size="16">operators</text>
+  <rect x="186" y="376" width="279.6" height="24" fill="#00a888"/>
+  <text x="325.8" y="394" text-anchor="middle" style="fill:#191919;font-size:15px">128</text>
+  <path d="M467.6 376h277.6a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-277.6z" fill="#f47230"/>
+  <text x="608.4" y="394" text-anchor="middle" style="fill:#191919;font-size:15px">128</text>
+  <text x="759.2" y="394" class="strong">256</text>
+  <text x="172" y="429" class="mono" text-anchor="end" font-size="16">properties</text>
+  <rect x="186" y="411" width="336.8" height="24" fill="#00a888"/>
+  <text x="354.4" y="429" text-anchor="middle" style="fill:#191919;font-size:15px">154</text>
+  <rect x="524.8" y="411" width="341.2" height="24" fill="#f47230"/>
+  <text x="695.4" y="429" text-anchor="middle" style="fill:#191919;font-size:15px">156</text>
+  <path d="M868 411h0.4a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-0.4z" fill="#6a4ce2"/>
+  <text x="882.4" y="429" class="strong">312</text>
+  <text x="172" y="464" class="mono" text-anchor="end" font-size="16">machines</text>
+  <rect x="186" y="446" width="11.2" height="24" fill="#00a888"/>
+  <rect x="199.2" y="446" width="50.8" height="24" fill="#f47230"/>
+  <text x="224.6" y="464" text-anchor="middle" style="fill:#191919;font-size:15px">24</text>
+  <path d="M252 446h35.6a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-35.6z" fill="#6a4ce2"/>
+  <text x="271.8" y="464" text-anchor="middle" style="fill:#fff;font-size:15px">18</text>
+  <text x="301.6" y="464" class="strong">48</text>
+  <text x="172" y="499" class="mono" text-anchor="end" font-size="16">hierarchy</text>
+  <rect x="186" y="481" width="2.4" height="24" fill="#00a888"/>
+  <rect x="190.4" y="481" width="11.2" height="24" fill="#f47230"/>
+  <path d="M203.6 481h4.8a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4h-4.8z" fill="#6a4ce2"/>
+  <text x="222.4" y="499" class="strong">12</text>
+  <path d="M186 92V516" stroke="#94a9bf"/>
+  <text x="480" y="570" class="small" text-anchor="middle">横軸は有界検査の件数、棒の右端は試験群の合計。FAILED は意図した不具合を検出した件数で、すべて回帰では合格。</text>
+  <path d="M186 516H886" stroke="#94a9bf"/>
 </svg>

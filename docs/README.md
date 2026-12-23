@@ -51,5 +51,5 @@ Select a diagram on its page to open the SVG on its own.
 | [A spurious induction failure and a real bug](induction.md#one-step-versus-two) | Induction |
 | [Proof evidence and the trusted conversion](ic3.md#relationship-to-bounded-checks) | IC3 |
 | [A one-entry FIFO whose premise never holds](vacuity.md#results-on-december-16-2026) | Vacuity |
-| [Verdicts in the 894 standard checks](results.md#december-23-native-vectors-and-hierarchy) | Results |
+| [Verdicts in the 1,462 standard bounded checks](results.md#december-23-budgets-operators-and-assertion-forms) | Results |
 | [Related repositories and data flow](related-repositories.md) | Related repositories |

@@ -61,7 +61,7 @@ This runs 15 extended cases × 2 depths × 2 checkers. Expect 60 runs, 96 witnes
 | 3 | `BOUNDED_SAFE` | No violation through sample 2. Both covers hit. | Verdict and witnesses match. |
 | 4 | `FAILED` | `ap_quiet` fails at sample 3. | Correct label, time and counterexample. During replay only the mutant fails. |
 
-See how one extra sample affects the result in the [waveform and RTL](regression.md#1-why-the-bug-first-appears-at-depth-4). In the standard regression on December 23, 2026, 348 of 894 checks gave `FAILED`, all as expected. See the [chart and table by suite](results.md#december-23-native-vectors-and-hierarchy).
+See how one extra sample affects the result in the [waveform and RTL](regression.md#1-why-the-bug-first-appears-at-depth-4). In the standard regression on December 23, 2026, 632 of 1,462 bounded checks gave `FAILED`, all as expected. See the [chart and table by suite](results.md#december-23-budgets-operators-and-assertion-forms).
 
 ### How do INCONCLUSIVE and INCONSISTENT differ?
 

@@ -2,7 +2,7 @@
 
 [English](results.md) · [README](../README.ja.md) · [資料案内](README.ja.md) · [入門実習](getting-started.ja.md) · [関連リポジトリ](related-repositories.ja.md) · [用語集](glossary.ja.md) · [FAQ](faq.ja.md) · [共通仕様 0.2](spec.ja.md)
 
-[12月23日の通常回帰](#12月23日独自版の多ビットと階層)を除き、2026年12月16日の記録です。12月16日の測定には、当時の固定版だった独自版 [f65afec](https://github.com/kurochan001/kirimasim-formal-native/commit/f65afec49817a448f8f26a2288328f5b5fc9e199) を使いました。[初期の42実行](validation.ja.md)は保存し、その後に増やした検査をここに記録します。通常の CI と全深さの検査には重複があるため、合算していません。
+[通常の回帰](#通常の回帰)の一部を除き、2026年12月16日の記録です。12月16日の測定には、当時の固定版だった独自版 [f65afec](https://github.com/kurochan001/kirimasim-formal-native/commit/f65afec49817a448f8f26a2288328f5b5fc9e199) を使いました。[初期の42実行](validation.ja.md)は保存し、その後に増やした検査をここに記録します。通常の CI と全深さの検査には重複があるため、合算していません。
 
 | 知りたいこと | 記録 | 何を1件と数えるか |
 |---|---|---|
@@ -19,8 +19,9 @@
 | 12月15日 | [53b1876 の CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/49419457007) | 30 | 120 | 0 | 164 | 36組 |
 | 12月16日 | [0e9f78f の CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/49773650383) | 112 | 782 | 100 | 3,363 | 332組 |
 | 12月23日 | [21831dc の CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51206816583) | 115 | 894 | 0 | 3,664 | 374組 |
+| 12月23日 | [a07b4cb の CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51237981419) | 153 | 1,462 | 120 | 6,487 | 658組 |
 
-この表に上流シェルの階層調査は含めていません。
+この表に上流シェルの階層調査と[時間予算](budget.ja.md)の876件は含めていません。
 
 ### 12月16日　固定版の10試験群
 
@@ -45,7 +46,22 @@
 
 有界検査が112件増えた内訳は、独自版の多ビット100件と階層ラベル12件です。
 
-[![10試験群の有界検査894件を判定別に積み上げた横棒グラフ。BOUNDED_SAFE 174、COVERED 6、FAILED 348、INCONCLUSIVE 336、INCONSISTENT 30。](diagrams/suite-verdicts.ja.svg)](diagrams/suite-verdicts.ja.svg)
+試験群ごとの内訳は[次の節の表](#12月23日時間予算式assert-の書き方)と同じです。`operators` と `properties` の行だけは、このあとに加えました。
+
+### 12月23日　時間予算、式、assert の書き方
+
+[時間予算](budget.ja.md)、[式](operators.ja.md)、[assert の書き方](properties.ja.md)の3試験群を加えました。固定版は変えていません。[GitHub Actions の実行記録（a07b4cb、Ubuntu 24.04）](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51237981419)で単体試験153件と13試験群が合格し、JUnit を出す10試験群は保存結果の再検査も通りました。
+
+| 検査 | 期待と一致した件数 | 証拠 | 不具合版と正常版の再生 |
+|---|---:|---:|---:|
+| 両方式の有界検査。階層ラベルは独自版だけを含む | 1,462 | 6,487 | 658組 |
+| 独自版が未対応の式と assert を拒否 | 120 | 0 | 0組 |
+| 独自版の時間予算（0.3案） | 876 | 1,741 | 3組 |
+| 上流シェルの階層ラベル | 12 | 32 | 8組 |
+
+有界検査が568件増えた内訳は、式256件と assert の書き方312件です。固定版のフォークでも、違反や到達が[遅れるか消える](properties.ja.md#フォークが見落とす違反)回路は、予測した42と一致しました。
+
+[![12試験群の有界検査1,462件を判定別に積み上げた横棒グラフ。BOUNDED_SAFE 456、COVERED 6、FAILED 632、INCONCLUSIVE 338、INCONSISTENT 30。](diagrams/suite-verdicts.ja.svg)](diagrams/suite-verdicts.ja.svg)
 
 | 試験群 | 有界検査 | BOUNDED_SAFE | COVERED | FAILED | INCONCLUSIVE | INCONSISTENT | 証拠 | 再生（組） |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -57,11 +73,13 @@
 | [bounds](bounds.ja.md) | 12 | 2 | 0 | 2 | 8 | 0 | 12 | 2 |
 | [prefix](prefix.ja.md) | 48 | 4 | 0 | 8 | 14 | 22 | 132 | 12 |
 | [vectors-both](vectors.ja.md) | 200 | 70 | 0 | 66 | 64 | 0 | 538 | 68 |
+| [operators](operators.ja.md) | 256 | 128 | 0 | 128 | 0 | 0 | 1,119 | 128 |
+| [properties](properties.ja.md) | 312 | 154 | 0 | 156 | 2 | 0 | 1,704 | 156 |
 | [machines](machines.ja.md) | 48 | 6 | 0 | 24 | 18 | 0 | 168 | 24 |
 | [hierarchy](hierarchy.ja.md) | 12 | 2 | 0 | 6 | 4 | 0 | 32 | 8 |
-| **計** | **894** | **174** | **6** | **348** | **336** | **30** | **3,664** | **374** |
+| **計** | **1,462** | **456** | **6** | **632** | **338** | **30** | **6,487** | **658** |
 
-どの行も期待値と一致した件数です。`FAILED` は意図した不具合の検出、`INCONCLUSIVE` は深さ不足や過剰な仮定で cover に届かない条件を表します。`hierarchy` は独自版の12件だけを数え、上流シェルの調査は含めていません。
+どの行も期待値と一致した件数です。`FAILED` は意図した不具合の検出、`INCONCLUSIVE` は深さ不足や過剰な仮定で cover に届かない条件を表します。`hierarchy` は独自版の12件だけを数え、上流シェルの調査は含めていません。 `properties` の `INCONCLUSIVE` 2件は、フォークが[既知の不具合](properties.ja.md#フォークのずれの扱い)で到達を見落とす回路です。
 
 ### 別の版での照合
 

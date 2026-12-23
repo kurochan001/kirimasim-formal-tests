@@ -4,7 +4,7 @@
 
 ## Scope
 
-The standard regression includes this suite. Both checkers see 15 cases at depths 2, 3, 4 and 5. The [December 23, 2026 CI run](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51206816583) recorded 120 runs, 164 witnesses and 36 replay pairs, the same counts as on December 15. See [results](results.md) for all 115 unit tests and 10 suites.
+The standard regression includes this suite. Both checkers see 15 cases at depths 2, 3, 4 and 5. The [December 23, 2026 CI run](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51237981419) recorded 120 runs, 164 witnesses and 36 replay pairs, the same counts as on December 15. See [results](results.md) for all 153 unit tests and 13 suites.
 
 ### December 15, 2026 comparison
 

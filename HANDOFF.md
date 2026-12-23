@@ -47,7 +47,7 @@ The seven initial cases × depths 2, 3 and 5 × two checkers should give 42 runs
 
 For the extended suite, use `./check.sh --extended "$out"` with a fresh path. Expect 120 runs including initial cases, 164 witnesses and 36 replay pairs. `./check.sh --self-test` runs unit tests and `python3 run.py --extended --plan` prints expectations. Neither needs checker executables.
 
-[CI](.github/workflows/regression.yml) runs unit tests on pull requests. Relevant pushes to main and manual runs also build both checkers and the simulator, run thirteen standard suites and audit the ten that emit JUnit. The [run at 21831dc](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51206816583) passed 115 unit tests and all ten suites.
+[CI](.github/workflows/regression.yml) runs unit tests on pull requests. Relevant pushes to main and manual runs also build both checkers and the simulator, run thirteen standard suites and audit the ten that emit JUnit. The [run at a07b4cb](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51237981419) passed 153 unit tests and all thirteen suites.
 
 ### Standard regression suites
 

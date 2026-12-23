@@ -2,7 +2,7 @@
 
 [日本語](results.ja.md) · [README](../README.md) · [Documentation guide](README.md) · [Getting started](getting-started.md) · [Related repositories](related-repositories.md) · [Glossary](glossary.md) · [FAQ](faq.md) · [Shared specification 0.2](spec.md)
 
-These measurements are from December 16, 2026, except for the [standard regression on December 23](#december-23-native-vectors-and-hierarchy). The December 16 runs used native [f65afec](https://github.com/kurochan001/kirimasim-formal-native/commit/f65afec49817a448f8f26a2288328f5b5fc9e199), which was the pinned revision at the time. The [initial 42 runs](validation.md) remain a separate record. Standard CI and the all-depth sweep overlap, so we report their counts separately.
+These measurements are from December 16, 2026, except for parts of the [standard regression](#standard-regression). The December 16 runs used native [f65afec](https://github.com/kurochan001/kirimasim-formal-native/commit/f65afec49817a448f8f26a2288328f5b5fc9e199), which was the pinned revision at the time. The [initial 42 runs](validation.md) remain a separate record. Standard CI and the all-depth sweep overlap, so we report their counts separately.
 
 | Question | Record | Counting unit |
 |---|---|---|
@@ -19,8 +19,9 @@ These measurements are from December 16, 2026, except for the [standard regressi
 | December 15 | [CI at 53b1876](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/49419457007) | 30 | 120 | 0 | 164 | 36 |
 | December 16 | [CI at 0e9f78f](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/49773650383) | 112 | 782 | 100 | 3,363 | 332 |
 | December 23 | [CI at 21831dc](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51206816583) | 115 | 894 | 0 | 3,664 | 374 |
+| December 23 | [CI at a07b4cb](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51237981419) | 153 | 1,462 | 120 | 6,487 | 658 |
 
-This table leaves out the upstream shell hierarchy probes.
+This table leaves out the upstream shell hierarchy probes and the 876 [time budget](budget.md) checks.
 
 ### December 16, ten suites with the pinned tools
 
@@ -45,7 +46,22 @@ The [native pin](../versions.json) moved from f65afec to [2d85e59](https://githu
 
 The increase of 112 bounded checks consists of 100 native vector checks and 12 native hierarchy checks.
 
-[![Stacked bars of 894 bounded checks in ten suites. 174 BOUNDED_SAFE, 6 COVERED, 348 FAILED, 336 INCONCLUSIVE and 30 INCONSISTENT.](diagrams/suite-verdicts.svg)](diagrams/suite-verdicts.svg)
+Counts by suite are the same as in the [next section's table](#december-23-budgets-operators-and-assertion-forms), which adds the `operators` and `properties` rows.
+
+### December 23, budgets, operators and assertion forms
+
+Three suites were added: [time budgets](budget.md), [operators](operators.md) and [assertion forms](properties.md). The pins did not change. [GitHub Actions on Ubuntu 24.04 at a07b4cb](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51237981419) passed 153 unit tests and all thirteen suites, then audited the ten with JUnit reports.
+
+| Check | Matched | Witnesses | Mutant and control replay pairs |
+|---|---:|---:|---:|
+| Bounded checks on both engines, hierarchical labels on the native checker only | 1,462 | 6,487 | 658 |
+| Native rejection of unsupported operators and assertion forms | 120 | 0 | 0 |
+| Native time budgets, draft 0.3 | 876 | 1,741 | 3 |
+| Upstream shell hierarchy probes | 12 | 32 | 8 |
+
+The increase of 568 bounded checks consists of 256 for operators and 312 for assertion forms. On the pinned fork, results were [late or missing](properties.md#a-violation-the-fork-misses) on exactly the 42 predicted designs.
+
+[![Stacked bars of 1,462 bounded checks in twelve suites. 456 BOUNDED_SAFE, 6 COVERED, 632 FAILED, 338 INCONCLUSIVE and 30 INCONSISTENT.](diagrams/suite-verdicts.svg)](diagrams/suite-verdicts.svg)
 
 | Suite | Bounded checks | BOUNDED_SAFE | COVERED | FAILED | INCONCLUSIVE | INCONSISTENT | Witnesses | Replay pairs |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -57,11 +73,13 @@ The increase of 112 bounded checks consists of 100 native vector checks and 12 n
 | [bounds](bounds.md) | 12 | 2 | 0 | 2 | 8 | 0 | 12 | 2 |
 | [prefix](prefix.md) | 48 | 4 | 0 | 8 | 14 | 22 | 132 | 12 |
 | [vectors-both](vectors.md) | 200 | 70 | 0 | 66 | 64 | 0 | 538 | 68 |
+| [operators](operators.md) | 256 | 128 | 0 | 128 | 0 | 0 | 1,119 | 128 |
+| [properties](properties.md) | 312 | 154 | 0 | 156 | 2 | 0 | 1,704 | 156 |
 | [machines](machines.md) | 48 | 6 | 0 | 24 | 18 | 0 | 168 | 24 |
 | [hierarchy](hierarchy.md) | 12 | 2 | 0 | 6 | 4 | 0 | 32 | 8 |
-| **Total** | **894** | **174** | **6** | **348** | **336** | **30** | **3,664** | **374** |
+| **Total** | **1,462** | **456** | **6** | **632** | **338** | **30** | **6,487** | **658** |
 
-Every count matched its expectation. `FAILED` means an intended fault was found. `INCONCLUSIVE` marks cases where the depth is too short or an assumption is too strong to reach a cover. `hierarchy` counts the 12 native checks and leaves out the upstream shell probes.
+Every count matched its expectation. `FAILED` means an intended fault was found. `INCONCLUSIVE` marks cases where the depth is too short or an assumption is too strong to reach a cover. `hierarchy` counts the 12 native checks and leaves out the upstream shell probes. The two `INCONCLUSIVE` checks in `properties` are covers that the fork misses through a [known bug](properties.md#how-the-forks-differences-are-handled).
 
 ### Comparison builds
 

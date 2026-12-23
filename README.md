@@ -71,18 +71,18 @@ Choose a new output directory or let the script generate a name under `runs/`. C
 
 ## Regression scope
 
-On December 23, 2026, [Linux CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51206816583) passed 115 unit tests and all 10 standard suites with the pinned tools. The [measurements and reproduction steps](docs/results.md) cover several overlapping campaigns.
+On December 23, 2026, [Linux CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51237981419) passed 153 unit tests and all 13 standard suites with the pinned tools. The [measurements and reproduction steps](docs/results.md) cover several overlapping campaigns.
 
 | Scope | Checks performed |
 |---|---|
-| Standard `--all` | 894 bounded checks, 12 upstream hierarchy probes |
+| Standard `--all` | 1,462 bounded checks, 120 native rejections, 876 time budget checks, 12 upstream hierarchy probes |
 | [All depths](docs/results.md#all-depths) | 80 cases × depths 2–256 × 2 backends. 40,800 runs each for the pinned and comparison builds |
 | [State machines](docs/machines.md) | 393,216 runs with one bit flipped per table across 65,536 tables. 208,896 runs with every bit flipped individually in the first 4,096 tables |
 | [IC3 proofs and witnesses](docs/ic3.md) | 65,536 tables × 4 states. External checks of 210,688 traces and 51,456 invariants |
 
-The chart splits the 894 checks in `--all` by verdict. About 40% are `FAILED` because the suites contain intended faults for the checkers to find. Witness and replay counts are in the [table by suite](docs/results.md#december-23-native-vectors-and-hierarchy).
+The chart splits the 1,462 bounded checks in `--all` by verdict. About 40% are `FAILED` because the suites contain intended faults for the checkers to find. Witness and replay counts are in the [table by suite](docs/results.md#december-23-budgets-operators-and-assertion-forms).
 
-[![Stacked bars of 894 bounded checks in ten suites. 174 BOUNDED_SAFE, 6 COVERED, 348 FAILED, 336 INCONCLUSIVE and 30 INCONSISTENT.](docs/diagrams/suite-verdicts.svg)](docs/diagrams/suite-verdicts.svg)
+[![Stacked bars of 1,462 bounded checks in twelve suites. 456 BOUNDED_SAFE, 6 COVERED, 632 FAILED, 338 INCONCLUSIVE and 30 INCONSISTENT.](docs/diagrams/suite-verdicts.svg)](docs/diagrams/suite-verdicts.svg)
 
 ### Choose an individual suite
 

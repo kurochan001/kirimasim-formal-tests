@@ -47,7 +47,7 @@ PY
 
 拡張回帰では、上記のコマンドを `./check.sh --extended "$out"` に変えます。初期版を含む120実行、証拠164件、再生36組を見込みます。`./check.sh --self-test` は単体試験、`python3 run.py --extended --plan` は期待値の表示だけを行います。いずれも両検証器の実行ファイルは不要です。
 
-[CI](.github/workflows/regression.yml) はプルリクエストで単体試験を行います。対象ファイルの main へのプッシュと手動実行では、さらに両検証器とシミュレータをビルドし、通常の13試験群を実行して JUnit のある10試験群を再検査します。[21831dc の実行](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51206816583)では単体試験115件と全10試験群が合格しました。
+[CI](.github/workflows/regression.yml) はプルリクエストで単体試験を行います。対象ファイルの main へのプッシュと手動実行では、さらに両検証器とシミュレータをビルドし、通常の13試験群を実行して JUnit のある10試験群を再検査します。[a07b4cb の実行](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51237981419)では単体試験153件と全13試験群が合格しました。
 
 ### 通常回帰の試験群
 

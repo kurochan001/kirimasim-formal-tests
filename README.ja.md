@@ -71,18 +71,18 @@ export KIRIMASIM="$PWD/../kirimasim/build/src/driver/kirimasim"
 
 ## 回帰の規模
 
-2026年12月23日の [Linux CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51206816583) で、固定版を使った単体試験115件と通常の10試験群が通りました。試験範囲ごとの[実測と再現手順](docs/results.ja.md)を掲載しています。下表の検査範囲には重複があります。
+2026年12月23日の [Linux CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51237981419) で、固定版を使った単体試験153件と通常の13試験群が通りました。試験範囲ごとの[実測と再現手順](docs/results.ja.md)を掲載しています。下表の検査範囲には重複があります。
 
 | 範囲 | 確認した内容 |
 |---|---|
-| 通常の `--all` | 有界検査894件、上流シェルの階層調査12件 |
+| 通常の `--all` | 有界検査1,462件、独自版の拒否120件、時間予算876件、上流シェルの階層調査12件 |
 | [全深さ](docs/results.ja.md#すべての深さで照合した結果) | 80条件 × 深さ2〜256 × 2方式。固定版と比較用の版で各40,800件 |
 | [状態機械](docs/machines.ja.md) | 全65,536表で各1か所を変更して393,216実行。先頭4,096表の各16か所で208,896実行 |
 | [IC3 の証明と到達例](docs/ic3.ja.md) | 全65,536表 × 4状態。トレース210,688件、不変条件51,456件を外部で検査 |
 
-通常の `--all` の894件を判定ごとに分けると次のようになります。約4割の `FAILED` は、意図して入れた不具合を検出した結果です。証拠と再生の件数は[試験群ごとの表](docs/results.ja.md#12月23日独自版の多ビットと階層)にあります。
+通常の `--all` の有界検査1,462件を判定ごとに分けると次のようになります。約4割の `FAILED` は、意図して入れた不具合を検出した結果です。証拠と再生の件数は[試験群ごとの表](docs/results.ja.md#12月23日時間予算式assert-の書き方)にあります。
 
-[![10試験群の有界検査894件を判定別に積み上げた横棒グラフ。BOUNDED_SAFE 174、COVERED 6、FAILED 348、INCONCLUSIVE 336、INCONSISTENT 30。](docs/diagrams/suite-verdicts.ja.svg)](docs/diagrams/suite-verdicts.ja.svg)
+[![12試験群の有界検査1,462件を判定別に積み上げた横棒グラフ。BOUNDED_SAFE 456、COVERED 6、FAILED 632、INCONCLUSIVE 338、INCONSISTENT 30。](docs/diagrams/suite-verdicts.ja.svg)](docs/diagrams/suite-verdicts.ja.svg)
 
 ### 個別の試験を選ぶ
 
