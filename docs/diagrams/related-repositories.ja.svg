@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="590" viewBox="0 0 960 590" role="img" aria-labelledby="title desc" lang="ja"
      font-family="Helvetica Neue, Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" font-size="18" fill="#19334a">
   <title id="title">kirimasim-formal-tests と関連リポジトリ</title>
-  <desc id="desc">教材の仕様と UNR のビルド手順を参考に、共通テストからフォーク、独自版とシミュレータを実行する。kirima-meta と kirimasim-regress との直接連携は今後の課題。</desc>
+  <desc id="desc">教材の仕様と UNR のビルド手順を参考に、共通テストからフォーク、独自版とシミュレータを実行する。kirima-meta がこのリポジトリと両検証器の版を管理する。kirimasim-regress との直接連携は今後の課題。</desc>
   <style>
     .bold { font-weight: 700; font-size: 21px }
     .small { font-size: 16px; fill: #435b70 }
@@ -50,5 +50,5 @@
   <text x="110" y="494" class="small">通常回帰で呼び出す</text>
   <text x="386" y="494" class="small">設計時に参照、または任意の試験で利用</text>
   <rect x="24" y="520" width="912" height="50" rx="10" fill="#e5edf6"/>
-  <text x="480" y="552" text-anchor="middle">今後の連携先　｜　kirima-meta での版管理　・　kirimasim-regress への結果の受け渡し</text>
+  <text x="480" y="552" text-anchor="middle">版の管理　｜　kirima-meta　　　　今後の連携先　｜　kirimasim-regress</text>
 </svg>

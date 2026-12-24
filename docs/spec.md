@@ -68,4 +68,4 @@ A raw `assumption_depth_raw` of 0 on the fork does not distinguish an impossible
 | P6 | Performance, portability, limits and distribution audit | Reproduce on Linux and macOS. Record time and memory limits, dependencies and license terms. |
 | P7 | External comparison | Match assumptions and observation points, minimize disagreements and use an appropriately licensed environment. |
 
-Test needed features on the fork first and gradually expand native comparisons. Unverified dependencies, unsupported syntax and unexplained differences cannot count as passes. Registration with kirima-meta, integration with kirimasim-regress and scheduled GitHub Actions remain future work.
+Test needed features on the fork first and gradually expand native comparisons. Unverified dependencies, unsupported syntax and unexplained differences cannot count as passes. Integration with kirimasim-regress and scheduled GitHub Actions remain future work.

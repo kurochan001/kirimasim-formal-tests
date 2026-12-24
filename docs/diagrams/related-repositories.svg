@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="960" height="590" viewBox="0 0 960 590" role="img" aria-labelledby="title desc" lang="en"
      font-family="Helvetica Neue, Hiragino Sans, Yu Gothic, Noto Sans CJK JP, sans-serif" font-size="18" fill="#19334a">
   <title id="title">How kirimasim-formal-tests uses the other repositories</title>
-  <desc id="desc">The suite draws on the handbook and UNR build instructions. It runs the fork, native checker and simulator. Direct integration with kirima-meta and kirimasim-regress is future work.</desc>
+  <desc id="desc">The suite draws on the handbook and UNR build instructions. It runs the fork, native checker and simulator. kirima-meta tracks the revisions of this suite and both checkers. Direct integration with kirimasim-regress is future work.</desc>
   <style>
     .bold { font-weight: 700; font-size: 21px }
     .small { font-size: 16px; fill: #435b70 }
@@ -50,5 +50,5 @@
   <text x="110" y="494" class="small">Standard regression</text>
   <text x="386" y="494" class="small">Design reference or optional test</text>
   <rect x="24" y="520" width="912" height="50" rx="10" fill="#e5edf6"/>
-  <text x="480" y="552" text-anchor="middle">Future integration   ·   Track revisions in kirima-meta and send results to kirimasim-regress</text>
+  <text x="480" y="552" text-anchor="middle">Revisions tracked by kirima-meta   ·   Future integration: results sent to kirimasim-regress</text>
 </svg>
