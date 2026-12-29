@@ -122,17 +122,18 @@ export KIRIMASIM="$PWD/../kirimasim/build/src/driver/kirimasim"
 |---|---|---|---|---|
 | 1ビットと packed の多ビットの有界検査 | 対応 | 対応 | 対応 | 通常回帰で両方式の判定を照合 |
 | シフト、乗算、除算、剰余 | 対応 | 対応 | 除数は定数のみ | [変数を除数に使う式](docs/operators.ja.md#独自版が対応していない演算子)の拒否理由も照合 |
-| 途中で結果が決まる系列（`a \|-> b ##1 c` など） | [遅れる、または見落とす](docs/properties.ja.md#フォークが見落とす違反) | 同左 | 対応 | 通常回帰で規格どおりの期待値と比べ、フォークの既知のずれを固定 |
+| 途中で結果が決まる系列（`a \|-> b ##1 c` など） | [遅れる、または見落とす](docs/properties.ja.md#フォークが見落とす違反) | 同左 | 対応 | 元のずれと[式を分割した結果](docs/properties.ja.md#見落としを分割して再検査する)を照合 |
 | 子回路の同名ラベル | 未対応 | 対応 | 対応 | 通常回帰で独自版の判定と上流シェルの証拠を検査 |
 | 時間予算の指定 | 未対応 | 対応 | 対応 | 通常回帰で独自版の[時間切れの報告](docs/budget.ja.md)を検査 |
-| k 帰納法 | 未対応 | 対応 | 試験機能 | 任意の実験で上流シェルの証明書を外部検査 |
-| IC3 による証明 | 未対応 | 対応 | 未対応 | 同上 |
+| k 帰納法 | 未対応 | 対応 | 試験機能 | 独自版の guard の証明と、任意の実験で上流シェルの証明書を検査 |
+| 不変条件の探索 | 未対応 | 対応 | 試験機能 | [13回路の独立検査](docs/formal-plan.ja.md#独自版が出力した不変条件を確かめる) |
+| IC3 による証明 | 未対応 | 対応 | 未対応 | 任意の実験で証明書を外部検査 |
 
 シミュレータと独自版は、それぞれ指定する版の slang を使います。[固定版と最新版の差](docs/related-repositories.ja.md#固定版と最新版の差)を参照してください。
 
 ### 帰納法と証明書を試す
 
-`NATIVE` と `KIRIMASIM` を指定して `python3 guard_proof.py --out runs/guard-01` を実行すると、guard 回路の不変条件を独立に全列挙で確認できます。[kirimasim-regress の検証計画](docs/formal-plan.ja.md)では初期42実行の有界検査と一緒に確認できます。
+`NATIVE` と `KIRIMASIM` を指定して `python3 guard_proof.py --out runs/guard-01` を実行すると、guard 回路の帰納法を検算できます。`python3 invariant_proof.py --out runs/invariants-01` では13回路の不変条件と反例を検査します。[kirimasim-regress の検証計画](docs/formal-plan.ja.md)では初期42実行の有界検査と一緒に確認できます。
 
 [任意実行の帰納法・IC3 試験](docs/induction.ja.md)では、1段の帰納検査が到達不能な状態から失敗する例を使い、2段の証明とリセット後の実反例を区別します。上流シェルが出した証明書と反例は別途ビルドした検査器で確認します。両 CLI の判定は有界のままです。この試験は `--all` の集計には入りません。
 
@@ -153,7 +154,7 @@ export KIRIMASIM="$PWD/../kirimasim/build/src/driver/kirimasim"
 
 対象ファイルは、Python の試験コード、RTL、`check.sh`、`formal-plan.toml`、`versions.json`、`docs/baseline.json`、`docs/spec-0.3.ja.md`、ワークフローです。ビルドするのは[固定版](versions.json)の両検証器とシミュレータです。
 
-通常の13試験群を実行する CI では、続けて[検証計画の2項目](docs/formal-plan.ja.md)を実行し、guard の証拠を再検査します。
+通常の13試験群を実行する CI では、続けて[フォークの見落としの回避策](docs/properties.ja.md#見落としを分割して再検査する)と[検証計画の3項目](docs/formal-plan.ja.md)を実行し、両方の証明実験の証拠を再検査します。
 
 ## 結果を調べる
 

@@ -70,6 +70,11 @@ For the extended suite, use `./check.sh --extended "$out"` with a fresh path. Ex
 | [Hierarchical labels](docs/hierarchy.md) | `python3 hierarchy.py --out runs/hierarchy-01` | Requires native verdicts and evidence. The fork's CLI rejects these labels, so shell evidence is checked separately. Preserve instance paths when comparing repeated labels. |
 | [Time budgets](docs/budget.md) | `./check.sh --budget` | Belongs to draft 0.3, so count it apart from 0.2 verdicts. The number of open goals depends on the machine. Check each report instead of comparing counts. Start the timed `hard-*` runs after the others finish. Recheck saved runs with `python3 budget.py --audit DIR`. |
 
+### Invariants and lost outcomes
+
+- [finite.py](finite.py) lists the reviewed cases. Before adding one, check the power-up state, legal inputs, time independence after reset and one-step assertion model against the RTL. Use [the offline audit](docs/formal-plan.md#check-native-invariants) to verify the clauses and each reachable violation.
+- [disable_check.py](disable_check.py) takes the [saved properties suite](docs/properties.md#recheck-the-lost-results) and probes the seven affected forms separately. When moving to a fixed svlang, revisit both the original expectations and the split check.
+
 ### Independent guard proof and plan
 
 Full CI runs [formal-plan.toml](formal-plan.toml) separately after the standard suites. See [reproduction and scope](docs/formal-plan.md). Review changes to the guard RTL against the independent transition table, reset assumption and invariant before updating the hash. Keep `STEP_SAT` out of the counterexample count.

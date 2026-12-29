@@ -44,6 +44,12 @@ With both 0.7.4 and 0.7.5, all 42 initial checks, their six replay pairs and all
 
 #### Independent proof and plan
 
+On December 30 at `ce7083f`, macOS arm64 passed 178 unit tests and all 19 rules of the [three-item plan](formal-plan.md). The new invariant run checked 36 configurations of 13 designs. Fifteen configurations gave 52 independently checked assertions. The other 21 produced 22 replay pairs, including both failures of `count_both`. For each of the 52 assertions we also found a reachable state and legal input where substituting an incorrect successor could violate the assertion.
+
+As an additional local check, Yices 2.7.0 returned `unsat` for all 99 saved queries. The new run contributed 15 initiation, 15 closure, 52 exclusion and 15 continuation queries. The guard induction experiment contributed two continuation queries. These counts exclude the base and step searches. The experiments overlap and are separate from the bounded totals.
+
+The [split checks](properties.md#recheck-the-lost-results) recovered seven failures and three cover hits lost to `disable iff`. The two audits rejected all ten independent edits to saved copies. Seven changed the design, invariant, target label, closure query, initial state, replay waveform or manifest. Three changed the split RTL, a split witness or the loss count.
+
 On December 30 the [two-item plan](formal-plan.md) at `6167455` passed all nine rules on macOS arm64. Unit tests passed 166/166. The initial runs gave 210 property records, including 38 unknowns. Seven rules passed and 203 checks were recorded as observations. The other two rules checked the guard proof and the replayed violation. Raising the required IRQ depth from 3 to 4 rejected both depth-3 results. The guard audit rejected six independent changes to the RTL, induction result, violation sample, replay diagnostic, continuation file and formal manifest.
 
 For the same guard design, [external checks](induction.md) also verified the upstream K = 2 certificate and the IC3 invariant. Each experiment verified an antecedent trace and a counterexample. These experiments overlap the plan and are separate from the totals above.

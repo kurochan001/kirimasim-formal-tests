@@ -8,7 +8,7 @@ Start with [your first counterexample](getting-started.md). Fill in three rows f
 
 | Goal | Where to look |
 |---|---|
-| Check induction and a kirimasim-regress plan | [Guard proof and formal manifests](formal-plan.md) |
+| Check induction and a kirimasim-regress plan | [Independent proofs and formal manifests](formal-plan.md) |
 | Understand a term or verdict | [Glossary](glossary.md) · [FAQ](faq.md) |
 | Set up the tools and run a check | [Related repositories and file formats](related-repositories.md) · [Run instructions](../README.md#use-prebuilt-tools) |
 | Check measurements and revisions | [Results and reproduction](results.md) · [Initial validation](validation.md) |

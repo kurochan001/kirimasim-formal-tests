@@ -89,6 +89,21 @@ For the fork, expectations follow the rule that it decides at the end of the lon
 
 This suite will fail once the fork moves to an svlang version with the fix. If that version still reports late, change `late_outcomes` in [property_model.py](../property_model.py) to check `disable iff` only up to the sample where the outcome is certain. If it no longer reports late, remove the special case from `view` in [run.py](../run.py).
 
+### Recheck the lost results
+
+```bash
+python3 disable_check.py --properties runs/properties-01 --out runs/split-01
+python3 disable_check.py --properties runs/properties-01 --audit runs/split-01
+```
+
+[The separate check](../disable_check.py) audits the original 392 runs, then runs the fork on fixed-length parts of the seven affected forms. It retains the same four lanes, reset sequence and `disable iff`. The audit command needs the original and split directories and no executables beyond Python.
+
+For `first_match(a ##[1:2] b) |-> c`, the earlier branch checks `a ##1 b |-> c`. The later one checks `a ##1 !b ##1 b |-> c`. Requiring `!b` at the intermediate sample prevents an earlier match from creating a second obligation. For each label, take the earliest failure among the assertions or earliest hit among the covers. [The tests](../test_disable_check.py) compare those observations for every binary input and reset pattern through the longest attempt, including shorter prefixes.
+
+In `runs/split-01/report.json`, `differences` records the original 133 discrepancies by label. It distinguishes a late report, a reporting point beyond the bound and a reset after the decision. Each entry gives the attempt start, the deciding sample, the scheduled end and the fork's reported sample, if any. The 30 probes in `parts` recover all seven lost failures and three lost hits. Their 128 VCDs are checked. The original reports remain intact and the bounded adapter continues to export discrepancies as `unknown`.
+
+On December 30 we reproduced the same counts with a local fork build using [svlang 6c25f24](https://github.com/mayurkubavat/svlang/commit/6c25f244abad07c8b39b214c51b49d47beedcb2d). The workaround covers only these seven forms. After an upstream fix, review the classifications and tests alongside the pinned expectations.
+
 ## Faults that the other suites miss
 
 On December 23, 2026, we planted each of these faults in a copy of the pinned native checker. The existing tests are the 542 conditions that native can decide, plus hierarchical labels.

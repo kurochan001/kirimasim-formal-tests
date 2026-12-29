@@ -70,6 +70,11 @@ PY
 | [階層ラベル](docs/hierarchy.ja.md) | `python3 hierarchy.py --out runs/hierarchy-01` | 独自版には判定と証拠を要求する。フォークの CLI はこのラベルを拒否するので、シェルの証拠は別に検算する。同名のアサーションを末尾の名前だけで比較しない |
 | [時間予算](docs/budget.ja.md) | `./check.sh --budget` | 0.3 案の範囲なので 0.2 の判定とは別に数える。未決着の件数は計算機の速さで変わるため比べず、報告の内容を1件ずつ検査する。経過時間を測る `hard-*` は、ほかの実行が終わってから始める。保存結果は `python3 budget.py --audit DIR` で再検査する |
 
+### 不変条件と見落としの検査
+
+- 対象は [finite.py](finite.py) に列挙しています。追加前に、電源投入時の状態、合法入力、初回リセット後の時刻非依存性、1遷移で判定できる assert と RTL の対応を確認します。[再検査](docs/formal-plan.ja.md#独自版が出力した不変条件を確かめる)では不変条件の節と実反例を検算します。
+- [disable_check.py](disable_check.py) は [assert の書き方の保存結果](docs/properties.ja.md#見落としを分割して再検査する)を使い、見落としのある7種類を別に検査します。修正済みの svlang に切り替えるときは、元の試験の期待値と分割の検査を一緒に見直します。
+
 ### guard の独立検査と検証計画
 
 通常の試験群を実行する CI では、続けて [formal-plan.toml](formal-plan.toml) を実行します。[再現手順と適用範囲](docs/formal-plan.ja.md)も参照してください。guard の RTL を変えたときは、ハッシュを更新する前に独立の遷移表、初回リセットの仮定、不変条件との対応を再確認します。`STEP_SAT` は実反例に数えません。

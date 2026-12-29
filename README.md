@@ -122,17 +122,18 @@ The [pinned](versions.json) tools support the following features.
 |---|---|---|---|---|
 | Bounded checks on scalars and packed vectors | Yes | Yes | Yes | Standard regression compares both checkers |
 | Shifts, multiplication, division and remainder | Yes | Yes | Constant divisors only | Check [why native rejects variable divisors](docs/operators.md#operators-the-native-checker-rejects) |
-| Sequences decided partway, such as `a \|-> b ##1 c` | [Late or missed](docs/properties.md#a-violation-the-fork-misses) | Same as fork | Yes | Standard regression compares with the standard and pins the fork's known differences |
+| Sequences decided partway, such as `a \|-> b ##1 c` | [Late or missed](docs/properties.md#a-violation-the-fork-misses) | Same as fork | Yes | Check the original timing differences and [fixed-length rewrites](docs/properties.md#recheck-the-lost-results) |
 | Identical labels in child instances | No | Yes | Yes | Standard regression checks native verdicts and upstream evidence |
 | Time budget options | No | Yes | Yes | Standard regression checks native [reports after a timeout](docs/budget.md) |
-| k-induction | No | Yes | Experimental | Optional experiment with external checks of upstream certificates |
-| IC3 proofs | No | Yes | No | Same as above |
+| k-induction | No | Yes | Experimental | Check the native guard proof and optionally verify upstream certificates |
+| Invariant search | No | Yes | Experimental | [Independent enumeration for 13 designs](docs/formal-plan.md#check-native-invariants) |
+| IC3 proofs | No | Yes | No | Optional external certificate checks |
 
 The simulator and native checker require [different slang revisions](docs/related-repositories.md#pinned-and-latest-revisions). Build each separately.
 
 ### Try induction and certificates
 
-Run `python3 guard_proof.py --out runs/guard-01` with `NATIVE` and `KIRIMASIM`. An independent enumeration checks the invariant on the fixed guard circuit. The [kirimasim-regress plan](docs/formal-plan.md) combines this result with the 42 initial bounded runs.
+Run `python3 guard_proof.py --out runs/guard-01` with `NATIVE` and `KIRIMASIM`. Use `python3 invariant_proof.py --out runs/invariants-01` to check native invariants on 13 designs. The [kirimasim-regress plan](docs/formal-plan.md) combines both experiments with the 42 initial bounded runs.
 
 The [optional induction and IC3 experiment](docs/induction.md) contrasts a one-step failure from an unreachable state, a two-step proof and a real counterexample after reset. Separately built tools check the upstream shell's certificates and counterexamples. Both CLIs still report bounded results. `--all` excludes these experiments.
 
@@ -153,7 +154,7 @@ What [Formal regression](https://github.com/kurochan001/kirimasim-formal-tests/a
 
 The listed files are Python code, RTL, `check.sh`, `formal-plan.toml`, `versions.json`, `docs/baseline.json`, `docs/spec-0.3.ja.md` and the workflow. The build uses the [pinned](versions.json) checkers and simulator.
 
-After the standard suites, full CI runs the [two-item plan](docs/formal-plan.md) and audits its guard evidence.
+After the standard suites, full CI checks [the fork workaround](docs/properties.md#recheck-the-lost-results), runs the [three-item plan](docs/formal-plan.md) and audits both proof experiments.
 
 ## Inspect results
 

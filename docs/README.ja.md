@@ -8,7 +8,7 @@
 
 | 目的 | 読む資料 |
 |---|---|
-| 帰納法と kirimasim-regress 連携を試す | [guard の証明と検証計画](formal-plan.ja.md) |
+| 帰納法と kirimasim-regress 連携を試す | [証明の独立検査と検証計画](formal-plan.ja.md) |
 | 検査の用語や結果を調べる | [用語集](glossary.ja.md) ・ [FAQ](faq.ja.md) |
 | ツールをそろえて実測する | [関連リポジトリと入出力](related-repositories.ja.md) ・ [実行手順](../README.ja.md#ビルド済みの検証器を使う) |
 | 測定した版と件数を確認する | [検証結果と再現手順](results.ja.md) ・ [初期の記録](validation.ja.md) |
