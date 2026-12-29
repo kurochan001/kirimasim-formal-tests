@@ -2,9 +2,11 @@
 
 [English](HANDOFF.md) · [README](README.ja.md) · [資料案内](docs/README.ja.md) · [入門実習](docs/getting-started.ja.md)
 
-2026年12月23日更新。初期実装は `f44b73d` です。ここで2つの検証器の共通仕様、独立した期待値、初期の検証記録を管理します。
+2026年12月30日更新。初期実装は `f44b73d` です。ここで2つの検証器の共通仕様、独立した期待値、初期の検証記録を管理します。
 
 [関連リポジトリと実行環境](docs/related-repositories.ja.md) ・ [用語集](docs/glossary.ja.md) ・ [FAQ と切り分け](docs/faq.ja.md) ・ [仕様と実装状況](docs/spec.ja.md#実装状況と仕様の読み分け)
+
+**12月30日更新**　[通常回帰](docs/results.ja.md#12月30日独自版の対応範囲)は独自版 `ea9a90e` と kirimasim 0.7.5 を使用します。slang は各版で別々にビルドします。12月23日の演算子・assert の保存結果を再検査するときは `--native-2d85e59` を付けます。
 
 **直近の実測**　[検証結果と再現手順](docs/results.ja.md)に Linux の CI、macOS の深さ2〜256の検査、状態機械の全表検査と証明書の再検査をまとめました。[全深さの集計](docs/depths-2026-12-16.json) と [状態機械の集計](docs/machines-2026-12-16.json) は [初期の基準結果](docs/baseline.json) と分けて保存しています。
 
@@ -62,7 +64,7 @@ PY
 | [深さの上限](docs/bounds.ja.md) | `./check.sh --bounds` | 1つの深さの期待値は `python3 run.py --bounds --depths 256 --plan` で確認する。範囲指定は両端を含む |
 | [途中で矛盾する仮定](docs/prefix.ja.md) | `./check.sh --prefix` | 全体が INCONSISTENT でも合法な区間での反例を再生する。今の参照モデルでは、仮定がサンプル番号と当該入力だけで決まる。直前の入力や状態に依存する制約を加えるときは、次の観測が可能かを状態ごとに調べる |
 | [多ビット](docs/vectors.ja.md) | `./check.sh --vectors-both` | 両方式の証拠を要求する。`--vectors` は多ビット対応前の独自版にだけ使う |
-| [演算子](docs/operators.ja.md) | `./check.sh --operators` | 期待値は[評価器](expressions.py)で計算し、ツールの出力に合わせて直さない。独自版が演算子に対応したら `NATIVE_UNSUPPORTED` から外す。乱数の式を変えると[単体試験](test_expressions.py)のハッシュも変わる |
+| [演算子](docs/operators.ja.md) | `./check.sh --operators` | 期待値は[評価器](expressions.py)で計算し、ツールの出力に合わせて直さない。変数を除数に使う式だけが拒否対象。生成範囲を決める `EXTENDED_OPS` は固定する。乱数の式を変えると[単体試験](test_expressions.py)のハッシュも変わる |
 | [assert の書き方](docs/properties.ja.md) | `./check.sh --properties` | 期待値は [property_model.py](property_model.py) で計算する。フォークだけは、最後まで待って判定する svlang の設計と、その間の `disable iff` で違反が消える[不具合](https://github.com/mayurkubavat/svlang/issues/1)を `run.view` で扱う。書き方を追加したら `python3 properties.py` で波形を選び直す |
 | [状態機械の生成](docs/machines.ja.md) | `python3 sweep.py --stop 8 --out runs/machines` | 3つの実行ファイルが必要。16か所を1つずつ反転するときは生成と集計の両方に `--all-flips` を付ける。長い検査は `--start` と `--stop` で分割する。完走前の集計は部分結果 |
 | [階層ラベル](docs/hierarchy.ja.md) | `python3 hierarchy.py --out runs/hierarchy-01` | 独自版には判定と証拠を要求する。フォークの CLI はこのラベルを拒否するので、シェルの証拠は別に検算する。同名のアサーションを末尾の名前だけで比較しない |

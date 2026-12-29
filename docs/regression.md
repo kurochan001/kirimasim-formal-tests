@@ -15,7 +15,7 @@ GitHub Actions on Ubuntu 24.04 used the revisions in [versions.json](https://git
 | [Initial cases · 2a40b40](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/49418391145) | 9 | 42 / 42 | 26 | Skipped |
 | [Extended suite · 53b1876](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/49419457007) | 30 | 120 / 120 | 164 | 36 pairs, 72 simulations |
 
-The [workflow](../.github/workflows/regression.yml) builds the fork with standalone CaDiCaL. The native checker uses the same slang as kirimasim and a separate Z3 build. The simulator disables DPI and Z3. Verdicts agreed across all cases below for these small, synchronous, single-clock circuits.
+The [workflow](../.github/workflows/regression.yml) builds the fork with standalone CaDiCaL. The native checker uses Z3. Native and kirimasim each build their own pinned slang revision. The simulator disables DPI and Z3. Verdicts agreed across all cases below for these small, synchronous, single-clock circuits.
 
 ## 1. Why the bug first appears at depth 4
 

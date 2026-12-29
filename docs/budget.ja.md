@@ -64,6 +64,6 @@ python3 budget.py --audit runs/budget-01
 
 ## 確認した範囲
 
-固定版の独自版（2d85e59）を macOS arm64 でビルドし、876件がすべて期待と一致しました。独自版の `main` の [b84a941](https://github.com/kurochan001/kirimasim-formal-native/commit/b84a941) でも同じ結果です。CI の記録は[検証結果](results.ja.md#通常の回帰)にあります。
+12月23日の固定版（独自版 2d85e59）を macOS arm64 でビルドし、876件がすべて期待と一致しました。独自版の `main` の [b84a941](https://github.com/kurochan001/kirimasim-formal-native/commit/b84a941) でも同じ結果です。CI の記録は[検証結果](results.ja.md#通常の回帰)にあります。
 
 時間予算と理由は 0.3 案の範囲なので、両 CLI に共通の 0.2 の判定とは分けて数えます。フォークの CLI は上限を指定できず、理由も出力しません。メモリーの使用量、入力の解析や結果の書き出しにかかる時間は、予算の対象外です。

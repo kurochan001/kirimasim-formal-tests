@@ -29,17 +29,17 @@
 | [kirimasim-formal-native](https://github.com/kurochan001/kirimasim-formal-native) · `NATIVE` | C++ の独自版が slang で回路を展開し、Z3 で有界検査 | `report.json` 内の `trace`。各サンプルの入力と状態を読み取る |
 | [kirimasim](https://github.com/kurochan001/kirimasim) · `KIRIMASIM` | 検算済みの反例から作ったテストベンチと RTL で4値シミュレーション | 不具合版と正常版の `sim.log`、`trace.vcd`。違反ラベル、時刻、信号値を照合する |
 
-両検証器には同じ `design.sv` と深さを渡します。[oracle.py](../oracle.py) は回路の仕様から入力と状態を列挙し、最初に違反や到達を観測できる時点を求めます。[run.py](../run.py) と [evidence.py](../evidence.py) は各検証器の出力を別々に検算します。独自版とシミュレータは [slang](https://github.com/kurochan001/slang) を共有します。フォーク側の [svlang](https://github.com/mayurkubavat/svlang) とは別のフロントエンドです。
+両検証器には同じ `design.sv` と深さを渡します。[oracle.py](../oracle.py) は回路の仕様から入力と状態を列挙し、最初に違反や到達を観測できる時点を求めます。[run.py](../run.py) と [evidence.py](../evidence.py) は各検証器の出力を別々に検算します。[slang](https://github.com/kurochan001/slang) は独自版で `1340a98`、シミュレータで `03ba717` を使います。別々にビルドし、両方のコミットを [versions.json](../versions.json) と照合します。フォーク側の [svlang](https://github.com/mayurkubavat/svlang) とは別のフロントエンドです。
 
 ### 固定版と最新版の差
 
-CI が合格の根拠にするのは固定版だけです。次の表は2026年12月23日に確認した各 `main` との差です。
+CI が合格の根拠にするのは固定版だけです。次の表は2026年12月30日に確認した各 `main` との差です。
 
 | リポジトリ | 固定版 | 確認した `main` | 主な差 |
 |---|---|---|---|
-| kirimasim-formal | [97fcdeb](https://github.com/kurochan001/kirimasim-formal/commit/97fcdeb53dc7933edd69deaecd348a6d5db38ddb) | [5cca453](https://github.com/kurochan001/kirimasim-formal/commit/5cca453) | 上流 v0.2.1 の取り込みと CI の追加。追加 CLI のソースは同じ |
-| kirimasim-formal-native | [2d85e59](https://github.com/kurochan001/kirimasim-formal-native/commit/2d85e596ca637f499e7e535cded0478d2c674e9c) | [b84a941](https://github.com/kurochan001/kirimasim-formal-native/commit/b84a941) | 不変条件を探す試験機能 `--find-invariant`。k 帰納法と不変条件の探索で、仮定が後で矛盾する場合の扱いを追加 |
-| kirimasim | [2772e55](https://github.com/kurochan001/kirimasim/commit/2772e55f59805d366c3e7621301860683f3605ea)（0.6.1 の後） | [a178610](https://github.com/kurochan001/kirimasim/commit/a178610)（0.7.1 の後） | 0.6.2、0.7.0、0.7.1 のリリースを含む |
+| kirimasim-formal | [97fcdeb](https://github.com/kurochan001/kirimasim-formal/commit/97fcdeb53dc7933edd69deaecd348a6d5db38ddb) | [7f1b31b](https://github.com/kurochan001/kirimasim-formal/commit/7f1b31b) | 上流 v0.2.1 の取り込みと CI の追加。追加 CLI のソースは同じ |
+| kirimasim-formal-native | [ea9a90e](https://github.com/kurochan001/kirimasim-formal-native/commit/ea9a90ea11b7446ada427099ba522d399289fb69) | `ea9a90e` | 差なし。全49通りの assert とシフト、乗算を検査 |
+| kirimasim | [632a8c0](https://github.com/kurochan001/kirimasim/commit/632a8c0b9fe960bc36048a108d19cf69697161c0) (0.7.5) | [b6266ce](https://github.com/kurochan001/kirimasim/commit/b6266ce) | 両方とも同時アサーションの診断にラベルを含む |
 
 最新に近い組み合わせで通常回帰を実行した記録は[別の版での照合](results.ja.md#別の版での照合)にあります。固定版を上げるときは、CI の全試験群を通してから採用します。
 

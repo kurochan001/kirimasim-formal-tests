@@ -22,7 +22,7 @@ As of December 23, 2026, both CLIs share the bounded verdicts in 0.2. Section 4 
 | Component | Current responsibility | Later work |
 |---|---|---|
 | kirimasim-formal | Pinned InFormal fork. An added Rust CLI runs BMC with svlang and CaDiCaL and checks assumptions and output. | Unbounded proof mode, stable property IDs, vacuity and search completion reasons |
-| kirimasim-formal-native | Independent elaboration and bounded checks for synchronous RTL with scalars, packed vectors and child instances using C++23, shared slang and Z3 | Bring its experimental memory, k-induction and invariant search into the shared contract |
+| kirimasim-formal-native | Independent elaboration and bounded checks for synchronous RTL with scalars, packed vectors and child instances using C++23, its own pinned slang and Z3 | Bring its experimental memory, k-induction and invariant search into the shared contract |
 | kirimasim-formal-tests | Shared designs, independent expectations, witness validation and kirimasim replay, including small FIFO, reset and bus examples | Larger RTL and nightly regression |
 | kirimasim | Four-state simulation of the original SystemVerilog | General replay including initial state |
 

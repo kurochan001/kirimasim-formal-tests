@@ -1,0 +1,145 @@
+{
+  "sha256": {
+    "informal": "fcc299877a6a6a2ccc2a5f60393c8cd73386c9c950d918d3014f712bcbe5fab7",
+    "native": "ebe2ce12f49e3796b389602babe8144dfca0e1b461e7227f25a44c0734c9d016",
+    "sim": "57e6a36296ffa4a2ab0bb53ad74be1cf39c8f0f8b511866b9eeddcfdbdc066ec",
+    "upstream": "8fc3ad55b4453ce3df1a5e4a211684457290269f72d103e7f5d549d587996a2d"
+  },
+  "suites": {
+    "extended": {
+      "passed": true,
+      "exit_code": 0,
+      "verified": {
+        "bounded": 120,
+        "rejections": 0,
+        "witnesses": 164,
+        "replay_pairs": 36
+      }
+    },
+    "fifo": {
+      "passed": true,
+      "exit_code": 0,
+      "verified": {
+        "bounded": 176,
+        "rejections": 0,
+        "witnesses": 752,
+        "replay_pairs": 78
+      }
+    },
+    "bus": {
+      "passed": true,
+      "exit_code": 0,
+      "verified": {
+        "bounded": 168,
+        "rejections": 0,
+        "witnesses": 1272,
+        "replay_pairs": 72
+      }
+    },
+    "burst": {
+      "passed": true,
+      "exit_code": 0,
+      "verified": {
+        "bounded": 70,
+        "rejections": 0,
+        "witnesses": 362,
+        "replay_pairs": 34
+      }
+    },
+    "reset": {
+      "passed": true,
+      "exit_code": 0,
+      "verified": {
+        "bounded": 40,
+        "rejections": 0,
+        "witnesses": 232,
+        "replay_pairs": 40
+      }
+    },
+    "bounds": {
+      "passed": true,
+      "exit_code": 0,
+      "verified": {
+        "bounded": 12,
+        "rejections": 0,
+        "witnesses": 12,
+        "replay_pairs": 2
+      }
+    },
+    "prefix": {
+      "passed": true,
+      "exit_code": 0,
+      "verified": {
+        "bounded": 48,
+        "rejections": 0,
+        "witnesses": 132,
+        "replay_pairs": 12
+      }
+    },
+    "vectors-both": {
+      "passed": true,
+      "exit_code": 0,
+      "verified": {
+        "bounded": 200,
+        "rejections": 0,
+        "witnesses": 538,
+        "replay_pairs": 68
+      }
+    },
+    "operators": {
+      "passed": true,
+      "exit_code": 0,
+      "verified": {
+        "bounded": 274,
+        "rejections": 22,
+        "witnesses": 1197,
+        "replay_pairs": 137
+      }
+    },
+    "properties": {
+      "passed": true,
+      "exit_code": 0,
+      "verified": {
+        "bounded": 392,
+        "rejections": 0,
+        "witnesses": 2152,
+        "replay_pairs": 196
+      }
+    },
+    "machines": {
+      "passed": true,
+      "exit_code": 0,
+      "verified": {
+        "bounded": 48,
+        "witnesses": 168,
+        "replay_pairs": 24
+      }
+    },
+    "hierarchy": {
+      "passed": true,
+      "exit_code": 0,
+      "verified": {
+        "bounded": 12,
+        "shell_probes": 12,
+        "witnesses": 64,
+        "replay_pairs": 16
+      }
+    },
+    "budget": {
+      "passed": true,
+      "exit_code": 0,
+      "verified": {
+        "details": 851,
+        "rejections": 25,
+        "witnesses": 1741,
+        "replay_pairs": 3
+      }
+    }
+  },
+  "passed": true,
+  "platform": "macOS arm64",
+  "date": "2026-12-30",
+  "revision": "94406eec6fb3a6a11aadfd1f19f5f0b330826bda",
+  "unit_tests": 156,
+  "audited_junit_suites": 10
+}

@@ -40,12 +40,12 @@ The assertions list which inputs may produce each result. They use only `==`, `&
 
 ## Operators the native checker rejects
 
-The pinned native checker does not support shifts, multiplication, division or remainder. For the 20 pairs that contain them it must exit with 2, print a one-line diagnostic and write no report. These tests will fail once native adds support. Then remove the operator from `NATIVE_UNSUPPORTED` in [expressions.py](../expressions.py) to require verdicts instead.
+Native supports shifts, multiplication, division and remainder with constant divisors. In 11 pairs a divisor depends on an input, even though it can never be zero. Native must exit with 2, issue one diagnostic requiring a constant divisor with a source location, and write no report. The [generator](../expressions.py) keeps producing the same RTL.
 
 | Checker | Verdicts compared | Rejections checked |
 |---|---:|---:|
 | Fork | 148 | 0 |
-| Native | 108 | 40 |
+| Native | 126 | 22 |
 
 ## Faults that the other suites miss
 
@@ -68,6 +68,6 @@ On December 23, 2026, we planted each of these faults in a copy of the pinned na
 
 ## What was checked
 
-With the pinned native revision (2d85e59) built on macOS arm64, all 296 checks met expectations. Native `main` at [b84a941](https://github.com/kurochan001/kirimasim-formal-native/commit/b84a941) gave the same results. The CI record is in [Results](results.md#standard-regression).
+With the December 23 native revision (2d85e59) built on macOS arm64, all 296 checks met expectations. Native `main` at [b84a941](https://github.com/kurochan001/kirimasim-formal-native/commit/b84a941) gave the same results. The CI record is in [Results](results.md#standard-regression).
 
 Inputs have three and two bits, and intermediate values have at most 16. The suite leaves out division by zero, whose result is X, other X or Z values, powers, `===`, `case` and functions. [Another suite](properties.md) varies how assertions are written.

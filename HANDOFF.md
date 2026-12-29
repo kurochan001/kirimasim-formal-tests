@@ -2,9 +2,11 @@
 
 [日本語](HANDOFF.ja.md) · [README](README.md) · [Documentation guide](docs/README.md) · [Getting started](docs/getting-started.md)
 
-Updated December 23, 2026. The initial implementation was `f44b73d`. This repository owns the shared specification for two checkers, independent expectations and the initial validation record.
+Updated December 30, 2026. The initial implementation was `f44b73d`. This repository owns the shared specification for two checkers, independent expectations and the initial validation record.
 
 [Repositories and setup](docs/related-repositories.md) · [Glossary](docs/glossary.md) · [FAQ and troubleshooting](docs/faq.md) · [Implementation status](docs/spec.md#implementation-status)
+
+**December 30.** The [updated regression](docs/results.md#december-30-native-coverage) uses native `ea9a90e` and kirimasim 0.7.5. Build their slang dependencies separately. Add `--native-2d85e59` only when auditing December 23 operator or assertion archives.
 
 **Recent measurements.** [Results and reproduction](docs/results.md) cover Linux CI, depths 2–256 on macOS, all transition tables and certificate rechecks. The [depth summary](docs/depths-2026-12-16.json) and [machine summary](docs/machines-2026-12-16.json) are separate from the [initial baseline](docs/baseline.json).
 
@@ -62,7 +64,7 @@ For the extended suite, use `./check.sh --extended "$out"` with a fresh path. Ex
 | [Depth limit](docs/bounds.md) | `./check.sh --bounds` | Preview one depth with `python3 run.py --bounds --depths 256 --plan`. Depth intervals include both endpoints. |
 | [Later assumption conflicts](docs/prefix.md) | `./check.sh --prefix` | Replay counterexamples on legal prefixes even when the overall verdict is INCONSISTENT. Here assumptions depend on sample index and current input. Constraints depending on earlier inputs or states would require per-state checks that the next observation is possible. |
 | [Vectors](docs/vectors.md) | `./check.sh --vectors-both` | Require evidence from both checkers. Use `--vectors` only with native builds before vector support. |
-| [Operators](docs/operators.md) | `./check.sh --operators` | [The evaluator](expressions.py) computes the expectations. Do not adjust it to match a tool. When native gains an operator, remove it from `NATIVE_UNSUPPORTED`. Changing the random expressions also changes the hash in the [unit test](test_expressions.py). |
+| [Operators](docs/operators.md) | `./check.sh --operators` | [The evaluator](expressions.py) computes the expectations. Do not adjust it to match a tool. Only variable divisors require rejection. Keep `EXTENDED_OPS` fixed for reproducibility. Changing the random expressions also changes the hash in the [unit test](test_expressions.py). |
 | [Assertion forms](docs/properties.md) | `./check.sh --properties` | [property_model.py](property_model.py) computes the expectations. For the fork, `run.view` covers svlang's design of deciding only at the end of an attempt and the [bug](https://github.com/mayurkubavat/svlang/issues/1) that lets `disable iff` hide a failure in the meantime. After adding a form, choose waveforms again with `python3 properties.py`. |
 | [Generated machines](docs/machines.md) | `python3 sweep.py --stop 8 --out runs/machines` | Requires all three binaries. To flip each of 16 bits separately, add `--all-flips` to both generation and audit. Split long runs with `--start` and `--stop`. Summaries remain partial until completion. |
 | [Hierarchical labels](docs/hierarchy.md) | `python3 hierarchy.py --out runs/hierarchy-01` | Requires native verdicts and evidence. The fork's CLI rejects these labels, so shell evidence is checked separately. Preserve instance paths when comparing repeated labels. |

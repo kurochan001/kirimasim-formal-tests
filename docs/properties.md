@@ -63,11 +63,11 @@ Each design holds four sets of waveforms, with the same form of assertion and a 
 | Implications and delays | 17 | `a \|-> b`, `a \|-> ##2 b`, `a ##1 b \|=> c` | Supported |
 | Fixed repetition | 5 | `a[*2] \|-> b`, `a \|=> b[*2]` | Supported |
 | Comparison with the previous sample | 7 | `$past`, `$stable`, `$changed`, `$rose`, `$fell` | Supported |
-| Sequences of varying length | 7 | `##[1:2]`, `##[1:$]`, `[*1:2]`, `first_match`, `[->1]` | Rejected |
-| Combined sequences | 4 | `and`, `or`, `intersect`, `throughout` | Rejected |
-| Combined properties | 9 | `not`, `implies`, `iff`, `if`–`else`, `nexttime`, `until` | Rejected |
+| Sequences of varying length | 7 | `##[1:2]`, `##[1:$]`, `[*1:2]`, `first_match`, `[->1]` | Supported |
+| Combined sequences | 4 | `and`, `or`, `intersect`, `throughout` | Supported |
+| Combined properties | 9 | `not`, `implies`, `iff`, `if`–`else`, `nexttime`, `until` | Supported |
 
-Every form appears with and without `disable iff (!rst_n)`, which gives 98 pairs and 196 designs at depth 7. For the 20 forms that native rejects, we check for exit code 2 and a one-line diagnostic.
+Every form appears with and without `disable iff (!rst_n)`, which gives 98 pairs and 196 designs at depth 7. Both backends must produce verdicts and evidence for all 196 designs. The 20 newly supported forms account for 80 native checks.
 
 ## Where expectations and waveforms come from
 
@@ -110,6 +110,6 @@ On December 23, 2026, we planted each of these faults in a copy of the pinned na
 
 ## What was checked
 
-With the pinned native revision (2d85e59) built on macOS arm64, all 392 checks met expectations. Native `main` at [b84a941](https://github.com/kurochan001/kirimasim-formal-native/commit/b84a941) gave the same results. The CI record is in [Results](results.md#standard-regression).
+With the December 23 native revision (2d85e59) built on macOS arm64, all 392 checks met expectations. Native `main` at [b84a941](https://github.com/kurochan001/kirimasim-formal-native/commit/b84a941) gave the same results. The CI record is in [Results](results.md#standard-regression).
 
 The `disable iff` condition is assumed to change at most once between clock edges. The suite leaves out `$past` or `$rose` before the first sample, sequences in `assume`, multiple clocks, `strong` and local variables. The fork cannot decide nested implications such as `a |-> b |=> c` and exits with 3.

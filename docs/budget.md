@@ -64,6 +64,6 @@ On December 23, 2026, we planted each of these faults in a copy of the pinned so
 
 ## Scope
 
-With the pinned native checker (2d85e59) built on macOS arm64, all 876 checks matched. The native `main` branch at [b84a941](https://github.com/kurochan001/kirimasim-formal-native/commit/b84a941) gave the same result. CI records are in [results](results.md#standard-regression).
+With the December 23 native checker (2d85e59) built on macOS arm64, all 876 checks matched. The native `main` branch at [b84a941](https://github.com/kurochan001/kirimasim-formal-native/commit/b84a941) gave the same result. CI records are in [results](results.md#standard-regression).
 
 Budgets and reasons belong to draft 0.3, so we count them apart from the 0.2 verdicts shared by both CLIs. The fork's CLI has no limit options and writes no reasons. Memory use and the time spent parsing inputs or writing results are outside the budget.

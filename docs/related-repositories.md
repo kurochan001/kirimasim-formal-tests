@@ -29,17 +29,17 @@ Solid arrows mark calls in the standard `./check.sh --all` regression. Dashed ar
 | [kirimasim-formal-native](https://github.com/kurochan001/kirimasim-formal-native) · `NATIVE` | C++ checker elaborates designs with slang and runs bounded checks with Z3 | Inputs and state at each sample in the `trace` field of `report.json` |
 | [kirimasim](https://github.com/kurochan001/kirimasim) · `KIRIMASIM` | Four-state simulation using RTL and a testbench generated from a validated counterexample | Violation labels, times and signal values in `sim.log` and `trace.vcd` for the mutant and control |
 
-Both checkers receive the same `design.sv` and depth. [oracle.py](../oracle.py) enumerates inputs and states from the specification to determine the first observable violation or cover hit. [run.py](../run.py) and [evidence.py](../evidence.py) validate each backend independently. The native checker and simulator share [slang](https://github.com/kurochan001/slang). The fork uses a separate front end, [svlang](https://github.com/mayurkubavat/svlang).
+Both checkers receive the same `design.sv` and depth. [oracle.py](../oracle.py) enumerates inputs and states from the specification to determine the first observable violation or cover hit. [run.py](../run.py) and [evidence.py](../evidence.py) validate each backend independently. CI builds [slang](https://github.com/kurochan001/slang) separately for native (`1340a98`) and the simulator (`03ba717`) and checks both commits against [versions.json](../versions.json). The fork uses a separate front end, [svlang](https://github.com/mayurkubavat/svlang).
 
 ### Pinned and latest revisions
 
-CI results count only for the pinned revisions. This table compares them with each `main` branch as checked on December 23, 2026.
+CI results count only for the pinned revisions. This table compares them with each `main` branch as checked on December 30, 2026.
 
 | Repository | Pinned | `main` | Main difference |
 |---|---|---|---|
-| kirimasim-formal | [97fcdeb](https://github.com/kurochan001/kirimasim-formal/commit/97fcdeb53dc7933edd69deaecd348a6d5db38ddb) | [5cca453](https://github.com/kurochan001/kirimasim-formal/commit/5cca453) | Merges upstream v0.2.1 and adds CI. The added CLI source is unchanged. |
-| kirimasim-formal-native | [2d85e59](https://github.com/kurochan001/kirimasim-formal-native/commit/2d85e596ca637f499e7e535cded0478d2c674e9c) | [b84a941](https://github.com/kurochan001/kirimasim-formal-native/commit/b84a941) | Adds experimental invariant search with `--find-invariant`. Both k-induction and invariant search now handle assumptions that conflict later. |
-| kirimasim | [2772e55](https://github.com/kurochan001/kirimasim/commit/2772e55f59805d366c3e7621301860683f3605ea), after 0.6.1 | [a178610](https://github.com/kurochan001/kirimasim/commit/a178610), after 0.7.1 | Includes releases 0.6.2, 0.7.0 and 0.7.1 |
+| kirimasim-formal | [97fcdeb](https://github.com/kurochan001/kirimasim-formal/commit/97fcdeb53dc7933edd69deaecd348a6d5db38ddb) | [7f1b31b](https://github.com/kurochan001/kirimasim-formal/commit/7f1b31b) | Merges upstream v0.2.1 and adds CI. The added CLI source is unchanged. |
+| kirimasim-formal-native | [ea9a90e](https://github.com/kurochan001/kirimasim-formal-native/commit/ea9a90ea11b7446ada427099ba522d399289fb69) | `ea9a90e` | Same revision. Tests cover all 49 assertion forms, shifts and products. |
+| kirimasim | [632a8c0](https://github.com/kurochan001/kirimasim/commit/632a8c0b9fe960bc36048a108d19cf69697161c0) (0.7.5) | [b6266ce](https://github.com/kurochan001/kirimasim/commit/b6266ce) | Both include the label in concurrent assertion diagnostics. |
 
 See [comparison builds](results.md#comparison-builds) for a standard regression with newer revisions. Before moving a pin, every standard suite must pass in CI.
 

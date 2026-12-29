@@ -71,18 +71,20 @@ Choose a new output directory or let the script generate a name under `runs/`. C
 
 ## Regression scope
 
-On December 23, 2026, [Linux CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51237981419) passed 153 unit tests and all 13 standard suites with the pinned tools. The [measurements and reproduction steps](docs/results.md) cover several overlapping campaigns.
+On December 30, 2026, all 13 suites passed on macOS arm64 with native `ea9a90e` and kirimasim 0.7.5. The [measurements](docs/results.md#december-30-native-coverage) below overlap.
 
 | Scope | Checks performed |
 |---|---|
-| Standard `--all` | 1,462 bounded checks, 120 native rejections, 876 time budget checks, 12 upstream hierarchy probes |
+| Standard `--all` | 1,560 bounded checks, 22 native rejections, 876 time budget checks, 12 upstream hierarchy probes |
 | [All depths](docs/results.md#all-depths) | 80 cases × depths 2–256 × 2 backends. 40,800 runs each for the pinned and comparison builds |
 | [State machines](docs/machines.md) | 393,216 runs with one bit flipped per table across 65,536 tables. 208,896 runs with every bit flipped individually in the first 4,096 tables |
 | [IC3 proofs and witnesses](docs/ic3.md) | 65,536 tables × 4 states. External checks of 210,688 traces and 51,456 invariants |
 
-The chart splits the 1,462 bounded checks in `--all` by verdict. About 40% are `FAILED` because the suites contain intended faults for the checkers to find. Witness and replay counts are in the [table by suite](docs/results.md#december-23-budgets-operators-and-assertion-forms).
+Across the 1,560 bounded checks, both checkers together produced [7,013 witnesses and 707 replay pairs](docs/results.md#december-30-native-coverage). All 681 `FAILED` verdicts detected intended faults.
 
-[![Stacked bars of 1,462 bounded checks in twelve suites. 456 BOUNDED_SAFE, 6 COVERED, 632 FAILED, 338 INCONCLUSIVE and 30 INCONSISTENT.](docs/diagrams/suite-verdicts.svg)](docs/diagrams/suite-verdicts.svg)
+| BOUNDED_SAFE | COVERED | FAILED | INCONCLUSIVE | INCONSISTENT |
+|---:|---:|---:|---:|---:|
+| 505 | 6 | 681 | 338 | 30 |
 
 ### Choose an individual suite
 
@@ -106,8 +108,8 @@ The standard regression runs the seven suites from `--extended` through `--prefi
 | Suite | What it checks |
 |---|---|
 | [Vectors](docs/vectors.md) · `--vectors-both` | Addition, counting, FIFO occupancy, sign extension, index direction, partial updates and a 65-bit carry. 100 bounded checks on each checker, with 538 witnesses and 68 replay pairs in total. |
-| [Operators](docs/operators.md) · `--operators` | Operators, bit widths and signedness, in single expressions and random combinations on every input value. 256 verdicts from both checkers, 40 native rejections of unsupported operators, 1,119 witnesses and 128 replay pairs. |
-| [Assertion forms](docs/properties.md) · `--properties` | 49 forms, including `\|->`, `##N` and `disable iff`, on waveforms with known outcomes. 312 verdicts, 80 native rejections, 1,704 witnesses and 156 replay pairs. It also tracks the known conditions under which the fork misses violations. |
+| [Operators](docs/operators.md) · `--operators` | Operators, bit widths and signedness, in single expressions and random combinations on every input value. 274 verdicts, 22 native rejections of variable divisors, 1,197 witnesses and 137 replay pairs. |
+| [Assertion forms](docs/properties.md) · `--properties` | 49 forms, including `\|->`, `##N` and `disable iff`, on waveforms with known outcomes. 392 verdicts, 2,152 witnesses and 196 replay pairs. It also tracks the known conditions under which the fork misses violations. |
 | [State machines](docs/machines.md) | Compare a two-bit register with two single-bit registers, shortest distances and single-bit faults. CI uses eight tables. |
 | [Hierarchical labels](docs/hierarchy.md) | The native checker and the upstream shell distinguish identical labels in child instances. The fork's CLI lacks hierarchical label support. |
 | [Time budgets](docs/budget.md) · `--budget` | After a timeout, the native checker keeps its evidence and never reports unchecked samples as safe. 876 checks, counted apart from the shared bounded verdicts. |
@@ -119,14 +121,14 @@ The [pinned](versions.json) tools support the following features.
 | Feature | Fork CLI | Upstream shell | Native checker | Checked here |
 |---|---|---|---|---|
 | Bounded checks on scalars and packed vectors | Yes | Yes | Yes | Standard regression compares both checkers |
-| Shifts, multiplication, division and remainder | Yes | Yes | No | Standard regression checks fork verdicts and native [rejections](docs/operators.md#operators-the-native-checker-rejects) |
+| Shifts, multiplication, division and remainder | Yes | Yes | Constant divisors only | Check [why native rejects variable divisors](docs/operators.md#operators-the-native-checker-rejects) |
 | Sequences decided partway, such as `a \|-> b ##1 c` | [Late or missed](docs/properties.md#a-violation-the-fork-misses) | Same as fork | Yes | Standard regression compares with the standard and pins the fork's known differences |
 | Identical labels in child instances | No | Yes | Yes | Standard regression checks native verdicts and upstream evidence |
 | Time budget options | No | Yes | Yes | Standard regression checks native [reports after a timeout](docs/budget.md) |
 | k-induction | No | Yes | Experimental | Optional experiment with external checks of upstream certificates |
 | IC3 proofs | No | Yes | No | Same as above |
 
-The native `main` branch has since gained an experimental invariant search. See [pinned and latest revisions](docs/related-repositories.md#pinned-and-latest-revisions).
+The simulator and native checker require [different slang revisions](docs/related-repositories.md#pinned-and-latest-revisions). Build each separately.
 
 ### Try induction and certificates
 

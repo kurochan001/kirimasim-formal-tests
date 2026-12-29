@@ -22,7 +22,7 @@
 | 構成 | 現在の責務 | 後続の開発 |
 |---|---|---|
 | kirimasim-formal | InFormal 固定版を継承。Rust 製の追加 CLI が svlang と CaDiCaL による BMC を実行し、仮定と出力を検査 | 非有界の証明モード、安定した検査 ID、空虚性と探索完了理由 |
-| kirimasim-formal-native | C++23、共通 slang、Z3。1ビットと packed の多ビット、子回路を含む同期 RTL を独立に展開し、有界検査を実行 | 試験段階のメモリー、k 帰納法、不変条件の探索を共通の契約に加える |
+| kirimasim-formal-native | C++23、独自版が指定する slang、Z3。1ビットと packed の多ビット、子回路を含む同期 RTL を独立に展開し、有界検査を実行 | 試験段階のメモリー、k 帰納法、不変条件の探索を共通の契約に加える |
 | kirimasim-formal-tests | 共通の設計、独立した判定、証拠の検算、kirimasim 再生。FIFO、リセット、バスの縮小例を含む | 実用規模の RTL、夜間回帰 |
 | kirimasim | 元の SV を4値モードで再実行 | 初期状態を含む一般的な再生機能の検討 |
 

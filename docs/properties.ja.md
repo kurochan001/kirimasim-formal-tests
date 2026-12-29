@@ -63,11 +63,11 @@ endmodule
 | 含意と遅延 | 17 | `a \|-> b`、`a \|-> ##2 b`、`a ##1 b \|=> c` | 対応 |
 | 固定回数の繰り返し | 5 | `a[*2] \|-> b`、`a \|=> b[*2]` | 対応 |
 | 前の値との比較 | 7 | `$past`、`$stable`、`$changed`、`$rose`、`$fell` | 対応 |
-| 長さが変わる系列 | 7 | `##[1:2]`、`##[1:$]`、`[*1:2]`、`first_match`、`[->1]` | 拒否 |
-| 系列の組み合わせ | 4 | `and`、`or`、`intersect`、`throughout` | 拒否 |
-| 性質の組み合わせ | 9 | `not`、`implies`、`iff`、`if`–`else`、`nexttime`、`until` | 拒否 |
+| 長さが変わる系列 | 7 | `##[1:2]`、`##[1:$]`、`[*1:2]`、`first_match`、`[->1]` | 対応 |
+| 系列の組み合わせ | 4 | `and`、`or`、`intersect`、`throughout` | 対応 |
+| 性質の組み合わせ | 9 | `not`、`implies`、`iff`、`if`–`else`、`nexttime`、`until` | 対応 |
 
-それぞれを `disable iff (!rst_n)` の有無で分けるので、98組、196回路になります。深さは7です。独自版が拒否する20通りでは、終了値2と1行の診断を確認します。
+それぞれを `disable iff (!rst_n)` の有無で分けるので、98組、196回路になります。深さは7です。両方式とも全196回路で判定と証拠を照合します。独自版で新たに判定する20通りが80件を占めます。
 
 ## 期待値と波形の決め方
 
@@ -110,6 +110,6 @@ endmodule
 
 ## 確認した範囲
 
-固定版の独自版（2d85e59）を macOS arm64 でビルドし、392件がすべて期待と一致しました。独自版の `main` の [b84a941](https://github.com/kurochan001/kirimasim-formal-native/commit/b84a941) でも同じ結果です。CI の記録は[検証結果](results.ja.md#通常の回帰)にあります。
+12月23日の固定版（独自版 2d85e59）を macOS arm64 でビルドし、392件がすべて期待と一致しました。独自版の `main` の [b84a941](https://github.com/kurochan001/kirimasim-formal-native/commit/b84a941) でも同じ結果です。CI の記録は[検証結果](results.ja.md#通常の回帰)にあります。
 
 `disable iff` の条件は、クロックの間に1回だけ変わるものとします。最初のサンプルより前を読む `$past` や `$rose`、`assume` に書いた系列、複数のクロック、`strong`、局所変数は調べていません。フォークは `a |-> b |=> c` のような含意の入れ子を判定できず、終了値3で終わります。

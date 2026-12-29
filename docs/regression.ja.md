@@ -15,7 +15,7 @@ GitHub Actions の Ubuntu 24.04 で [versions.json](https://github.com/kurochan0
 | [初期条件の再確認 · 2a40b40](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/49418391145) | 9件 | 42 / 42 | 26件 | 省略 |
 | [拡張回帰 · 53b1876](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/49419457007) | 30件 | 120 / 120 | 164件 | 36組・72回 |
 
-[拡張回帰の実行手順](../.github/workflows/regression.yml)では、フォークを単体 CaDiCaL とビルドし、独自版には kirimasim と同じ slang と別途用意した Z3 を使います。kirimasim の DPI と Z3 は無効です。判定は下表の全条件で一致しました。単一クロックの小規模な同期制御回路での結果です。
+[拡張回帰の実行手順](../.github/workflows/regression.yml)では、フォークを単体 CaDiCaL とビルドし、独自版には Z3 を使い、独自版と kirimasim でそれぞれ指定した版の slang をビルドします。kirimasim の DPI と Z3 は無効です。判定は下表の全条件で一致しました。単一クロックの小規模な同期制御回路での結果です。
 
 ## 1. なぜ深さ4で初めてバグが見えるのか
 
