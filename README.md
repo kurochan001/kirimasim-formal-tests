@@ -71,7 +71,7 @@ Choose a new output directory or let the script generate a name under `runs/`. C
 
 ## Regression scope
 
-On December 30, 2026, all 13 suites passed on macOS arm64 with native `ea9a90e` and kirimasim 0.7.5. The [measurements](docs/results.md#december-30-native-coverage) below overlap.
+On December 30, 2026, [Linux CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52629131046) passed 166 unit tests, all 13 standard suites and both tests in the formal plan. The [bounded counts](docs/results.md#december-30-native-coverage) matched macOS arm64. The campaigns below overlap.
 
 | Scope | Checks performed |
 |---|---|

@@ -71,7 +71,7 @@ export KIRIMASIM="$PWD/../kirimasim/build/src/driver/kirimasim"
 
 ## 回帰の規模
 
-2026年12月30日に、独自版 `ea9a90e` と kirimasim 0.7.5 を使い、macOS arm64 で通常の13試験群が通りました。下表の[検証範囲](docs/results.ja.md#12月30日独自版の対応範囲)には重複があります。
+2026年12月30日の [Linux CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52629131046) で単体試験166件、通常の13試験群、検証計画の2項目が通りました。[有界検査の件数](docs/results.ja.md#12月30日独自版の対応範囲)は macOS arm64 と一致しています。下表の検査範囲には重複があります。
 
 | 範囲 | 確認した内容 |
 |---|---|

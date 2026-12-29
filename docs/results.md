@@ -21,10 +21,13 @@ These measurements are from December 16, 2026, except for parts of the [standard
 | December 23 | [CI at 21831dc](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51206816583) | 115 | 894 | 0 | 3,664 | 374 |
 | December 23 | [CI at a07b4cb](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51237981419) | 153 | 1,462 | 120 | 6,487 | 658 |
 | December 30 | [macOS arm64](results-2026-12-30.json) | 156 | 1,560 | 22 | 7,013 | 707 |
+| December 30 | [CI at 6167455](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52629131046) | 166 | 1,560 | 22 | 7,013 | 707 |
 
 This table leaves out the upstream shell hierarchy probes and the 876 [time budget](budget.md) checks.
 
 ### December 30, native coverage
+
+[Ubuntu 24.04 CI at 94406ee](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52627431972) matched the macOS counts. [CI at 6167455](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52629131046) passed all 166 unit tests, 13 suites, 10 offline JUnit suite audits and the separate [formal plan](formal-plan.md), including the guard proof audit. The plan adds no runs to the bounded totals.
 
 [The local run](results-2026-12-30.json) at `94406ee` on macOS arm64 passed 156 unit tests, all 13 suites and offline audits of all 10 JUnit suites. It used the existing fork binaries, a clean build of native `ea9a90e` and the kirimasim 0.7.5 release. Compared with December 23, 98 native rejections became bounded checks. The generated RTL stayed the same.
 

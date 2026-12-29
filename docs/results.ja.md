@@ -21,10 +21,13 @@
 | 12月23日 | [21831dc の CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51206816583) | 115 | 894 | 0 | 3,664 | 374組 |
 | 12月23日 | [a07b4cb の CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51237981419) | 153 | 1,462 | 120 | 6,487 | 658組 |
 | 12月30日 | [macOS arm64](results-2026-12-30.json) | 156 | 1,560 | 22 | 7,013 | 707組 |
+| 12月30日 | [6167455 の CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52629131046) | 166 | 1,560 | 22 | 7,013 | 707組 |
 
 この表に上流シェルの階層調査と[時間予算](budget.ja.md)の876件は含めていません。
 
 ### 12月30日　独自版の対応範囲
+
+[Ubuntu 24.04 の CI（94406ee）](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52627431972) は macOS と同じ件数でした。[6167455 の CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52629131046) では単体試験166件、通常の13試験群、JUnit がある10試験群の再検査に加え、[検証計画](formal-plan.ja.md)の2項目と guard の証拠の再検査も通りました。検証計画は有界検査の集計に含めていません。
 
 macOS arm64 の [実行記録](results-2026-12-30.json)（`94406ee`）で単体試験156件と全13試験群が通り、JUnit のある10試験群の保存結果も再検査しました。フォークは手元のビルド済み実行ファイル、独自版は `ea9a90e` からの新規ビルド、kirimasim は 0.7.5 の配布版です。12月23日と同じ RTL で、独自版の拒否試験98件を有界検査に切り替えました。
 
