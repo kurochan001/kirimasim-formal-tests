@@ -133,7 +133,7 @@ class Regression(unittest.TestCase):
             parent = Path(tmp)
             source = run.source_for(top, flags)
             line = next(i for i, s in enumerate(source.splitlines(), 1) if "ap_reset:" in s)
-            diagnostic = f"dut.sv:{line}: error: Assertion failed [tb.dut @ 35000ps]"
+            diagnostic = f"kirimasim: info: kirimasim 0.7.4\ndut.sv:{line}: error: Assertion failed [tb.dut @ 35000ps]"
             sim.side_effect = [subprocess.CompletedProcess([], 1, "", diagnostic),
                                subprocess.CompletedProcess([], 0, "", "")]
             run.replay("sim", parent, source, top, frames, "ap_reset")
@@ -151,7 +151,7 @@ class Regression(unittest.TestCase):
     def test_replay_must_match_assertion_label_and_time_together(self):
         source = "ap_set: assert property (p);\nap_clear: assert property (q);"
         frames = [(0, 0, 0, 0), (1, 1, 1, 0), (1, 0, 0, 0)]
-        good = "dut.sv:1: error: Assertion failed [tb.dut @ 25000ps]"
+        good = "kirimasim: info: kirimasim 0.7.4\ndut.sv:1: error: Assertion failed [tb.dut @ 25000ps]"
         run.check_failures(good, source, "irq", frames, "ap_set")
         for bad in ("", good.replace(":1:", ":2:"), good.replace("dut.sv", "tb.sv"),
                     good.replace("25000", "15000") + "\ninfo @ 25000ps", good + "\n" + good):
@@ -161,7 +161,7 @@ class Regression(unittest.TestCase):
     def test_replay_checks_every_violation_in_trace(self):
         source = "ap_set: assert property (p);\nap_hold: assert property (q);"
         frames = [(0, 0, 0, 0), (1, 1, 1, 0), (1, 0, 0, 0), (1, 0, 0, 1)]
-        first = "dut.sv:1: error: Assertion failed [tb.dut @ 25000ps]"
+        first = "kirimasim: info: kirimasim 0.7.4\ndut.sv:1: error: Assertion failed [tb.dut @ 25000ps]"
         last = "dut.sv:2: error: Assertion failed [tb.dut @ 35000ps]"
         run.check_failures(first + "\n" + last, source, "irq", frames, "ap_hold")
         with self.assertRaises(ValueError):

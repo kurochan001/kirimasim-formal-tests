@@ -135,6 +135,13 @@ def inspect(folder, backend, top, flags, depth, status, first, unresolved=()):
 
 def check_failures(stderr, source, top, frames, goal, flags=()):
     """Match each simulator diagnostic to its labeled assertion and sampling edge."""
+    # Since 0.7.5 the scope includes the assertion label. Guessing from its
+    # last component could mistake an instance with the same name for a label.
+    banners = [line for line in stderr.splitlines() if line.startswith("kirimasim: info: kirimasim ")]
+    check(len(banners) == 1, "expected one kirimasim version banner")
+    version = re.match(r"kirimasim: info: kirimasim (\d+)\.(\d+)\.(\d+)(?:[-+]\S+)?(?:\s|$)", banners[0])
+    check(version is not None, "unknown kirimasim version")
+    labelled = tuple(map(int, version.groups())) >= (0, 7, 5)
     expected = [(label, sample * 10000 + 5000) for sample in range(len(frames))
                 for label in failures_at_end(top, flags, frames[:sample + 1])]
     # A late trace ends after the simulator has already reported the failure.
@@ -152,8 +159,12 @@ def check_failures(stderr, source, top, frames, goal, flags=()):
         check(1 <= lineno <= len(lines), f"invalid assertion line {lineno}")
         label = re.match(r"\s*(\w+)\s*:\s*assert\s+property\b", lines[lineno - 1])
         check(label is not None, f"missing assertion label at line {lineno}")
-        instance = match[2].lstrip(".")
-        actual.append((f"{instance}.{label[1]}" if instance else label[1], time))
+        scope = match[2].lstrip(".")
+        if labelled:
+            check(scope.split(".")[-1] == label[1], f"scope disagrees with assertion at line {lineno}")
+            actual.append((scope, time))
+        else:
+            actual.append((f"{scope}.{label[1]}" if scope else label[1], time))
     check(sorted(actual) == sorted(expected), f"expected violations {expected}, got {actual}")
 
 

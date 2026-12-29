@@ -50,7 +50,7 @@ class Bounds(unittest.TestCase):
         flags = ("SKIP_LAST",)
         src = run.source_for("timer", flags)
         line = next(i for i, s in enumerate(src.splitlines(), 1) if "ap_last:" in s)
-        msg = f"dut.sv:{line}: error: Assertion failed [tb.dut @ 2555000ps]"
+        msg = f"kirimasim: info: kirimasim 0.7.4\ndut.sv:{line}: error: Assertion failed [tb.dut @ 2555000ps]"
         run.check_failures(msg, src, "timer", frames, "ap_last", flags)
         with self.assertRaisesRegex(ValueError, "violations"):
             run.check_failures(msg.replace("2555000", "2545000"), src, "timer", frames, "ap_last", flags)

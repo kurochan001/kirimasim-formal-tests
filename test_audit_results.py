@@ -30,7 +30,7 @@ class ReplayArchive(unittest.TestCase):
             log = "kirimasim: info: finish at 40 ns\n"
             if flags:
                 line = next(i for i, s in enumerate(src.splitlines(), 1) if "ap_hold:" in s)
-                log = f"dut.sv:{line}: error: Assertion failed [tb.dut @ 35000ps]\n" + log
+                log = f"kirimasim: info: kirimasim 0.7.4\ndut.sv:{line}: error: Assertion failed [tb.dut @ 35000ps]\n" + log
             else:
                 wave = wave.replace("#25000\n1!\n1%\nb0 (", "#25000\n1!\n1%")
             (where / "sim.log").write_text(log)
@@ -55,6 +55,15 @@ class ReplayArchive(unittest.TestCase):
             with self.subTest(file=file, new=new), self.assertRaises(ValueError):
                 run.audit_replay(*self.args)
             path.write_text(saved)
+
+    def test_recheck_labelled_replay(self):
+        path = self.path / "mutant/sim.log"
+        log = path.read_text().replace("0.7.4", "0.7.5").replace("tb.dut ", "tb.dut.ap_hold ")
+        path.write_text(log)
+        run.audit_replay(*self.args)
+        path.write_text(log.replace(".ap_hold", ".ap_reset"))
+        with self.assertRaisesRegex(ValueError, "scope"):
+            run.audit_replay(*self.args)
 
     def test_missing_files_return_nonzero(self):
         stderr = io.StringIO()

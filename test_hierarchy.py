@@ -40,12 +40,27 @@ KF_LEGAL 2"""
     def test_same_source_location_requires_instance(self):
         source = "ap_sample: assert property (p);"
         frames = [(0, 0, 0, 0, 0), (1, 0, 0, 0, 0), (1, 1, 1, 0, 1)]
-        diagnostic = "dut.sv:1: error: Assertion failed [tb.dut.right @ 25000ps]"
+        diagnostic = "kirimasim: info: kirimasim 0.7.4\ndut.sv:1: error: Assertion failed [tb.dut.right @ 25000ps]"
         run.check_failures(diagnostic, source, "branches", frames, "right.ap_sample")
         for suffix in ("", ".left", ".other.right"):
             with self.assertRaises(ValueError):
                 run.check_failures(diagnostic.replace(".right", suffix), source, "branches",
                                    frames, "right.ap_sample")
+
+    def test_labelled_scope_requires_the_right_instance_line_and_release(self):
+        source = "ap_sample: assert property (p);\nap_other: assert property (q);"
+        frames = [(0, 0, 0, 0, 0), (1, 0, 0, 0, 0), (1, 1, 1, 0, 1)]
+        banner = "kirimasim: info: kirimasim 0.7.5 (commit 632a8c0b9fe9)\n"
+        line = "dut.sv:1: error: Assertion failed [tb.dut.right.ap_sample @ 25000ps]"
+        args = (source, "branches", frames, "right.ap_sample")
+        for version in ("0.7.5", "0.7.10-dev", "1.0.0"):
+            run.check_failures(banner.replace("0.7.5", version) + line, *args)
+        for bad in (line, banner + banner + line, banner.replace("0.7.5", "unknown") + line,
+                    banner.replace("0.7.5", "0.7.4") + line, banner + line.replace(":1:", ":2:"),
+                    banner + line.replace(".right", ".left"), banner + line.replace(".ap_sample", ""),
+                    banner + line.replace(".right", ""), banner + line.replace("right", "right.ap_sample")):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                run.check_failures(bad, *args)
 
     def test_raw_does_not_accept_swapped_or_duplicated_paths(self):
         hits = dict.fromkeys(("cp_both", "left.cp_high", "right.cp_high", "right.ap_sample"), 2)

@@ -40,7 +40,7 @@ class PowerUp(unittest.TestCase):
         flags = ("KEEP_Q",)
         source = run.source_for("boot", flags)
         line = next(i for i, s in enumerate(source.splitlines(), 1) if "ap_q:" in s)
-        message = f"dut.sv:{line}: error: Assertion failed [tb.dut @ 15000ps]"
+        message = f"kirimasim: info: kirimasim 0.7.4\ndut.sv:{line}: error: Assertion failed [tb.dut @ 15000ps]"
         with tempfile.TemporaryDirectory() as tmp, patch("run.subprocess.run") as sim, \
                 patch("run.check_sim_wave"):
             sim.side_effect = [subprocess.CompletedProcess([], 1, "", message),
