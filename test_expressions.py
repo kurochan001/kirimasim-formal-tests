@@ -89,8 +89,18 @@ class OperatorSuite(unittest.TestCase):
         self.assertEqual(len(self.plan), 148)
         self.assertEqual(Counter(status for status, _ in expected.values()), {"BOUNDED_SAFE": 74, "FAILED": 74})
         refused = [name for name, _, top, flags in self.plan if run.rejects("operators", "native", top, flags)]
-        self.assertEqual(len(refused), 40)
+        pairs = ["div", "mod", *(f"mixx{i:02}" for i in (0, 1, 2, 3, 4, 7, 8, 9, 10))]
+        self.assertCountEqual(refused, [name + suffix for name in pairs for suffix in ("_ok", "_bug")])
+        self.assertEqual(sum(run.rejects("operators", "native", top, flags, legacy_native=True)
+                             for *_, top, flags in self.plan), 40)
         self.assertFalse(any(run.rejects("operators", "informal", top, flags) for *_, top, flags in self.plan))
+
+    def test_divisor_must_be_a_constant_expression(self):
+        for op in ("/", "%"):
+            constant = ex.divide(op, A, const(3, 2))
+            variable = ex.divide(op, const(3, 2), A)
+            self.assertFalse(ex.variable_divisor(add(B, constant)))
+            self.assertTrue(ex.variable_divisor(add(B, variable)))
 
     def test_random_designs_do_not_depend_on_the_python_version(self):
         text = "".join(ex.source(flags) for _, flags in ex.CASES.values())
@@ -125,15 +135,17 @@ class OperatorSuite(unittest.TestCase):
     def test_rejection_needs_one_diagnostic_and_no_report(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder, log = Path(tmp), Path(tmp) / "native.log"
-            log.write_text("invalid or unsupported: unsupported binary operation\n")
+            diagnostic = "invalid or unsupported: expected a constant divisor other than 0 (a b/design.sv:17:19)\n"
+            log.write_text(diagnostic)
             run.check_rejection("expr", folder, log, 2)
             with self.assertRaises(ValueError):
                 run.check_rejection("expr", folder, log, 0)
-            for text in ("", "segmentation fault\n", "invalid or unsupported: a\ninvalid or unsupported: b\n"):
+            for text in ("", "segmentation fault\n", "invalid or unsupported: unsupported binary operation\n",
+                         diagnostic.replace("design.sv", "other.sv"), diagnostic * 2):
                 log.write_text(text)
                 with self.subTest(text=text), self.assertRaises(ValueError):
                     run.check_rejection("expr", folder, log, 2)
-            log.write_text("invalid or unsupported: unsupported binary operation\n")
+            log.write_text(diagnostic)
             (folder / "report.json").write_text("{}")
             with self.assertRaises(ValueError):
                 run.check_rejection("expr", folder, log, 2)

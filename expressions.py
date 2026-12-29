@@ -21,8 +21,8 @@ SHIFTS = ("<<", ">>", "<<<", ">>>")
 REDUCE = {"&": lambda v, n: v == (1 << n) - 1, "|": lambda v, n: v != 0, "^": lambda v, n: v.bit_count() % 2,
           "~&": lambda v, n: v != (1 << n) - 1, "~|": lambda v, n: v == 0, "~^": lambda v, n: not v.bit_count() % 2,
           "!": lambda v, n: v == 0}
-# The pinned native checker rejects these operators.
-NATIVE_UNSUPPORTED = {*SHIFTS, "*", "/", "%"}
+# Keep the original generator stable as checker support changes.
+EXTENDED_OPS = {*SHIFTS, "*", "/", "%"}
 
 
 class Expr(NamedTuple):
@@ -207,8 +207,15 @@ def covers(flags, inputs, state):
         yield from (f"cp_{lane}" for lane, e, q in zip(LANES, flags.specs, state) if q == max(tables(e)))
 
 
-def native_supported(flags):
-    return not any(NATIVE_UNSUPPORTED & set(operators(e)) for e in flags.designs())
+def uses_extended(expressions):
+    return any(EXTENDED_OPS.intersection(operators(e)) for e in expressions)
+
+
+def variable_divisor(e):
+    """All divisors in the catalog are nonzero. Native requires constant ones."""
+    if e.op in ("/", "%") and set(LEAVES).intersection(operators(e.args[1])):
+        return True
+    return any(variable_divisor(arg) for arg in e.args)
 
 
 def source(flags):
@@ -296,7 +303,7 @@ def random_lanes(rng, extended):
         e = random_tree(rng, rng.choice((2, 3)), extended)
         needed = extended and not lanes
         if usable(e) and e.kind not in ("leaf", "const") and (
-                not needed or NATIVE_UNSUPPORTED & set(operators(e))):
+                not needed or uses_extended((e,))):
             lanes.append(e)
     return tuple(lanes)
 
@@ -352,7 +359,7 @@ def catalog():
         rng = random.Random(name)
         faults = [(i, wrong) for i, e in enumerate(specs) for wrong in dict.fromkeys(mistakes(e))
                   if visible(wrong, e)
-                  and (native_supported(Lanes((wrong,))) or not native_supported(Lanes(specs)))]
+                  and (not uses_extended((wrong,)) or uses_extended(specs))]
         cases[f"{name}_bug"] = ("expr", Lanes(specs, rng.choice(faults)))
     return cases
 

@@ -33,14 +33,15 @@ SUITES = {
 }
 
 
-def verify_matrix(name, path, data, depths=None):
+def verify_matrix(name, path, data, depths=None, *, legacy_native=False):
     """The original 42 runs are already in the extended suite."""
     plan = run.matrix(name, depths)
     rows = data["results"]
     run.check_inventory(plan, rows)
     expected = run.expectations(plan)
     designs = {case: (top, flags) for case, _, top, flags in plan}
-    refused = {case for case, _, top, flags in plan if run.rejects(name, "native", top, flags)}
+    refused = {case for case, _, top, flags in plan
+               if run.rejects(name, "native", top, flags, legacy_native=legacy_native)}
     for key in ("tests", "failures", "witnesses", "replay_pairs"):
         check(type(data[key]) is int, f"invalid count for {key}")
     junit = ET.parse(path / "junit.xml").getroot()

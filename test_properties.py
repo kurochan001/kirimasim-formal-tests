@@ -107,7 +107,9 @@ class PropertySuite(unittest.TestCase):
                                 ("informal", {"BOUNDED_SAFE": 96, "INCONCLUSIVE": 2, "FAILED": 98})):
             self.assertEqual(Counter(run.outcome(backend, top, flags, depth, expected[name, depth])[0]
                                      for name, depth, top, flags in plan), counts)
-        self.assertEqual(sum(run.rejects("properties", "native", top, flags) for *_, top, flags in plan), 80)
+        self.assertFalse(any(run.rejects("properties", "native", top, flags) for *_, top, flags in plan))
+        self.assertEqual(sum(run.rejects("properties", "native", top, flags, legacy_native=True)
+                             for *_, top, flags in plan), 80)
 
     def test_waveforms(self):
         for key in self.keys:

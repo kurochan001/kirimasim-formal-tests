@@ -29,8 +29,8 @@ def later(x, y):
     return implies(x, y, False)
 
 
-# Both checkers accept these.
-COMMON = {
+# Separate the original forms so archived runs with native 2d85e59 remain auditable.
+ORIGINAL = {
     "bool": either(A, B), "same": implies(A, B), "next": later(A, B), "not_a": implies(inv(A), B),
     "seq": delay(A, B), "seq_gap2": delay(either(A, B), either(B, C), 2), "gap0": delay(either(A, B), B, 0),
     "wait1": implies(A, lead(B, 1)), "wait2": implies(A, lead(B, 2)), "next_wait1": later(A, lead(B, 1)),
@@ -44,8 +44,7 @@ COMMON = {
     "fell": later(A, sampled("$fell", B)), "if_rose": implies(delay(ONE, sampled("$rose", A)), B),
     "if_fell": implies(delay(ONE, sampled("$fell", A)), B),
 }
-# The pinned native checker must refuse these.
-FORK_ONLY = {
+ADDITIONAL = {
     "range": implies(A, lead(B, 1, 2)), "if_range": implies(delay(A, B, 1, 2), C),
     "open_range": implies(delay(A, B, 1, None), C), "repeat_range": implies(repeat(A, 1, 2), B),
     "then_repeat_range": implies(A, delay(repeat(B, 1, 2), C)),
@@ -59,7 +58,7 @@ FORK_ONLY = {
     "implies": connect("implies", A, later(B, C)), "iff": connect("iff", A, B),
     "if_else": choose(A, B, nexttime(C)), "nexttime": implies(A, nexttime(B)), "until": until(A, B),
 }
-FORMS = COMMON | FORK_ONLY
+FORMS = ORIGINAL | ADDITIONAL
 
 
 class Waves(NamedTuple):
@@ -78,10 +77,6 @@ class Waves(NamedTuple):
             if (where, flipped) == (lane, name):
                 word = word[:t] + str(1 - int(word[t])) + word[t + 1:]
         return word
-
-
-def native_supported(flags):
-    return flags.form in COMMON
 
 
 def follow(x, y, gap):

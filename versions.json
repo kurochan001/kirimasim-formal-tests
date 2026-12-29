@@ -1,7 +1,8 @@
 {
   "kirimasim-formal": "97fcdeb53dc7933edd69deaecd348a6d5db38ddb",
-  "kirimasim-formal-native": "2d85e596ca637f499e7e535cded0478d2c674e9c",
-  "kirimasim": "2772e55f59805d366c3e7621301860683f3605ea",
+  "kirimasim-formal-native": "ea9a90ea11b7446ada427099ba522d399289fb69",
+  "kirimasim": "632a8c0b9fe960bc36048a108d19cf69697161c0",
+  "kirimasim_slang": "03ba71723e28c2addb445f2fe2e202a8455275a1",
   "slang": "1340a98f4ff8bf99fbde96724772d7c2caace103",
   "z3": "5.3.3",
   "upstream_informal": "8517a5b2880bf1d5f7178f718ac1c09f40b1144a",

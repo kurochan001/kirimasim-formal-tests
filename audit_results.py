@@ -11,9 +11,9 @@ import run
 from evidence import check, unique_keys
 
 
-def audit(suite, path, depths=None, *, summary_only=False):
+def audit(suite, path, depths=None, *, summary_only=False, legacy_native=False):
     data = json.loads((path / "summary.json").read_text(), object_pairs_hook=unique_keys)
-    totals = regression.verify_matrix(suite, path, data, depths)
+    totals = regression.verify_matrix(suite, path, data, depths, legacy_native=legacy_native)
     if summary_only:
         return totals
     designs = {(case, depth): (top, flags) for case, depth, top, flags in run.matrix(suite, depths)}
@@ -25,7 +25,8 @@ def audit(suite, path, depths=None, *, summary_only=False):
         try:
             check((parent / "design.sv").read_text() == run.source_for(top, flags), "wrong design")
             if row["expected"] == "UNSUPPORTED":
-                run.check_rejection(top, folder, parent / (backend + ".log"), row["exit_code"])
+                run.check_rejection(top, folder, parent / (backend + ".log"), row["exit_code"],
+                                    legacy_native=legacy_native)
                 continue
             # The expected status and all samples were recomputed by verify_matrix.
             traces = run.inspect(folder, backend, top, flags, depth, row["expected"], row["hits"])
@@ -42,9 +43,12 @@ def main():
     parser.add_argument("directory", type=Path)
     parser.add_argument("--depths", type=run.depth_range, help="match the saved run's N or FIRST..LAST")
     parser.add_argument("--summary-only", action="store_true", help="only verify summary.json and junit.xml")
+    parser.add_argument("--native-2d85e59", action="store_true",
+                        help="audit December 23 archives with the earlier operator and assertion support")
     args = parser.parse_args()
     try:
-        totals = audit(args.suite, args.directory, args.depths, summary_only=args.summary_only)
+        totals = audit(args.suite, args.directory, args.depths, summary_only=args.summary_only,
+                       legacy_native=args.native_2d85e59)
     except (OSError, ValueError, TypeError, KeyError, IndexError, ET.ParseError) as exc:
         print(f"audit failed: {exc}", file=sys.stderr)
         return 1

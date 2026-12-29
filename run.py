@@ -308,10 +308,15 @@ def source_for(top, flags):
     return "".join(f"`define {flag} 1\n" for flag in flags) + (ROOT / "rtl" / (top + ".sv")).read_text()
 
 
-def rejects(suite, backend, top, flags):
+def rejects(suite, backend, top, flags, *, legacy_native=False):
     """Unsupported designs must be refused until the checker can really decide them."""
-    supported = {"expr": expressions.native_supported, "waves": properties.native_supported}
-    return backend == "native" and (suite == "vectors" or top in supported and not supported[top](flags))
+    if backend != "native":
+        return False
+    if top == "expr":
+        if legacy_native:
+            return expressions.uses_extended(flags.designs())
+        return any(map(expressions.variable_divisor, flags.designs()))
+    return suite == "vectors" or (legacy_native and top == "waves" and flags.form in properties.ADDITIONAL)
 
 
 def print_plan(plan, suite):
@@ -330,10 +335,15 @@ def print_plan(plan, suite):
         print(f"{len(plan)} inputs x {len(BACKENDS)} backends = {len(plan) * len(BACKENDS)} planned runs")
 
 
-def check_rejection(top, folder, log, code):
+def check_rejection(top, folder, log, code, *, legacy_native=False):
     check(code == 2, f"expected an unsupported design, got exit {code}")
     check(not (folder / "report.json").exists(), "unexpected verdict for unsupported design")
-    if top in ("expr", "waves"):
+    if top == "expr" and not legacy_native:
+        check(re.fullmatch(r"invalid or unsupported: expected a constant divisor other than 0 "
+                           r"\((?:[^\n]*/)?design\.sv:\d+:\d+\)", log.read_text().strip()),
+              "expected a constant divisor diagnostic with source location")
+        return
+    if legacy_native and top in ("expr", "waves"):
         check(re.fullmatch(r"invalid or unsupported: [^\n]+", log.read_text().strip()), "expected one diagnostic")
         return
     errors = {f"invalid or unsupported: expected scalar: {name}" for name in WIDTHS[top]}
@@ -390,7 +400,7 @@ def main():
         ("vectors", "vector BMC and native rejection tests"),
         ("vectors-both", "require vector BMC from both engines"),
         ("operators", "compare operators, widths and signedness, with native rejections"),
-        ("properties", "compare ways of writing assertions, with native rejections and late fork verdicts"),
+        ("properties", "compare assertion forms on both checkers, including late fork verdicts"),
     ):
         suites.add_argument("--" + name, dest="suite", action="store_const", const=name, help=help_text)
     parser.set_defaults(suite="initial")
