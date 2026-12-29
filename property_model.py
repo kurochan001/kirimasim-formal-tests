@@ -238,9 +238,8 @@ def verdict(x, wave, start):
     raise ValueError(f"unknown property {x.kind}")
 
 
-def outcomes(x, wave, cancel=None):
-    """Return (failures, matches), each a sorted list with the deciding sample of an attempt."""
-    result = {False: [], True: []}
+def decisions(x, wave, cancel=None):
+    """Yield the start, deciding sample and outcome of each completed attempt."""
     for start in range(len(wave)):
         for t in range(start, len(wave)):
             # The disable condition is not sampled. Here it changes only between
@@ -249,8 +248,15 @@ def outcomes(x, wave, cancel=None):
                 break
             value = verdict(x, wave[:t + 1], start)
             if value is not None:
-                result[value].append(t)
+                yield start, t, value
                 break
+
+
+def outcomes(x, wave, cancel=None):
+    """Return (failures, matches), each a sorted list with the deciding sample of an attempt."""
+    result = {False: [], True: []}
+    for _, t, value in decisions(x, wave, cancel):
+        result[value].append(t)
     return sorted(result[False]), sorted(result[True])
 
 

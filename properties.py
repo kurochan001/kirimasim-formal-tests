@@ -70,6 +70,14 @@ class Waves(NamedTuple):
     flips: tuple = ()
     # Report failures and matches as the pinned fork does.
     late: bool = False
+    # Separate probes can replace the assertion and cover without changing the stimulus.
+    replacement: tuple[Form, Form] | None = None
+
+    def forms(self):
+        return self.replacement or (FORMS[self.form], goal(self.form))
+
+    def wave(self, lane):
+        return waveform([self.bits(lane, name) for name in "abc"], self.reset)
 
     def bits(self, lane, name):
         word = self.lanes[lane]["abc".index(name)]
@@ -102,12 +110,12 @@ def goal(name):
 def results(flags):
     """Per lane, every sample at which an assertion attempt fails and a cover attempt matches."""
     cancel = CANCEL if flags.disable else None
+    assertion, cover = flags.forms()
     rows = []
     for lane in range(LANES):
-        words = {name: flags.bits(lane, name) for name in "abc"} | {"rst_n": flags.reset}
-        wave = [{name: int(word[t]) for name, word in words.items()} for t in range(DEPTH)]
+        wave = flags.wave(lane)
         judge = late_outcomes if flags.late else outcomes
-        rows.append((judge(FORMS[flags.form], wave, cancel)[0], judge(goal(flags.form), wave, cancel)[1]))
+        rows.append((judge(assertion, wave, cancel)[0], judge(cover, wave, cancel)[1]))
     return tuple(rows)
 
 
@@ -145,9 +153,9 @@ def source(flags):
     lines += [f"    {x}{lane} <= {samples(flags.bits(lane, x), 1)};" for lane in range(LANES) for x in "abc"]
     lines += ["  end", f"  as_rst: assume property (@(posedge clk) rst_n == ({samples(flags.reset)}));"]
     disable = f"disable iff ({CANCEL}) " if flags.disable else ""
+    assertion, cover = flags.forms()
     for lane in range(LANES):
-        for label, kind, form in ((ASSERTS[lane], "assert", FORMS[flags.form]),
-                                  (COVERS[lane], "cover", goal(flags.form))):
+        for label, kind, form in ((ASSERTS[lane], "assert", assertion), (COVERS[lane], "cover", cover)):
             text = re.sub(r"\b[abc]\b", lambda name: name[0] + str(lane), form.text)
             lines.append(f"  {label}: {kind} property (@(posedge clk) {disable}{text});")
     return "\n".join([*lines, "endmodule"]) + "\n"

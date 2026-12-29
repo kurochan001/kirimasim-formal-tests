@@ -101,6 +101,11 @@ jobs:
             directory=${junit%/*}
             python3 audit_results.py "${directory##*/}" "$directory"
           done
+      - name: Reproduce and recover the pinned fork's disable iff losses
+        run: |
+          export INFORMAL="$RUNNER_TEMP/kirimasim-formal/target/release/kirimasim-formal"
+          python3 disable_check.py --properties runs/ci/properties --out runs/split
+          python3 disable_check.py --properties runs/ci/properties --audit runs/split
       - name: Check independent proofs and the kirimasim-regress plan
         run: |
           export INFORMAL="$RUNNER_TEMP/kirimasim-formal/target/release/kirimasim-formal"
