@@ -101,7 +101,7 @@ jobs:
             directory=${junit%/*}
             python3 audit_results.py "${directory##*/}" "$directory"
           done
-      - name: Check the independent guard proof and the kirimasim-regress plan
+      - name: Check independent proofs and the kirimasim-regress plan
         run: |
           export INFORMAL="$RUNNER_TEMP/kirimasim-formal/target/release/kirimasim-formal"
           export NATIVE="$RUNNER_TEMP/kirimasim-formal-native/build/kirimasim-formal-native"
@@ -112,6 +112,7 @@ jobs:
           "$python" -m kirimasim_regress plan validate formal-plan.toml
           "$python" -m kirimasim_regress run formal-plan.toml --out runs/plan
           "$python" guard_proof.py --audit runs/plan/runs/guard_induction/unseeded/attempt-1/out
+          "$python" invariant_proof.py --audit runs/plan/runs/finite_invariants/unseeded/attempt-1/out
       - name: Show diagnostics for failed public examples
         if: failure()
         run: |

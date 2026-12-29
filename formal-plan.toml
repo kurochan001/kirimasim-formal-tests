@@ -21,6 +21,27 @@ title = "Prove ap_safe after reset and replay the reachable ESCAPE failure"
   ]
 
 [[item]]
+id = "invariants"
+title = "Check native invariants by enumeration and replay each reachable failure"
+
+  [[item.test]]
+  name = "finite_invariants"
+  script = "invariant_proof.py"
+  formal.manifest = "formal.json"
+  formal.rules = [
+    { check = "irq_ok/ap_set", expect = ["proven"] },
+    { check = "irq_bug/ap_set", expect = ["violated"] },
+    { check = "irq_masked/ap_set", expect = ["proven"] },
+    { check = "fifo1_ok/ap_full", expect = ["proven"] },
+    { check = "count_both/ap_hold", expect = ["violated"] },
+    { check = "count_both/ap_count", expect = ["violated"] },
+    { check = "packed_fsm_hidden/ap_next", expect = ["proven"] },
+    { check = "packed_fsm_visible/ap_next", expect = ["violated"] },
+    { check = "split_fsm_hidden/ap_next", expect = ["proven"] },
+    { check = "split_fsm_visible/ap_next", expect = ["violated"] },
+  ]
+
+[[item]]
 id = "irq-buffer"
 title = "Check both backends and replay IRQ and buffer faults"
 
