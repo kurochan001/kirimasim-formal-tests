@@ -46,7 +46,7 @@ edge_repeat       4    FAILED          ap_quiet=3 cp_flush=2 cp_high=2
 
 ## 関連リポジトリ
 
-[![このリポジトリが呼び出す2つの検証器と kirimasim、参考にした教材、証明検査器の準備、今後の連携先](docs/diagrams/related-repositories.ja.svg)](docs/related-repositories.ja.md)
+[![このリポジトリが呼び出す2つの検証器と kirimasim、参考にした教材、証明検査器の準備、検証計画との連携](docs/diagrams/related-repositories.ja.svg)](docs/related-repositories.ja.md)
 
 通常回帰では [InFormal フォーク](https://github.com/kurochan001/kirimasim-formal) と [独自版](https://github.com/kurochan001/kirimasim-formal-native) に同じ回路を渡し、[kirimasim](https://github.com/kurochan001/kirimasim) で反例を再生します。[各リポジトリの役割と受け渡すファイル](docs/related-repositories.ja.md)に、教材、UNR、regress、kirima-meta との関係もまとめました。
 
@@ -108,7 +108,7 @@ export KIRIMASIM="$PWD/../kirimasim/build/src/driver/kirimasim"
 | 試験 | 確認できること |
 |---|---|
 | [多ビット](docs/vectors.ja.md) · `--vectors-both` | 加算器、カウンター、FIFO の占有数、符号拡張、添字の方向、部分更新、65ビットの桁上がり。両方式で各100件を有界検査し、合計で証拠538件、再生68組を確認します。 |
-| [演算子](docs/operators.ja.md) · `--operators` | 演算子、ビット幅、符号の規則を、個別の式と乱数で組み合わせた式の全入力で調べます。両方式で判定274件、独自版の変数を除数に使う式の拒否22件、証拠1,197件、再生137組を確認します。 |
+| [演算子](docs/operators.ja.md) · `--operators` | 演算子、ビット幅、符号の規則を、個別の式と乱数で組み合わせた式の全入力で調べます。両方式で判定274件、変数を除数に使う式の拒否22件、証拠1,197件、再生137組を確認します。 |
 | [assert の書き方](docs/properties.ja.md) · `--properties` | `\|->`、`##N`、`disable iff` など49通りを、結果の分かっている波形で調べます。判定392件、証拠2,152件、再生196組を確認します。フォークが違反を見落とす既知の条件も、ここで管理します。 |
 | [状態機械](docs/machines.ja.md) | 同じ遷移表を2ビットのレジスタと1ビットのレジスタ2本で表し、各状態への最短距離と1ビットの故障を調べます。CI は8表を使います。 |
 | [階層ラベル](docs/hierarchy.ja.md) | 独自版と上流シェルで、子回路の同名ラベルをインスタンスごとに検査します。フォークの CLI は階層ラベルに未対応です。 |
@@ -132,6 +132,8 @@ export KIRIMASIM="$PWD/../kirimasim/build/src/driver/kirimasim"
 
 ### 帰納法と証明書を試す
 
+`NATIVE` と `KIRIMASIM` を指定して `python3 guard_proof.py --out runs/guard-01` を実行すると、guard 回路の不変条件を独立に全列挙で確認できます。[kirimasim-regress の検証計画](docs/formal-plan.ja.md)では初期42実行の有界検査と一緒に確認できます。
+
 [任意実行の帰納法・IC3 試験](docs/induction.ja.md)では、1段の帰納検査が到達不能な状態から失敗する例を使い、2段の証明とリセット後の実反例を区別します。上流シェルが出した証明書と反例は別途ビルドした検査器で確認します。両 CLI の判定は有界のままです。この試験は `--all` の集計には入りません。
 
 [状態機械の到達可能性と証明書](docs/ic3.ja.md)では、各状態に到達するトレースと、到達できない状態に対する不変条件を IC3 で求めます。各表の設計、モデル、検査結果を ZIP に保存し、あとから証明書を再検査できます。
@@ -149,7 +151,9 @@ export KIRIMASIM="$PWD/../kirimasim/build/src/driver/kirimasim"
 | 対象ファイル以外だけを変えた `main` へのプッシュ | なし | なし | なし |
 | 画面の **Run workflow** | 実行 | 実行 | JUnit がある10試験群 |
 
-対象ファイルは、Python の試験コード、RTL、`check.sh`、`versions.json`、`docs/baseline.json`、`docs/spec-0.3.ja.md`、ワークフローです。ビルドするのは[固定版](versions.json)の両検証器とシミュレータです。
+対象ファイルは、Python の試験コード、RTL、`check.sh`、`formal-plan.toml`、`versions.json`、`docs/baseline.json`、`docs/spec-0.3.ja.md`、ワークフローです。ビルドするのは[固定版](versions.json)の両検証器とシミュレータです。
+
+通常の13試験群を実行する CI では、続けて[検証計画の2項目](docs/formal-plan.ja.md)を実行し、guard の証拠を再検査します。
 
 ## 結果を調べる
 

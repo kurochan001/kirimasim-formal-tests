@@ -132,6 +132,8 @@ The simulator and native checker require [different slang revisions](docs/relate
 
 ### Try induction and certificates
 
+Run `python3 guard_proof.py --out runs/guard-01` with `NATIVE` and `KIRIMASIM`. An independent enumeration checks the invariant on the fixed guard circuit. The [kirimasim-regress plan](docs/formal-plan.md) combines this result with the 42 initial bounded runs.
+
 The [optional induction and IC3 experiment](docs/induction.md) contrasts a one-step failure from an unreachable state, a two-step proof and a real counterexample after reset. Separately built tools check the upstream shell's certificates and counterexamples. Both CLIs still report bounded results. `--all` excludes these experiments.
 
 [State reachability and certificates](docs/ic3.md) uses IC3 to obtain traces for reachable states and invariants for unreachable states. ZIP archives retain the design, models and results for each table so you can recheck the certificates.
@@ -149,7 +151,9 @@ What [Formal regression](https://github.com/kurochan001/kirimasim-formal-tests/a
 | Push to `main` that changes only other files | No | No | No |
 | **Run workflow** button | Yes | Yes | Ten suites with JUnit reports |
 
-The listed files are Python code, RTL, `check.sh`, `versions.json`, `docs/baseline.json`, `docs/spec-0.3.ja.md` and the workflow. The build uses the [pinned](versions.json) checkers and simulator.
+The listed files are Python code, RTL, `check.sh`, `formal-plan.toml`, `versions.json`, `docs/baseline.json`, `docs/spec-0.3.ja.md` and the workflow. The build uses the [pinned](versions.json) checkers and simulator.
+
+After the standard suites, full CI runs the [two-item plan](docs/formal-plan.md) and audits its guard evidence.
 
 ## Inspect results
 

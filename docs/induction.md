@@ -46,6 +46,8 @@ Standard CI omits these external checkers. The experiment verifies the SHA-256 o
 
 ## Compare native k-induction
 
+The [guard runner](formal-plan.md) checks all six results below, validates the control invariant independently and replays the one initialized counterexample. Its proof applies only to the reviewed RTL.
+
 The [pinned](../versions.json) native checker has an experimental `--k-induct` mode. It shows the effect of the step count on the same circuit without the upstream shell or external checkers.
 
 ```bash

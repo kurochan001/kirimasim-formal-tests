@@ -8,7 +8,7 @@ December 13, 2026. This document describes the initial implementation and the ac
 
 ## Implementation status
 
-As of December 23, 2026, both CLIs share the bounded verdicts in 0.2. Section 4 records the original plan. See [measurements](results.md) and [related repositories](related-repositories.md) for the scope actually exercised.
+As of December 30, 2026, both CLIs share the bounded verdicts in 0.2. Section 4 records the original plan. See [measurements](results.md) and [related repositories](related-repositories.md) for the scope actually exercised.
 
 | Phase | Verified | Remaining scope |
 |---|---|---|
@@ -68,4 +68,4 @@ A raw `assumption_depth_raw` of 0 on the fork does not distinguish an impossible
 | P6 | Performance, portability, limits and distribution audit | Reproduce on Linux and macOS. Record time and memory limits, dependencies and license terms. |
 | P7 | External comparison | Match assumptions and observation points, minimize disagreements and use an appropriately licensed environment. |
 
-Test needed features on the fork first and gradually expand native comparisons. Unverified dependencies, unsupported syntax and unexplained differences cannot count as passes. Integration with kirimasim-regress and scheduled GitHub Actions remain future work.
+Test needed features on the fork first and gradually expand native comparisons. Unverified dependencies, unsupported syntax and unexplained differences cannot count as passes. The [kirimasim-regress plan](formal-plan.md) records the independent guard proof separately from bounded results. Scheduled runs remain future work.

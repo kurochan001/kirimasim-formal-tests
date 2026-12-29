@@ -39,6 +39,12 @@ Counts exclude 12 upstream hierarchy probes and 876 budget checks, including 25 
 
 With both 0.7.4 and 0.7.5, all 42 initial checks, their six replay pairs and all 12 hierarchy probes passed. From 0.7.5 the simulator appends the assertion label to the scope. The runner reads the version banner, checks the RTL line and retains the full instance path.
 
+#### Independent proof and plan
+
+On December 30 the [two-item plan](formal-plan.md) at `6167455` passed all nine rules on macOS arm64. Unit tests passed 166/166. The initial runs gave 210 property records, including 38 unknowns. Seven rules passed and 203 checks were recorded as observations. The other two rules checked the guard proof and the replayed violation. Raising the required IRQ depth from 3 to 4 rejected both depth-3 results. The guard audit rejected six independent changes to the RTL, induction result, violation sample, replay diagnostic, continuation file and formal manifest.
+
+For the same guard design, [external checks](induction.md) also verified the upstream K = 2 certificate and the IC3 invariant. Each experiment verified an antecedent trace and a counterexample. These experiments overlap the plan and are separate from the totals above.
+
 ### December 16, ten suites with the pinned tools
 
 [GitHub Actions on Ubuntu 24.04 at 0e9f78f](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/49773650383) passed 112 unit tests. Counts for all ten suites matched macOS arm64. Direct upstream shell probes are separate from the CLI checks.

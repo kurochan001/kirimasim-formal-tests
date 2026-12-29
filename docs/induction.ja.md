@@ -46,6 +46,8 @@ python3 induction.py --engine informal-ic3 --out runs/ic3-01
 
 ## 独自版の k 帰納法と比べる
 
+[guard 専用のランナー](formal-plan.ja.md)は、下表の6結果を照合し、正常版の不変条件を独立に検査して、初期状態からの反例1件を再生します。証明の対象はレビュー済みの RTL だけです。
+
 [固定版](../versions.json)の独自版には、k 帰納法を調べる試験機能 `--k-induct` があります。上流シェルや外部検査器を使わずに、同じ回路で段数の違いを確かめられます。
 
 ```bash

@@ -70,6 +70,10 @@ For the extended suite, use `./check.sh --extended "$out"` with a fresh path. Ex
 | [Hierarchical labels](docs/hierarchy.md) | `python3 hierarchy.py --out runs/hierarchy-01` | Requires native verdicts and evidence. The fork's CLI rejects these labels, so shell evidence is checked separately. Preserve instance paths when comparing repeated labels. |
 | [Time budgets](docs/budget.md) | `./check.sh --budget` | Belongs to draft 0.3, so count it apart from 0.2 verdicts. The number of open goals depends on the machine. Check each report instead of comparing counts. Start the timed `hard-*` runs after the others finish. Recheck saved runs with `python3 budget.py --audit DIR`. |
 
+### Independent guard proof and plan
+
+Full CI runs [formal-plan.toml](formal-plan.toml) separately after the standard suites. See [reproduction and scope](docs/formal-plan.md). Review changes to the guard RTL against the independent transition table, reset assumption and invariant before updating the hash. Keep `STEP_SAT` out of the counterexample count.
+
 ### Optional experiments with external checkers
 
 Standard CI runs only the unit tests that need no external checkers. Along with `INFORMAL`, [set up](docs/induction.md#reproduce-the-experiment) `PROOF_TOOLS` and `CERT_CHECK`.

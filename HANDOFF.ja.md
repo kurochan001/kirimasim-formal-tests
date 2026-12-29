@@ -70,6 +70,10 @@ PY
 | [階層ラベル](docs/hierarchy.ja.md) | `python3 hierarchy.py --out runs/hierarchy-01` | 独自版には判定と証拠を要求する。フォークの CLI はこのラベルを拒否するので、シェルの証拠は別に検算する。同名のアサーションを末尾の名前だけで比較しない |
 | [時間予算](docs/budget.ja.md) | `./check.sh --budget` | 0.3 案の範囲なので 0.2 の判定とは別に数える。未決着の件数は計算機の速さで変わるため比べず、報告の内容を1件ずつ検査する。経過時間を測る `hard-*` は、ほかの実行が終わってから始める。保存結果は `python3 budget.py --audit DIR` で再検査する |
 
+### guard の独立検査と検証計画
+
+通常の試験群を実行する CI では、続けて [formal-plan.toml](formal-plan.toml) を実行します。[再現手順と適用範囲](docs/formal-plan.ja.md)も参照してください。guard の RTL を変えたときは、ハッシュを更新する前に独立の遷移表、初回リセットの仮定、不変条件との対応を再確認します。`STEP_SAT` は実反例に数えません。
+
 ### 外部検査器を使う任意の実験
 
 通常の CI では、外部検査器を必要としない単体試験だけを実行します。`INFORMAL` に加えて `PROOF_TOOLS` と `CERT_CHECK` を[準備](docs/induction.ja.md#再現手順)します。
