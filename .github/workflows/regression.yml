@@ -8,6 +8,7 @@ on:
       - '**.py'
       - 'rtl/**'
       - 'check.sh'
+      - 'formal-plan.toml'
       - 'versions.json'
       - 'docs/baseline.json'
       - 'docs/spec-0.3.ja.md'
@@ -59,6 +60,7 @@ jobs:
           fetch_source kirimasim https://github.com/kurochan001/kirimasim.git
           fetch_source kirimasim-formal https://github.com/kurochan001/kirimasim-formal.git
           fetch_source kirimasim-formal-native https://github.com/kurochan001/kirimasim-formal-native.git
+          fetch_source kirimasim-regress https://github.com/kurochan001/kirimasim-regress.git
       - name: Build CaDiCaL and the InFormal adapter
         run: |
           export INFORMAL_CADICAL_DIR="$RUNNER_TEMP/cadical"
@@ -99,6 +101,17 @@ jobs:
             directory=${junit%/*}
             python3 audit_results.py "${directory##*/}" "$directory"
           done
+      - name: Check the independent guard proof and the kirimasim-regress plan
+        run: |
+          export INFORMAL="$RUNNER_TEMP/kirimasim-formal/target/release/kirimasim-formal"
+          export NATIVE="$RUNNER_TEMP/kirimasim-formal-native/build/kirimasim-formal-native"
+          export KIRIMASIM="$RUNNER_TEMP/kirimasim/build/src/driver/kirimasim"
+          python="$RUNNER_TEMP/venv/bin/python"
+          "$python" -m pip install --only-binary=:all: openpyxl==3.1.5 et-xmlfile==2.0.0
+          export PYTHONPATH="$RUNNER_TEMP/kirimasim-regress/src"
+          "$python" -m kirimasim_regress plan validate formal-plan.toml
+          "$python" -m kirimasim_regress run formal-plan.toml --out runs/plan
+          "$python" guard_proof.py --audit runs/plan/runs/guard_induction/unseeded/attempt-1/out
       - name: Show diagnostics for failed public examples
         if: failure()
         run: |

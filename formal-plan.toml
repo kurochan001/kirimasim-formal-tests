@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+[plan]
+name = "kirimasim formal checks"
+
+[defaults]
+timeout = "5m"
+out_arg = "--out"
+pass.exit_codes = [0]
+
+[[item]]
+id = "guard"
+title = "Prove ap_safe after reset and replay the reachable ESCAPE failure"
+
+  [[item.test]]
+  name = "guard_induction"
+  script = "guard_proof.py"
+  formal.manifest = "formal.json"
+  formal.rules = [
+    { check = "control/ap_safe", expect = ["proven"] },
+    { check = "escape/ap_safe", expect = ["violated"] },
+  ]
+
+[[item]]
+id = "irq-buffer"
+title = "Check both backends and replay IRQ and buffer faults"
+
+  [[item.test]]
+  name = "bounded_initial"
+  script = "regress_bounded.py"
+  junit = "junit.xml"
+  formal.manifest = "formal.json"
+  formal.rules = [
+    { check = "irq_ok-d3/native/ap_set", expect = ["bounded"], min_depth = 3 },
+    { check = "irq_ok-d3/informal/ap_set", expect = ["bounded"], min_depth = 3 },
+    { check = "irq_bug-d3/native/ap_set", expect = ["violated"] },
+    { check = "irq_bug-d3/informal/ap_set", expect = ["violated"] },
+    { check = "irq_bug-d3/native/cp_both", expect = ["reached"] },
+    { check = "buffer_drop-d5/native/ap_stall", expect = ["violated"] },
+    { check = "buffer_drop-d5/informal/ap_stall", expect = ["violated"] },
+  ]
