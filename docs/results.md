@@ -23,6 +23,7 @@ These measurements are from December 16, 2026, except for parts of the [standard
 | December 30 | [macOS arm64](results-2026-12-30.json) | 156 | 1,560 | 22 | 7,013 | 707 |
 | December 30 | [CI at 6167455](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52629131046) | 166 | 1,560 | 22 | 7,013 | 707 |
 | December 30 | [CI at ce7083f](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52638697462) | 178 | 1,560 | 22 | 7,013 | 707 |
+| December 30 | [CI at 7c8abd9](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52651800322) | 181 | 1,560 | 22 | 7,013 | 707 |
 
 This table leaves out the upstream shell hierarchy probes and the 876 [time budget](budget.md) checks.
 
@@ -31,6 +32,10 @@ This table leaves out the upstream shell hierarchy probes and the 876 [time budg
 On macOS arm64 we ran [both hierarchy CLIs](hierarchy.md) with fork `38d1670` and a local source build of its svlang revision `6c25f24`. The native checker and simulator binaries matched the macOS run above. All 181 unit tests and [13 suites](results-hierarchy-both-2026-12-30.json) passed. We also audited saved results for the ten JUnit suites, hierarchical labels and time budgets.
 
 The run had 1,572 bounded checks, 22 rejections, 7,045 witnesses and 715 replay pairs. The fork CLI supplied shared verdicts for all 12 cases previously counted as separate shell probes. These cases account for 32 witnesses and eight replay pairs. The other 12 suite totals stayed the same, including the known differences in [assertion forms](properties.md). Standard CI still uses the pinned fork.
+
+We also ran the [generate example from fork issue 8](https://github.com/kurochan001/kirimasim-formal/issues/8) at depth 4. The pinned fork `97fcdeb` exited with code 3. Fork `38d1670` reported `cp_one`, `counts[2].cp` and `counts[3].cp` as `COVERED` at sample 0. The three VCDs showed `rst_n=1` and counter values of 1, 2 and 3 respectively.
+
+At depth 5, the [generate condition with `inside` from fork issue 10](https://github.com/kurochan001/kirimasim-formal/issues/10) produced an incorrect `BOUNDED_SAFE` verdict on the pinned fork. The newer CLI rejected the input with exit code 2 and issued no verdict. Replacing `N inside {2, 3}` with `N == 2 || N == 3` exposed the failure at sample 1 on both builds. Both examples are outside the totals above. [Issue 2](https://github.com/kurochan001/kirimasim-formal-tests/issues/2) tracks the pin update and regression coverage.
 
 ### December 30, native coverage
 

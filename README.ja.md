@@ -69,9 +69,11 @@ export KIRIMASIM="$PWD/../kirimasim/build/src/driver/kirimasim"
 
 出力先は新しいディレクトリを指定します。省略すると `runs/` 以下に毎回新しい名前を作ります。全体の合否は `runs/ci-local/summary.md`、実行ファイルの SHA-256 は `runs/ci-local/summary.json` で確認できます。
 
+**固定版の注意点**　フォーク `97fcdeb` は generate の条件に `inside` があると、分岐を展開せずに誤って `BOUNDED_SAFE` を報告する場合があります。[再現例と固定版の更新計画](https://github.com/kurochan001/kirimasim-formal-tests/issues/2)を確認してください。
+
 ## 回帰の規模
 
-2026年12月30日の [Linux CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52638697462) で単体試験178件、通常の13試験群、式の分割30件、検証計画の3項目が通りました。[有界検査の件数](docs/results.ja.md#12月30日独自版の対応範囲)は macOS arm64 と一致しています。下表の検査範囲には重複があります。
+2026年12月30日の [Linux CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52651800322) で単体試験181件、通常の13試験群、式の分割30件、検証計画の3項目が通りました。[有界検査の件数](docs/results.ja.md#12月30日独自版の対応範囲)は macOS arm64 と一致しています。下表の検査範囲には重複があります。
 
 | 範囲 | 確認した内容 |
 |---|---|

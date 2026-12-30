@@ -69,9 +69,12 @@ export KIRIMASIM="$PWD/../kirimasim/build/src/driver/kirimasim"
 
 Choose a new output directory or let the script generate a name under `runs/`. Check the overall outcome in `runs/ci-local/summary.md` and executable SHA-256 hashes in `runs/ci-local/summary.json`.
 
+**Known limitation of the pinned fork**
+The fork at `97fcdeb` can silently omit a generate branch when its condition uses `inside` and report an incorrect `BOUNDED_SAFE` verdict. See the [reproducer and upgrade plan](https://github.com/kurochan001/kirimasim-formal-tests/issues/2).
+
 ## Regression scope
 
-On December 30, 2026, [Linux CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52638697462) passed 178 unit tests, all 13 standard suites, 30 split probes and all three tests in the formal plan. The [bounded counts](docs/results.md#december-30-native-coverage) matched macOS arm64. The campaigns below overlap.
+On December 30, 2026, [Linux CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52651800322) passed 181 unit tests, all 13 standard suites, 30 split probes and all three tests in the formal plan. The [bounded counts](docs/results.md#december-30-native-coverage) matched macOS arm64. The campaigns below overlap.
 
 | Scope | Checks performed |
 |---|---|

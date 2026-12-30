@@ -23,6 +23,7 @@
 | 12月30日 | [macOS arm64](results-2026-12-30.json) | 156 | 1,560 | 22 | 7,013 | 707組 |
 | 12月30日 | [6167455 の CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52629131046) | 166 | 1,560 | 22 | 7,013 | 707組 |
 | 12月30日 | [ce7083f の CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52638697462) | 178 | 1,560 | 22 | 7,013 | 707組 |
+| 12月30日 | [7c8abd9 の CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52651800322) | 181 | 1,560 | 22 | 7,013 | 707組 |
 
 この表に上流シェルの階層調査と[時間予算](budget.ja.md)の876件は含めていません。
 
@@ -31,6 +32,10 @@
 macOS arm64 でフォーク `38d1670` と svlang `6c25f24` を使い、[階層ラベルを両方式で検査](hierarchy.ja.md)しました。svlang は同じリビジョンのローカルソースからビルドしました。独自版とシミュレータは上表の macOS 実行と同じバイナリです。単体試験181件と[全13試験群](results-hierarchy-both-2026-12-30.json)が通り、JUnit がある10試験群、階層ラベル、時間予算の保存結果も再検査しました。
 
 有界検査1,572件、拒否22件、証拠7,045件、再生715組です。固定版ではシェルの調査として別集計にした12件で、フォークの CLI からも共通形式の判定を取得できました。この12件に証拠32件、再生8組が対応します。ほかの12試験群の集計は同じで、[assert の書き方](properties.ja.md)に関する既知の差も残っています。通常の CI は引き続き固定版を使います。
+
+別途、フォークの [generate の最小例 #8](https://github.com/kurochan001/kirimasim-formal/issues/8) を深さ4で実行しました。固定版 `97fcdeb` は終了値3でした。新版 `38d1670` は `cp_one`、`counts[2].cp`、`counts[3].cp` をすべてサンプル0で `COVERED` と報告しました。各 VCD で `rst_n=1`、カウンタの値が順に1、2、3であることを確認しました。
+
+[条件式に `inside` がある例 #10](https://github.com/kurochan001/kirimasim-formal/issues/10) を深さ5で実行すると、固定版は誤って `BOUNDED_SAFE` を返しました。新版は入力を終了値2で拒否し、判定を出しません。`N inside {2, 3}` を `N == 2 || N == 3` に書き換えると両版でサンプル1に違反が出ました。この2例は上の集計には含めていません。[固定版の更新と再発防止](https://github.com/kurochan001/kirimasim-formal-tests/issues/2)を追跡しています。
 
 ### 12月30日　独自版の対応範囲
 
