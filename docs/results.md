@@ -22,6 +22,7 @@ These measurements are from December 16, 2026, except for parts of the [standard
 | December 23 | [CI at a07b4cb](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/51237981419) | 153 | 1,462 | 120 | 6,487 | 658 |
 | December 30 | [macOS arm64](results-2026-12-30.json) | 156 | 1,560 | 22 | 7,013 | 707 |
 | December 30 | [CI at 6167455](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52629131046) | 166 | 1,560 | 22 | 7,013 | 707 |
+| December 30 | [CI at ce7083f](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52638697462) | 178 | 1,560 | 22 | 7,013 | 707 |
 
 This table leaves out the upstream shell hierarchy probes and the 876 [time budget](budget.md) checks.
 
@@ -43,6 +44,8 @@ Counts exclude 12 upstream hierarchy probes and 876 budget checks, including 25 
 With both 0.7.4 and 0.7.5, all 42 initial checks, their six replay pairs and all 12 hierarchy probes passed. From 0.7.5 the simulator appends the assertion label to the scope. The runner reads the version banner, checks the RTL line and retains the full instance path.
 
 #### Independent proof and plan
+
+[Linux CI at ce7083f](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52638697462) passed the same 13 suites and ten saved-result audits. Its 30 split probes, three plan items and two proof audits matched the local run. In a separate local export of 3,136 assertion and cover records, all 133 fork discrepancies were marked `unknown`. Each corresponding native observation had a checked witness.
 
 On December 30 at `ce7083f`, macOS arm64 passed 178 unit tests and all 19 rules of the [three-item plan](formal-plan.md). The new invariant run checked 36 configurations of 13 designs. Fifteen configurations gave 52 independently checked assertions. The other 21 produced 22 replay pairs, including both failures of `count_both`. For each of the 52 assertions we also found a reachable state and legal input where substituting an incorrect successor could violate the assertion.
 

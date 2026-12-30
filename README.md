@@ -71,7 +71,7 @@ Choose a new output directory or let the script generate a name under `runs/`. C
 
 ## Regression scope
 
-On December 30, 2026, [Linux CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52629131046) passed 166 unit tests, all 13 standard suites and both tests in the formal plan. The [bounded counts](docs/results.md#december-30-native-coverage) matched macOS arm64. The campaigns below overlap.
+On December 30, 2026, [Linux CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52638697462) passed 178 unit tests, all 13 standard suites, 30 split probes and all three tests in the formal plan. The [bounded counts](docs/results.md#december-30-native-coverage) matched macOS arm64. The campaigns below overlap.
 
 | Scope | Checks performed |
 |---|---|
