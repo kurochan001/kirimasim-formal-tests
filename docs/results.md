@@ -2,7 +2,9 @@
 
 [日本語](results.ja.md) · [README](../README.md) · [Documentation guide](README.md) · [Getting started](getting-started.md) · [Related repositories](related-repositories.md) · [Glossary](glossary.md) · [FAQ](faq.md) · [Shared specification 0.2](spec.md)
 
-These measurements are from December 16, 2026, except for parts of the [standard regression](#standard-regression). The December 16 runs used native [f65afec](https://github.com/kurochan001/kirimasim-formal-native/commit/f65afec49817a448f8f26a2288328f5b5fc9e199), which was the pinned revision at the time. The [initial 42 runs](validation.md) remain a separate record. Standard CI and the all-depth sweep overlap, so we report their counts separately.
+**[Linux CI on December 30, 2026](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52651800322)** passed all 13 suites with the [pinned tools](../versions.json). The 1,560 bounded checks produced 7,013 witnesses and 707 replay pairs. The [newer fork comparison](#december-30-hierarchical-labels-on-the-newer-fork) has separate totals.
+
+[Earlier runs and archived results](history.md) cover the initial 42 runs and the large experiments. The all-depth sweep, generated tables and IC3 measurements date from December 16, when the native pin was [f65afec](https://github.com/kurochan001/kirimasim-formal-native/commit/f65afec49817a448f8f26a2288328f5b5fc9e199).
 
 | Question | Record | Counting unit |
 |---|---|---|
@@ -26,6 +28,12 @@ These measurements are from December 16, 2026, except for parts of the [standard
 | December 30 | [CI at 7c8abd9](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52651800322) | 181 | 1,560 | 22 | 7,013 | 707 |
 
 This table leaves out the upstream shell hierarchy probes and the 876 [time budget](budget.md) checks.
+
+The table below groups the 1,560 bounded checks by verdict for the December 30 pins. Each `FAILED` verdict detected an intentional violation.
+
+| BOUNDED_SAFE | COVERED | FAILED | INCONCLUSIVE | INCONSISTENT |
+|---:|---:|---:|---:|---:|
+| 505 | 6 | 681 | 338 | 30 |
 
 ### December 30, hierarchical labels on the newer fork
 
@@ -156,7 +164,7 @@ We repeated and audited all 40,800 runs with the [comparison builds](#comparison
 
 ### Reproduce the sweep
 
-[Set the executable paths](../README.md#use-prebuilt-tools). This long run keeps RTL, evidence and replay waves at every depth. For a first run, `./check.sh --all` covers the standard scope.
+**This loop reproduces the December 16 run.** With the current pins, change `vectors` to `vectors-both` in the loop. [Set the executable paths](../README.md#use-prebuilt-tools). This long run keeps RTL, evidence and replay waves at every depth. For a first run, `./check.sh --all` covers the standard scope.
 
 ```bash
 set -eu
@@ -170,7 +178,7 @@ done
 
 The [summary](depths-2026-12-16.json) records source revisions, executable hashes, counts and verdicts by suite. `summary_sha256` hashes each parsed `summary.json` after normalizing key order and whitespace with Python's `json.dumps(data, sort_keys=True, separators=(',', ':')).encode()`. `junit_sha256` hashes the file directly. On a new system, validate each result against expectations even if binary or waveform hashes differ.
 
-Native rejections have no bounded verdict, so this sweep establishes no vector agreement. With the current native pin, replace `vectors` with `vectors-both` in the loop above. The deeper `vectors-both` sweep has not been run. The standard regression covers depths 2–6.
+Native rejections have no bounded verdict, so this sweep establishes no vector agreement. The deeper `vectors-both` sweep has not been run. The standard regression covers depths 2–6.
 
 ## Generated transition tables
 

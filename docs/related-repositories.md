@@ -14,7 +14,8 @@ Solid arrows mark calls in the standard `./check.sh --all` regression. Dashed ar
 |---|---|---|
 | Preview expectations or run unit tests | This repository, Python 3.10 or later and Bash | `python3 run.py --extended --plan` or `./check.sh --self-test` |
 | Check designs with both backends | Above plus both checkers. Put upstream `informal` next to the fork's CLI. | `./check.sh --extended` |
-| Replay counterexamples and match standard CI scope | Above plus [kirimasim](https://github.com/kurochan001/kirimasim) | `./check.sh --all` |
+| Replay counterexamples across the 13 standard suites | Above plus [kirimasim](https://github.com/kurochan001/kirimasim) | `./check.sh --all` |
+| Run the additional CI plan | Above plus [kirimasim-regress](https://github.com/kurochan001/kirimasim-regress/tree/33024fa04ebf0701766971a996782804075c6a15) `33024fa` and Python 3.11 or newer | [Run the plan](formal-plan.md#run-the-plan) |
 | Audit saved bounded runs | This repository, Python and the original outputs | [Recheck saved results](../README.md#recheck-saved-results) |
 | Check reachability and antecedents with IC3 | Fork, upstream shell, certificate script and external checkers | [State machines](ic3.md), [antecedents](vacuity.md) |
 | Compare induction proofs and replayed counterexamples | Standard executables and proof tools | [Induction setup](induction.md#reproduce-the-experiment) |
@@ -37,11 +38,11 @@ CI results count only for the pinned revisions. This table compares them with ea
 
 | Repository | Pinned | `main` | Main difference |
 |---|---|---|---|
-| kirimasim-formal | [97fcdeb](https://github.com/kurochan001/kirimasim-formal/commit/97fcdeb53dc7933edd69deaecd348a6d5db38ddb) | [7f1b31b](https://github.com/kurochan001/kirimasim-formal/commit/7f1b31b) | Merges upstream v0.2.1 and adds CI. The added CLI source is unchanged. |
-| kirimasim-formal-native | [ea9a90e](https://github.com/kurochan001/kirimasim-formal-native/commit/ea9a90ea11b7446ada427099ba522d399289fb69) | [597689a](https://github.com/kurochan001/kirimasim-formal-native/commit/597689ae274bad1de8a22639be9708ec142f6403) | Later changes include goal selection and checking assumptions as assertions. |
-| kirimasim | [632a8c0](https://github.com/kurochan001/kirimasim/commit/632a8c0b9fe960bc36048a108d19cf69697161c0) (0.7.5) | [b6266ce](https://github.com/kurochan001/kirimasim/commit/b6266ce) | Both include the label in concurrent assertion diagnostics. |
+| kirimasim-formal | [97fcdeb](https://github.com/kurochan001/kirimasim-formal/commit/97fcdeb53dc7933edd69deaecd348a6d5db38ddb) | [38d1670](https://github.com/kurochan001/kirimasim-formal/commit/38d1670b5aa557b4c9f68290efcdef2e4614a5ba) | Preserves hierarchy and indices. Rejects unsupported generate conditions with exit code 2. Uses svlang `6c25f24`. |
+| kirimasim-formal-native | [ea9a90e](https://github.com/kurochan001/kirimasim-formal-native/commit/ea9a90ea11b7446ada427099ba522d399289fb69) | [c78342e](https://github.com/kurochan001/kirimasim-formal-native/commit/c78342eb58f26f069082fed8aded9207793f8925) | Adds goal selection, checking assumptions as assertions and solver measurements by search pass. |
+| kirimasim | [632a8c0](https://github.com/kurochan001/kirimasim/commit/632a8c0b9fe960bc36048a108d19cf69697161c0) (0.7.5) | [b6266ce](https://github.com/kurochan001/kirimasim/commit/b6266ce0efeab76d9b72bb57dc85636b1f67a782) | Both include the label in concurrent assertion diagnostics. |
 
-See [comparison builds](results.md#comparison-builds) for a standard regression with newer revisions. Before moving a pin, every standard suite must pass in CI.
+The [newer fork comparison](results.md#december-30-hierarchical-labels-on-the-newer-fork) changed only the fork to `38d1670`, retaining the pinned native checker and simulator. [Issue 2](https://github.com/kurochan001/kirimasim-formal-tests/issues/2) tracks the update to standard CI.
 
 ### Two entry points in the fork
 
@@ -50,7 +51,7 @@ See [comparison builds](results.md#comparison-builds) for a standard regression 
 | `kirimasim-formal` | [Common runner](../run.py) | Bounded verdicts under [specification 0.2](spec.md), compared with native results |
 | `informal` | [Hierarchy](hierarchy.md), [induction](induction.md), [IC3](ic3.md) and other probes | Direct [upstream shell](https://github.com/mayurkubavat/informal/tree/8517a5b2880bf1d5f7178f718ac1c09f40b1144a) output. Check inventories, `raw.json` and certificates where applicable. |
 
-For example, the upstream shell can distinguish identical labels in different child instances while the fork's CLI cannot provide a shared verdict for them. The native checker can. We also count upstream unbounded proofs separately from both CLIs' bounded results.
+With the pins, the native CLI and the upstream shell distinguish repeated child labels. With the newer fork, [`hierarchy.py --both`](hierarchy.md) checks verdicts from both CLIs. Upstream unbounded proofs are counted separately from bounded results.
 
 ## Other projects in the series
 

@@ -61,7 +61,7 @@ This runs 15 extended cases × 2 depths × 2 checkers. Expect 60 runs, 96 witnes
 | 3 | `BOUNDED_SAFE` | No violation through sample 2. Both covers hit. | Verdict and witnesses match. |
 | 4 | `FAILED` | `ap_quiet` fails at sample 3. | Correct label, time and counterexample. During replay only the mutant fails. |
 
-See how one extra sample affects the result in the [waveform and RTL](regression.md#1-why-the-bug-first-appears-at-depth-4). In the standard regression on December 23, 2026, 632 of 1,462 bounded checks gave `FAILED`, all as expected. See the [chart and table by suite](results.md#december-23-budgets-operators-and-assertion-forms).
+See how one extra sample affects the result in the [waveform and RTL](regression.md#1-why-the-bug-first-appears-at-depth-4). With the [December 30 pins](results.md#standard-regression), 681 of 1,560 bounded checks gave `FAILED`. Each caught the intended fault.
 
 ### How do INCONCLUSIVE and INCONSISTENT differ?
 
@@ -92,7 +92,9 @@ You can use any counterexample or cover hit it found. `FAILED` remains valid wit
 
 ### Can I rely on BOUNDED_SAFE from the fork?
 
-Not for sequences whose outcome is certain partway through, where the fork can miss a violation. Split an assertion such as `a |-> b ##1 c` into `a |-> b` and `a |=> c`. See the [conditions and an example](properties.md#a-violation-the-fork-misses).
+The fork can miss a violation when the outcome is certain partway through a sequence. Split `a |-> b ##1 c` into `a |-> b` and `a |=> c`. See the [seven forms and the workaround](properties.md#recheck-the-lost-results).
+
+On fork `97fcdeb` a generate condition can also suppress a branch. In [issue 2](https://github.com/kurochan001/kirimasim-formal-tests/issues/2), replacing `N inside {2, 3}` with `N == 2 || N == 3` exposes the violation at sample 1. The CLI at `38d1670` rejects the original input with exit code 2.
 
 ## Counterexamples and replay
 
@@ -145,9 +147,11 @@ First check whether a number refers to a final sample index or a sample count. I
 | Individual suite | `python3 audit_results.py extended runs/ci-local/extended` | Summary, JUnit, designs, evidence and both replays |
 | Summary only | Add `--summary-only` to the command above | Summary and JUnit without loading waves |
 | First eight generated tables | `python3 audit_sweep.py --stop 8 runs/ci-local/machines` | Range, counts, matching builds, verdicts and samples. Successful waves were checked at run time. |
+| Hierarchical labels | `python3 hierarchy.py --audit runs/ci-local/hierarchy` | Instance names, shell inventory, evidence and replays. For a dual-CLI run use [`--both`](hierarchy.md) with the `hierarchy-both` directory. |
+| Time budgets | `python3 budget.py --audit runs/ci-local/budget` | Completion reasons, evidence and replay waves |
 | First eight IC3 tables | `python3 audit_proofs.py --stop 8 runs/ic3` | [Saved archives](ic3.md) and check results. Add `--recheck` to rerun external checkers. |
 
-Match custom `--depths` when auditing an individual suite. Generated tests exclude the `--stop` endpoint. Repeat `--all-flips` in the audit if the run used it.
+Match custom `--depths` when auditing an individual suite. Generated tests exclude the `--stop` endpoint. Repeat `--all-flips` in the audit if the run used it. See [options for older archives](history.md#recheck-saved-results-from-earlier-builds).
 
 ### Can I add all the counts together?
 

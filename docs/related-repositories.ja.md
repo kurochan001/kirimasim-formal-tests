@@ -14,7 +14,8 @@
 |---|---|---|
 | 期待値を見る・単体試験を実行する | このリポジトリ、Python 3.10 以上、Bash | `python3 run.py --extended --plan`、`./check.sh --self-test` |
 | 回路を2方式で検査する | 上記と両検証器。フォークの CLI と同じ場所に上流の `informal` も置く | `./check.sh --extended` |
-| 反例を再生し、通常の CI と同じ範囲を調べる | 上記と [kirimasim](https://github.com/kurochan001/kirimasim) | `./check.sh --all` |
+| 反例を再生し、通常の13試験群を調べる | 上記と [kirimasim](https://github.com/kurochan001/kirimasim) | `./check.sh --all` |
+| CI の追加の検証計画を実行する | 上記と [kirimasim-regress](https://github.com/kurochan001/kirimasim-regress/tree/33024fa04ebf0701766971a996782804075c6a15) `33024fa`、Python 3.11 以上 | [検証計画の実行手順](formal-plan.ja.md) |
 | 保存済みの有界検査を再確認する | このリポジトリ、Python、検査時の出力一式 | [保存結果の再検査](../README.ja.md#保存した結果を再検査する) |
 | IC3 で到達性・前提を検査する | フォークと上流シェル、証明検査スクリプト、外部検査器 | [状態機械](ic3.ja.md)、[前提の到達性](vacuity.ja.md) |
 | 帰納法の証明と実反例の再生を比べる | 通常回帰の実行ファイルと証明の検査環境 | [帰納法の手順](induction.ja.md#再現手順) |
@@ -37,11 +38,11 @@ CI が合格の根拠にするのは固定版だけです。次の表は2026年1
 
 | リポジトリ | 固定版 | 確認した `main` | 主な差 |
 |---|---|---|---|
-| kirimasim-formal | [97fcdeb](https://github.com/kurochan001/kirimasim-formal/commit/97fcdeb53dc7933edd69deaecd348a6d5db38ddb) | [7f1b31b](https://github.com/kurochan001/kirimasim-formal/commit/7f1b31b) | 上流 v0.2.1 の取り込みと CI の追加。追加 CLI のソースは同じ |
-| kirimasim-formal-native | [ea9a90e](https://github.com/kurochan001/kirimasim-formal-native/commit/ea9a90ea11b7446ada427099ba522d399289fb69) | [597689a](https://github.com/kurochan001/kirimasim-formal-native/commit/597689ae274bad1de8a22639be9708ec142f6403) | 固定版の後に検査対象の選択と、仮定を assert として検査する機能を追加 |
-| kirimasim | [632a8c0](https://github.com/kurochan001/kirimasim/commit/632a8c0b9fe960bc36048a108d19cf69697161c0) (0.7.5) | [b6266ce](https://github.com/kurochan001/kirimasim/commit/b6266ce) | 両方とも同時アサーションの診断にラベルを含む |
+| kirimasim-formal | [97fcdeb](https://github.com/kurochan001/kirimasim-formal/commit/97fcdeb53dc7933edd69deaecd348a6d5db38ddb) | [38d1670](https://github.com/kurochan001/kirimasim-formal/commit/38d1670b5aa557b4c9f68290efcdef2e4614a5ba) | 階層名と添字を保持。未対応の generate 条件を終了値2で拒否。svlang は `6c25f24` |
+| kirimasim-formal-native | [ea9a90e](https://github.com/kurochan001/kirimasim-formal-native/commit/ea9a90ea11b7446ada427099ba522d399289fb69) | [c78342e](https://github.com/kurochan001/kirimasim-formal-native/commit/c78342eb58f26f069082fed8aded9207793f8925) | 検査対象の選択、仮定の assert 化、探索ごとのソルバー計測を追加 |
+| kirimasim | [632a8c0](https://github.com/kurochan001/kirimasim/commit/632a8c0b9fe960bc36048a108d19cf69697161c0) (0.7.5) | [b6266ce](https://github.com/kurochan001/kirimasim/commit/b6266ce0efeab76d9b72bb57dc85636b1f67a782) | 両方とも同時アサーションの診断にラベルを含む |
 
-最新に近い組み合わせで通常回帰を実行した記録は[別の版での照合](results.ja.md#別の版での照合)にあります。固定版を上げるときは、CI の全試験群を通してから採用します。
+[新版フォークでの実測](results.ja.md#12月30日新版フォークの階層ラベル)では、フォークだけを `38d1670` に変更し、独自版とシミュレータには固定版を使いました。[更新計画 #2](https://github.com/kurochan001/kirimasim-formal-tests/issues/2) で通常回帰への反映を追跡しています。
 
 ### 同じフォークにある2つの入口
 
@@ -50,7 +51,7 @@ CI が合格の根拠にするのは固定版だけです。次の表は2026年1
 | `kirimasim-formal` | [共通ランナー](../run.py) | [共通仕様 0.2](spec.ja.md) の有界判定。独自版と比較する |
 | `informal` | [階層ラベル](hierarchy.ja.md)、[帰納法](induction.ja.md)、[IC3](ic3.ja.md) など | [上流 InFormal](https://github.com/mayurkubavat/informal/tree/8517a5b2880bf1d5f7178f718ac1c09f40b1144a) のシェルを直接実行。台帳、`raw.json`、必要に応じて証明書を個別に検査する |
 
-例えば子インスタンスの同名ラベルは、上流シェルでは区別できても、フォークの CLI では共通形式の判定を取得できません。独自版では取得できます。上流の非有界証明も、両 CLI の有界判定とは別に集計します。
+固定版では、子インスタンスの同名ラベルを独自版の CLI とフォークの上流シェルで区別します。新版フォークでは [`hierarchy.py --both`](hierarchy.ja.md) で両 CLI の判定を検査できます。上流シェルの非有界証明は有界判定と別に集計します。
 
 ## 教材、証明の検査、シリーズ内での連携
 

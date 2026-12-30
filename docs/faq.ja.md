@@ -61,7 +61,7 @@ python3 audit_results.py extended "$out" --depths 3..4
 | 3 | `BOUNDED_SAFE` | サンプル2まで違反なし。両 cover に到達 | 判定と到達例が一致 |
 | 4 | `FAILED` | サンプル3で `ap_quiet` に違反 | 正しいラベル・時点・反例を確認し、再生時は不具合版だけが違反 |
 
-[サンプルごとの波形と RTL](regression.ja.md#1-なぜ深さ4で初めてバグが見えるのか)で、深さを1つ増やす効果を確認できます。2026年12月23日の通常回帰では、有界検査1,462件のうち632件が `FAILED` で、すべて期待どおりでした。[試験群ごとの内訳](results.ja.md#12月23日時間予算式assert-の書き方)に図と表があります。
+[サンプルごとの波形と RTL](regression.ja.md#1-なぜ深さ4で初めてバグが見えるのか)で、深さを1つ増やす効果を確認できます。12月30日の[固定版の集計](results.ja.md#通常の回帰)では、有界検査1,560件のうち681件が `FAILED` で、すべて期待どおりの検出でした。
 
 ### INCONCLUSIVE と INCONSISTENT はどう違いますか？
 
@@ -92,7 +92,9 @@ python3 audit_results.py extended "$out" --depths 3..4
 
 ### フォークの BOUNDED_SAFE は、そのまま信用できますか？
 
-途中で結果が決まる系列では、違反を見落とす場合があります。`a |-> b ##1 c` のような assert は、`a |-> b` と `a |=> c` に分けてください。[起きる条件と例](properties.ja.md#フォークが見落とす違反)を参照してください。
+途中で結果が決まる系列では、違反を見落とす場合があります。`a |-> b ##1 c` のような assert は、`a |-> b` と `a |=> c` に分けてください。[対象の7形式と再検査](properties.ja.md#見落としを分割して再検査する)に確認方法があります。
+
+固定版 `97fcdeb` では generate の条件にも注意が必要です。[Issue #2](https://github.com/kurochan001/kirimasim-formal-tests/issues/2) の例では `N inside {2, 3}` で分岐が消えます。`N == 2 || N == 3` に書き換えると、サンプル1の違反を検出できます。新版 `38d1670` の CLI は元の入力を終了値2で拒否します。
 
 ## 反例と再生
 
@@ -145,9 +147,11 @@ python3 audit_results.py extended "$out" --depths 3..4
 | 通常の個別試験 | `python3 audit_results.py extended runs/ci-local/extended` | 集計、JUnit、設計、証拠、反例の両版の再生記録 |
 | 個別試験の集計だけ | 上のコマンドに `--summary-only` を追加 | 集計と JUnit。波形は読み込まない |
 | 生成試験の先頭8表 | `python3 audit_sweep.py --stop 8 runs/ci-local/machines` | 範囲、件数、ビルドの一致、判定と観測時点。成功時の波形は実行時に検算済み |
+| 階層ラベル | `python3 hierarchy.py --audit runs/ci-local/hierarchy` | インスタンス名、シェルの台帳、証拠、再生。新版で両 CLI を検査した場合は [`--both`](hierarchy.ja.md) を付けて `hierarchy-both` を指定 |
+| 時間予算 | `python3 budget.py --audit runs/ci-local/budget` | 完了理由、証拠、再生波形 |
 | IC3 の先頭8表 | `python3 audit_proofs.py --stop 8 runs/ic3` | [保存したアーカイブ](ic3.ja.md)と検査結果。`--recheck` で外部検査器も再実行 |
 
-個別試験で `--depths` を変更したら、監査にも同じ範囲を渡します。生成試験の `--stop` は上限を含みません。`--all-flips` を使った記録には、監査側にも同じオプションを付けます。
+個別試験で `--depths` を変更したら、監査にも同じ範囲を渡します。生成試験の `--stop` は上限を含みません。`--all-flips` を使った記録には、監査側にも同じオプションを付けます。 [旧版の記録に必要なオプション](history.ja.md#旧版の保存結果を読む)も参照してください。
 
 ### 実測件数を合算してよいですか？
 

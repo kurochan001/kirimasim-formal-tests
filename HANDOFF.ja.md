@@ -6,9 +6,9 @@
 
 [関連リポジトリと実行環境](docs/related-repositories.ja.md) ・ [用語集](docs/glossary.ja.md) ・ [FAQ と切り分け](docs/faq.ja.md) ・ [仕様と実装状況](docs/spec.ja.md#実装状況と仕様の読み分け)
 
-**12月30日更新**　[通常回帰](docs/results.ja.md#12月30日独自版の対応範囲)は独自版 `ea9a90e` と kirimasim 0.7.5 を使用します。slang は各版で別々にビルドします。12月23日の演算子・assert の保存結果を再検査するときは `--native-2d85e59` を付けます。
+**通常回帰**　フォーク `97fcdeb`、独自版 `ea9a90e`、kirimasim 0.7.5 が[固定版](versions.json)です。独自版とシミュレータの slang は別々にビルドします。フォークの generate 条件による誤判定と更新手順は [Issue #2](https://github.com/kurochan001/kirimasim-formal-tests/issues/2)、保存時の版に合わせた監査は[旧版の再検査](docs/history.ja.md)を参照してください。
 
-**直近の実測**　[検証結果と再現手順](docs/results.ja.md)に Linux の CI、macOS の深さ2〜256の検査、状態機械の全表検査と証明書の再検査をまとめました。[全深さの集計](docs/depths-2026-12-16.json) と [状態機械の集計](docs/machines-2026-12-16.json) は [初期の基準結果](docs/baseline.json) と分けて保存しています。
+**最新の実測**　[検証結果](docs/results.ja.md)では固定版の有界検査1,560件と、新版フォーク `38d1670` の比較実行1,572件を分けています。[実行ガイド](docs/running.ja.md)に各試験のコマンドと保存結果の確認方法があります。
 
 **一括実行**　3つの実行ファイルを指定して `./check.sh --all runs/ci-local` で CI の試験群を実行します。[regression.py](regression.py) は各方式の証拠、期待した再生数、JUnit の試験名、生成試験の範囲を照合します。個別の切り分けは下記を参照してください。
 

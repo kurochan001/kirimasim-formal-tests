@@ -125,6 +125,6 @@ python3 disable_check.py --properties runs/properties-01 --audit runs/split-01
 
 ## 確認した範囲
 
-12月23日の固定版（独自版 2d85e59）を macOS arm64 でビルドし、392件がすべて期待と一致しました。独自版の `main` の [b84a941](https://github.com/kurochan001/kirimasim-formal-native/commit/b84a941) でも同じ結果です。CI の記録は[検証結果](results.ja.md#通常の回帰)にあります。
+[2026年12月30日の Linux CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52651800322) で、独自版 `ea9a90e` を使い、有界判定392件、証拠2,152件、再生196組を確認しました。フォークの既知のずれを含む42回路では、元の報告と分割後の検査を別に扱います。[旧版の記録](history.ja.md)も参照してください。
 
 `disable iff` の条件は、クロックの間に1回だけ変わるものとします。最初のサンプルより前を読む `$past` や `$rose`、`assume` に書いた系列、複数のクロック、`strong`、局所変数は調べていません。フォークは `a |-> b |=> c` のような含意の入れ子を判定できず、終了値3で終わります。

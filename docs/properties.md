@@ -125,6 +125,6 @@ On December 23, 2026, we planted each of these faults in a copy of the pinned na
 
 ## What was checked
 
-With the December 23 native revision (2d85e59) built on macOS arm64, all 392 checks met expectations. Native `main` at [b84a941](https://github.com/kurochan001/kirimasim-formal-native/commit/b84a941) gave the same results. The CI record is in [Results](results.md#standard-regression).
+[Linux CI on December 30, 2026](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52651800322) with native `ea9a90e` matched 392 bounded verdicts, 2,152 witnesses and 196 replay pairs. The original run tracks known differences across 42 designs. The fixed-length probes are checked separately. See [earlier builds](history.md) for the December 23 results.
 
 The `disable iff` condition is assumed to change at most once between clock edges. The suite leaves out `$past` or `$rose` before the first sample, sequences in `assume`, multiple clocks, `strong` and local variables. The fork cannot decide nested implications such as `a |-> b |=> c` and exits with 3.

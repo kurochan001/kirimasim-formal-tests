@@ -8,10 +8,12 @@
 
 | 目的 | 読む資料 |
 |---|---|
+| 通常回帰の試験群を選び、保存した証拠を検算する | [実行ガイド](running.ja.md) ・ [再検査コマンド](running.ja.md#保存した結果を再検査する) |
 | 帰納法と kirimasim-regress 連携を試す | [証明の独立検査と検証計画](formal-plan.ja.md) |
 | 検査の用語や結果を調べる | [用語集](glossary.ja.md) ・ [FAQ](faq.ja.md) |
 | ツールをそろえて実測する | [関連リポジトリと入出力](related-repositories.ja.md) ・ [実行手順](../README.ja.md#ビルド済みの検証器を使う) |
-| 測定した版と件数を確認する | [検証結果と再現手順](results.ja.md) ・ [初期の記録](validation.ja.md) |
+| 現行の固定版と新版フォークの結果を比べる | [検証結果と再現手順](results.ja.md) ・ [階層ラベルの両 CLI 検査](hierarchy.ja.md#両方の-cli-で判定する) |
+| 旧版の結果や大規模検査を調べる | [過去の検証記録と旧版の再検査](history.ja.md) ・ [初期の記録](validation.ja.md) |
 | 検証器の出力を実装する | [共通仕様 0.2](spec.ja.md) ・ [次の仕様 0.3 案](spec-0.3.ja.md) |
 | 試験を追加する | [開発引き継ぎ](../HANDOFF.ja.md) ・ [2026年12月14日の調査ノート](notes/claude-code-handoff-2026-12-14.ja.md) |
 
@@ -52,5 +54,5 @@
 | [到達不能な状態からの失敗と実反例](induction.ja.md#1段と2段で何が変わるか) | 帰納法 |
 | [証明の証拠と信頼する範囲](ic3.ja.md#有界検査との関係) | IC3 |
 | [前提が成立しない1段 FIFO](vacuity.ja.md#2026年12月16日の結果) | 前提の到達性 |
-| [12月23日の有界検査1,462件の判定の内訳](results.ja.md#12月23日時間予算式assert-の書き方) | 検証結果 |
+| [期待値、反例、再生波形を照合する流れ](../README.ja.md#検証の流れ) | README |
 | [関連リポジトリと入出力](related-repositories.ja.md) | 関連リポジトリ |

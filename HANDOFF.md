@@ -6,9 +6,9 @@ Updated December 30, 2026. The initial implementation was `f44b73d`. This reposi
 
 [Repositories and setup](docs/related-repositories.md) · [Glossary](docs/glossary.md) · [FAQ and troubleshooting](docs/faq.md) · [Implementation status](docs/spec.md#implementation-status)
 
-**December 30.** The [updated regression](docs/results.md#december-30-native-coverage) uses native `ea9a90e` and kirimasim 0.7.5. Build their slang dependencies separately. Add `--native-2d85e59` only when auditing December 23 operator or assertion archives.
+**Standard regression.** The [pins](versions.json) are fork `97fcdeb`, native `ea9a90e` and kirimasim 0.7.5. Build the two slang revisions separately. See [issue 2](https://github.com/kurochan001/kirimasim-formal-tests/issues/2) for the incorrect generate verdict and the fork update, and [earlier runs](docs/history.md) for archive options.
 
-**Recent measurements.** [Results and reproduction](docs/results.md) cover Linux CI, depths 2–256 on macOS, all transition tables and certificate rechecks. The [depth summary](docs/depths-2026-12-16.json) and [machine summary](docs/machines-2026-12-16.json) are separate from the [initial baseline](docs/baseline.json).
+**Current results.** The [measurements](docs/results.md) separate the 1,560 bounded checks on pinned builds from 1,572 with fork `38d1670`. The [run guide](docs/running.md) covers suite commands and saved evidence.
 
 **Standard run.** Set the three executable paths and run `./check.sh --all runs/ci-local` for the CI suites. [regression.py](regression.py) checks evidence per backend, expected replay counts, JUnit names and generated test ranges. See below to narrow a problem.
 

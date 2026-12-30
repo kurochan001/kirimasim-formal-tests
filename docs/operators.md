@@ -68,6 +68,6 @@ On December 23, 2026, we planted each of these faults in a copy of the pinned na
 
 ## What was checked
 
-With the December 23 native revision (2d85e59) built on macOS arm64, all 296 checks met expectations. Native `main` at [b84a941](https://github.com/kurochan001/kirimasim-formal-native/commit/b84a941) gave the same results. The CI record is in [Results](results.md#standard-regression).
+[Linux CI on December 30, 2026](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52651800322) with native `ea9a90e` matched 274 bounded verdicts, 22 rejections of expressions with variable divisors, 1,197 witnesses and 137 replay pairs. See [earlier builds](history.md) for the December 23 results.
 
 Inputs have three and two bits, and intermediate values have at most 16. The suite leaves out division by zero, whose result is X, other X or Z values, powers, `===`, `case` and functions. [Another suite](properties.md) varies how assertions are written.

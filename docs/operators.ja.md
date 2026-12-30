@@ -68,6 +68,6 @@ assert には「結果が5になるのは、入力がこの組み合わせのと
 
 ## 確認した範囲
 
-12月23日の固定版（独自版 2d85e59）を macOS arm64 でビルドし、296件がすべて期待と一致しました。独自版の `main` の [b84a941](https://github.com/kurochan001/kirimasim-formal-native/commit/b84a941) でも同じ結果です。CI の記録は[検証結果](results.ja.md#通常の回帰)にあります。
+[2026年12月30日の Linux CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52651800322) で、独自版 `ea9a90e` を使い、判定274件、変数を除数に使う式の拒否22件、証拠1,197件、再生137組を確認しました。[旧版の記録](history.ja.md)も参照してください。
 
 入力は3ビットと2ビット、式の途中の幅は16ビットまでです。結果が X になる0での除算、X や Z を含む値、べき乗、`===`、`case`、関数は調べていません。assert の書き方の違いは[別の試験群](properties.ja.md)で調べます。
