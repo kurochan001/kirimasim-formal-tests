@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
-"""Check native verdicts for hierarchical labels, and the shell evidence apart from its unsupported CLI."""
+"""Verify hierarchical labels against the pinned shell or two explicit CLI verdicts."""
 import argparse
 import json
 import os
 import subprocess
+import sys
 from collections import Counter
 from pathlib import Path
 
@@ -16,7 +17,8 @@ CASES = {"ok": (), "left": ("LEFT_BAD",), "right": ("RIGHT_BAD",),
          "both": ("LEFT_BAD", "RIGHT_BAD")}
 DEPTHS = (2, 3, 5)
 SCOPE = "native kirimasim-formal/1 and informal.shell/1"
-# The fork's CLI has no verdict for these labels. Its shell evidence is checked separately.
+BOTH_SCOPE = "informal and native kirimasim-formal/1"
+# The pinned fork's CLI has no verdict for these labels. Its shell evidence is checked separately.
 REJECTION = (3, "error: expected simple explicit label: branches.left.ap_sample")
 
 
@@ -64,28 +66,41 @@ def check_raw(raw, depth, hits):
           "incorrect raw summary")
 
 
-def probe_shell(options, path, source, flags, depth, hits):
-    """The CLI rejects the labels after the shell has already written its own evidence."""
+def check_shell(path, flags, depth, hits, *, both):
     folder = path / "informal"
-    log = path / "informal.log"
-    with log.open("w") as stream:
-        proc = subprocess.run([options.informal.resolve(), TOP, str(depth), path / "design.sv", folder],
-                              stdout=stream, stderr=subprocess.STDOUT, timeout=45)
-    check((proc.returncode, log.read_text().strip()) == REJECTION
-          and not (folder / "report.json").exists(), f"informal behavior changed, inspect {log}")
+    check((folder / "design.sv").read_bytes() == run.source_for(TOP, flags).encode(), "wrong shell RTL")
+    if not both:
+        log = path / "informal.log"
+        check(log.read_text().strip() == REJECTION[1] and not (folder / "report.json").exists(),
+              f"informal behavior changed, inspect {log}")
     check_inventory((folder / "stdout.log").read_text(), flags, depth)
     raw = json.loads((folder / "raw.json").read_text(), object_pairs_hook=unique_keys)
     check_raw(raw, depth, hits)
-    replayed = 0
+
+
+def shell_traces(path, flags, hits):
+    """The pinned CLI rejected the labels after the shell wrote the named VCDs."""
     for key, sample in hits.items():
         kind = "assert" if key in ASSERTS[TOP] else "cover"
         prop = dict(id=key, kind=kind, sample=sample, vcd=f"work/{TOP}.{key}.vcd")
-        frames = run.witness(folder, "informal", prop, TOP, flags)
+        frames = run.witness(path / "informal", "informal", prop, TOP, flags)
         if kind == "assert":
-            dest = path / key
-            dest.mkdir()
-            run.replay(options.sim.resolve(), dest, source, TOP, frames, key, flags)
-            replayed += 1
+            yield key, frames
+
+
+def probe_shell(options, path, source, flags, depth, hits):
+    log = path / "informal.log"
+    with log.open("w") as stream:
+        proc = subprocess.run([options.informal.resolve(), TOP, str(depth), path / "design.sv", path / "informal"],
+                              stdout=stream, stderr=subprocess.STDOUT, timeout=45)
+    check(proc.returncode == REJECTION[0], f"informal behavior changed, inspect {log}")
+    check_shell(path, flags, depth, hits, both=False)
+    replayed = 0
+    for key, frames in shell_traces(path, flags, hits):
+        dest = path / key
+        dest.mkdir()
+        run.replay(options.sim.resolve(), dest, source, TOP, frames, key, flags)
+        replayed += 1
     return dict(cli_exit_code=proc.returncode, hits=hits, witnesses=len(hits), replay_pairs=replayed)
 
 
@@ -94,21 +109,89 @@ def probe(options, path, flags, depth):
     path.mkdir()
     source = run.source_for(TOP, flags)
     (path / "design.sv").write_text(source)
-    shell = probe_shell(options, path, source, flags, depth, hits)
-    # The native checker returns an ordinary shared report, with instance paths in the property IDs.
-    row = dict(backend="native", depth=depth, expected=status, hits=hits, replay=0)
-    run.execute(options, path, TOP, flags, row)
-    native = dict(cli_exit_code=row["exit_code"], status=status, hits=hits,
-                  witnesses=row["witnesses"], replay_pairs=row["replay"])
-    return dict(shell=shell, native=native)
+    results = {}
+    if not options.both:
+        results["shell"] = probe_shell(options, path, source, flags, depth, hits)
+    for backend in run.BACKENDS if options.both else ("native",):
+        row = dict(backend=backend, depth=depth, expected=status, hits=hits, replay=0)
+        run.execute(options, path, TOP, flags, row)
+        if backend == "informal":
+            check_shell(path, flags, depth, hits, both=True)
+        results[backend] = dict(cli_exit_code=row["exit_code"], status=status, hits=hits,
+                                witnesses=row["witnesses"], replay_pairs=row["replay"])
+    return results
+
+
+def verify_summary(data, *, both=False):
+    """Require exactly the selected contract, even when the other mode would pass."""
+    def same(actual, expected):
+        # JSON text distinguishes booleans from integers.
+        return json.dumps(actual, sort_keys=True) == json.dumps(expected, sort_keys=True)
+
+    expected = {(case, d): reference(TOP, flags, d)
+                for case, flags in CASES.items() for d in DEPTHS}
+    probes = len(expected)
+    fork = "informal" if both else "shell"
+    totals = Counter(witnesses=0, replay_pairs=0)
+    check(set(data) == {"scope", "probes", "errors", fork, "native", "results"}
+          and data["scope"] == (BOTH_SCOPE if both else SCOPE)
+          and type(data["errors"]) is int and data["errors"] == 0
+          and type(data["probes"]) is int and data["probes"] == probes, "invalid hierarchy summary")
+    for row in data["results"]:
+        key = (row["case"], row["depth"])
+        check(type(key[1]) is int and key in expected, f"duplicate or unexpected hierarchy result: {key}")
+        status, hits = expected.pop(key)
+        counts = dict(witnesses=len(hits), replay_pairs=sum(k in ASSERTS[TOP] for k in hits))
+        cli = dict(cli_exit_code=run.RC[status], status=status, hits=hits, **counts)
+        other = cli if both else dict(cli_exit_code=REJECTION[0], hits=hits, **counts)
+        wanted = {"case": key[0], "depth": key[1], fork: other, "native": cli}
+        check(same(row, wanted), f"incomplete hierarchy probe: {key}")
+        totals.update(counts)
+    check(not expected and all(same(data[part], totals) for part in (fork, "native")),
+          "incomplete hierarchy results")
+    paths = dict(bounded=2 * probes) if both else dict(bounded=probes, shell_probes=probes)
+    return dict(**paths, **{k: 2 * n for k, n in totals.items()})
+
+
+def audit(root, *, both=False):
+    data = json.loads((root / "summary.json").read_text(), object_pairs_hook=unique_keys)
+    totals = verify_summary(data, both=both)
+    for case, flags in CASES.items():
+        for depth in DEPTHS:
+            path = root / f"{case}-d{depth}"
+            status, hits = reference(TOP, flags, depth)
+            try:
+                check((path / "design.sv").read_text() == run.source_for(TOP, flags), "wrong design")
+                check_shell(path, flags, depth, hits, both=both)
+                if not both:
+                    for key, frames in shell_traces(path, flags, hits):
+                        run.audit_replay(path / key, TOP, flags, key, frames)
+                for backend in run.BACKENDS if both else ("native",):
+                    folder = path / backend
+                    traces = run.inspect(folder, backend, TOP, flags, depth, status, hits)
+                    for key, dest in run.replay_cases(folder, TOP, flags, traces):
+                        run.audit_replay(dest, TOP, flags, key, traces[key])
+            except (OSError, ValueError, TypeError, KeyError, IndexError) as exc:
+                raise ValueError(f"{path}: {exc}") from exc
+    return totals
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, required=True)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--out", type=Path)
+    mode.add_argument("--audit", type=Path, help="recheck a saved run without any executables")
+    parser.add_argument("--both", action="store_true", help="require common reports from both CLIs")
     for name, env in (("informal", "INFORMAL"), ("native", "NATIVE"), ("sim", "KIRIMASIM")):
         parser.add_argument("--" + name, type=Path, default=os.getenv(env))
     options = parser.parse_args()
+    if options.audit:
+        try:
+            print(json.dumps(audit(options.audit, both=options.both)))
+        except (OSError, ValueError, TypeError, KeyError, IndexError) as exc:
+            print(f"hierarchy audit failed: {exc}", file=sys.stderr)
+            return 1
+        return 0
     for name in ("informal", "native", "sim"):
         exe = getattr(options, name)
         if not exe or not exe.is_file() or not os.access(exe, os.X_OK):
@@ -127,12 +210,12 @@ def main():
                 row = dict(error=str(exc))
             rows.append(dict(case=key, depth=depth, **row))
     counts = dict(probes=len(rows), errors=sum("error" in row for row in rows))
-    for part in ("shell", "native"):
+    for part in ("informal" if options.both else "shell", "native"):
         counts[part] = {k: sum(row[part][k] for row in rows if part in row)
                         for k in ("witnesses", "replay_pairs")}
-    result = dict(scope=SCOPE, **counts, results=rows)
+    result = dict(scope=BOTH_SCOPE if options.both else SCOPE, **counts, results=rows)
     (options.out / "summary.json").write_text(json.dumps(result, indent=2) + "\n")
-    print("Native verdicts and upstream shell evidence. No informal CLI verdicts.", counts)
+    print(result["scope"], counts)
     return int(bool(counts["errors"]) or counts["probes"] != len(CASES) * len(DEPTHS))
 
 

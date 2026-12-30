@@ -79,38 +79,19 @@ def verify_matrix(name, path, data, depths=None, *, legacy_native=False):
     return dict(totals)
 
 
-def verify_hierarchy(data):
-    expected = {(case, d): run.reference(hierarchy.TOP, flags, d)
-                for case, flags in hierarchy.CASES.items() for d in hierarchy.DEPTHS}
-    probes = len(expected)
-    check(data["scope"] == hierarchy.SCOPE and data["errors"] == 0
-          and data["probes"] == probes, "invalid hierarchy summary")
-    totals = Counter(witnesses=0, replay_pairs=0)
-    for row in data["results"]:
-        status, hits = expected.pop((row["case"], row["depth"]))
-        counts = dict(witnesses=len(hits), replay_pairs=sum(key in run.ASSERTS[hierarchy.TOP] for key in hits))
-        # JSON text also separates true from 1, unlike Python equality.
-        shell = dict(cli_exit_code=hierarchy.REJECTION[0], hits=hits, **counts)
-        native = dict(cli_exit_code=run.RC[status], status=status, hits=hits, **counts)
-        check("error" not in row and all(
-            json.dumps(row[part], sort_keys=True) == json.dumps(value, sort_keys=True)
-            for part, value in (("shell", shell), ("native", native))), "incomplete hierarchy probe")
-        totals.update(counts)
-    check(not expected and data["shell"] == totals and data["native"] == totals,
-          "incomplete hierarchy results")
-    # The same designs run through two independent paths, each with its own evidence.
-    return dict(bounded=probes, shell_probes=probes, **{key: 2 * n for key, n in totals.items()})
+# Keep the summary-only entry point for callers with archived results.
+verify_hierarchy = hierarchy.verify_summary
 
 
 def verify(name, path):
+    if name in ("hierarchy", "hierarchy-both"):
+        return hierarchy.audit(path, both=name == "hierarchy-both")
     if name == "budget":
         return budget.audit(path)
     if name == "machines":
         counts = audit_sweep.audit([path], 0, 8)["counts"]
         return dict(bounded=counts["tests"], witnesses=counts["witnesses"], replay_pairs=counts["replay_pairs"])
     data = json.loads((path / "summary.json").read_text(), object_pairs_hook=unique_keys)
-    if name == "hierarchy":
-        return verify_hierarchy(data)
     return verify_matrix(name, path, data)
 
 
@@ -124,8 +105,11 @@ def markdown(suites):
         values = [str(counts.get(k, "—")) for k in
                   ("bounded", "details", "rejections", "shell_probes", "witnesses", "replay_pairs")]
         lines.append("| " + " | ".join([name, status, *values]) + " |")
-    lines.extend(["", "Hierarchy results combine native verdicts with separate upstream shell evidence. "
-                  "The InFormal CLI still rejects hierarchical labels.", "",
+    note = ("Both CLIs report instance-qualified verdicts. Each witness is counted once."
+            if "hierarchy-both" in suites else
+            "Hierarchy results combine native verdicts with separate upstream shell evidence. "
+            "The pinned InFormal CLI rejects hierarchical labels.")
+    lines.extend(["", note, "",
                   "Draft 0.3 counts reports with search limits and reasons, outside the shared 0.2 verdicts."])
     return "\n".join(lines) + "\n"
 
@@ -134,6 +118,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("out", "informal", "native", "sim"):
         parser.add_argument("--" + key, type=Path, required=True)
+    parser.add_argument("--hierarchy-both", action="store_true",
+                        help="require hierarchical verdicts from the newer InFormal CLI and the native CLI")
     options = parser.parse_args()
     binaries = dict(informal=options.informal, native=options.native, sim=options.sim)
     args = [arg for key, exe in binaries.items() for arg in ("--" + key, str(exe))]
@@ -147,6 +133,9 @@ def main():
     suites = {}
     summary = dict(sha256={key: sweep.digest(exe) for key, exe in binaries.items()}, suites=suites)
     for name, (script, *flags) in SUITES.items():
+        if name == "hierarchy" and options.hierarchy_both:
+            name = "hierarchy-both"
+            flags.append("--both")
         path = options.out / name
         row = suites[name] = dict(passed=False)
         print(f"Running {name}", flush=True)

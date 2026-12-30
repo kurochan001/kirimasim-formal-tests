@@ -5,6 +5,7 @@ import json
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 import hierarchy
 import run
@@ -121,3 +122,61 @@ KF_LEGAL 2"""
                             "$timescale 1ns $end\n$enddefinitions $end\n")
             with self.assertRaisesRegex(ValueError, "identity"):
                 run.vcd_rows(path, "branches", 3, "right.ap_sample")
+
+    def test_offline_audit_checks_the_selected_cli_and_the_original_shell_inputs(self):
+        # At depth 2 nothing has fired. All reports and the Tcl inventory are still required.
+        with TemporaryDirectory() as tmp, patch.dict(hierarchy.CASES, {"ok": ()}, clear=True), \
+                patch.object(hierarchy, "DEPTHS", (2,)), patch("hierarchy.subprocess.run") as launch:
+            root = Path(tmp)
+            case = root / "ok-d2"
+            fork = case / "informal"
+            fork.mkdir(parents=True)
+            (case / "native").mkdir()
+            source = run.source_for("branches", ())
+            (case / "design.sv").write_text(source)
+            (fork / "design.sv").write_text(source)
+            groups = {"KF_ASSERT": run.ASSERTS["branches"], "KF_COVER": run.COVERS["branches"],
+                      "KF_ASSUME": ("as_initial_reset",)}
+            groups["KF_ALL"] = sum((tuple(keys) for keys in groups.values()), ())
+            inventory = "".join(tag + " " + " ".join("branches." + key for key in keys) + "\n"
+                                for tag, keys in groups.items())
+            (fork / "stdout.log").write_text(inventory + "KF_LEGAL 1\n")
+            props = [dict(name="branches." + key, kind="assert", engine="informal-bmc",
+                          depth=1, status="bounded_proven") for key in groups["KF_ASSERT"]]
+            props.extend(dict(name="branches." + key, kind="cover", status="undetermined")
+                         for key in groups["KF_COVER"])
+            raw = dict(schema="informal.shell/1", top="branches", properties=props,
+                       summary=dict(total=6, bounded_proven=3, undetermined=3))
+            (fork / "raw.json").write_text(json.dumps(raw))
+            for backend in run.BACKENDS:
+                miss = "NOT_REACHED" if backend == "native" else "INCONCLUSIVE"
+                common = [dict(id=p["name"].removeprefix("branches."), kind=p["kind"],
+                               status="BOUNDED_SAFE" if p["kind"] == "assert" else miss) for p in props]
+                report = dict(schema="kirimasim-formal/1", backend=backend, top="branches", depth=2,
+                              status="INCONCLUSIVE", assumptions=["as_initial_reset"], properties=common)
+                if backend == "informal":
+                    report["assumption_depth_raw"] = 1
+                (case / backend / "report.json").write_text(json.dumps(report))
+            counts = dict(witnesses=0, replay_pairs=0)
+            cli = dict(cli_exit_code=4, status="INCONCLUSIVE", hits={}, **counts)
+            result = dict(case="ok", depth=2, native=cli, informal=cli)
+            summary = dict(scope=hierarchy.BOTH_SCOPE, probes=1, errors=0, native=counts, informal=counts,
+                           results=[result])
+            (root / "summary.json").write_text(json.dumps(summary))
+            self.assertEqual(hierarchy.audit(root, both=True), dict(bounded=2, **counts))
+            with self.assertRaises(ValueError):
+                hierarchy.audit(root)
+            (fork / "report.json").unlink()
+            with self.assertRaisesRegex(ValueError, "report.json"):
+                hierarchy.audit(root, both=True)
+            result.pop("informal")
+            result["shell"] = dict(cli_exit_code=3, hits={}, **counts)
+            summary["scope"] = hierarchy.SCOPE
+            summary["shell"] = summary.pop("informal")
+            (root / "summary.json").write_text(json.dumps(summary))
+            (case / "informal.log").write_text(hierarchy.REJECTION[1] + "\n")
+            self.assertEqual(hierarchy.audit(root), dict(bounded=1, shell_probes=1, **counts))
+            (fork / "design.sv").write_text(source + "// other source\n")
+            with self.assertRaisesRegex(ValueError, "wrong shell RTL"):
+                hierarchy.audit(root)
+            launch.assert_not_called()

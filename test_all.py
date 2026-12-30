@@ -84,6 +84,20 @@ class Aggregate(unittest.TestCase):
                 self.assertTrue(run.matrix(name))
         self.assertNotIn("vectors", regression.SUITES)
 
+    def test_hierarchy_both_is_explicit_and_only_changes_the_hierarchy_suite(self):
+        with patch("sys.argv", self.args + ["--hierarchy-both"]), \
+                patch("regression.os.access", return_value=True), patch("pathlib.Path.is_file", return_value=True), \
+                patch("regression.subprocess.run", return_value=subprocess.CompletedProcess([], 0)) as launch, \
+                patch("hierarchy.audit", return_value={"bounded": 24}) as audit, \
+                patch.dict(regression.SUITES, {"hierarchy": ("hierarchy.py",)}, clear=True), \
+                patch("sweep.digest", return_value="test"), contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(regression.main(), 0)
+        out = self.path / "all"
+        self.assertEqual(launch.call_args.args[0][2], "--both")
+        audit.assert_called_once_with(out / "hierarchy-both", both=True)
+        self.assertNotIn("rejects hierarchical labels", (out / "summary.md").read_text())
+        self.assertEqual(regression.SUITES["hierarchy"], ("hierarchy.py",))
+
     def test_hierarchy_requires_native_verdicts_and_shell_evidence(self):
         rows = []
         for case, flags in hierarchy.CASES.items():
@@ -111,6 +125,31 @@ class Aggregate(unittest.TestCase):
                        dict(native=dict(totals, witnesses=0))):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 regression.verify_hierarchy(data | change)
+
+    def test_hierarchy_both_requires_two_verdicts_per_case_without_counting_the_shell_twice(self):
+        rows = []
+        for case, flags in hierarchy.CASES.items():
+            for depth in hierarchy.DEPTHS:
+                status, hits = run.reference(hierarchy.TOP, flags, depth)
+                cli = dict(cli_exit_code=run.RC[status], status=status, hits=hits, witnesses=len(hits),
+                           replay_pairs=sum(k in run.ASSERTS[hierarchy.TOP] for k in hits))
+                rows.append(dict(case=case, depth=depth, informal=cli, native=cli))
+        totals = dict(witnesses=32, replay_pairs=8)
+        data = dict(scope=hierarchy.BOTH_SCOPE, probes=12, errors=0, informal=totals, native=totals, results=rows)
+        self.assertEqual(hierarchy.verify_summary(data, both=True),
+                         dict(bounded=24, witnesses=64, replay_pairs=16))
+        with self.assertRaises(ValueError):
+            hierarchy.verify_summary(data)
+        for change in (dict(shell=totals), dict(probes=12.0), dict(errors=False),
+                       dict(results=rows[:-1] + [rows[0]]), dict(informal=dict(totals, replay_pairs=0))):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                hierarchy.verify_summary(data | change, both=True)
+        for field, value in (("cli_exit_code", 3), ("cli_exit_code", True), ("status", "BOUNDED_SAFE"),
+                             ("hits", {"ap_sample": 2}), ("replay_pairs", 1)):
+            bad = json.loads(json.dumps(data))
+            bad["results"][-1]["informal"][field] = value
+            with self.subTest(field=field, value=value), self.assertRaises(ValueError):
+                hierarchy.verify_summary(bad, both=True)
 
     def test_simulator_required_for_all(self):
         with patch("sys.argv", self.args[:-2]), contextlib.redirect_stderr(io.StringIO()), \
