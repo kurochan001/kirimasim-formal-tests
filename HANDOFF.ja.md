@@ -67,7 +67,7 @@ PY
 | [演算子](docs/operators.ja.md) | `./check.sh --operators` | 期待値は[評価器](expressions.py)で計算し、ツールの出力に合わせて直さない。変数を除数に使う式だけが拒否対象。生成範囲を決める `EXTENDED_OPS` は固定する。乱数の式を変えると[単体試験](test_expressions.py)のハッシュも変わる |
 | [assert の書き方](docs/properties.ja.md) | `./check.sh --properties` | 期待値は [property_model.py](property_model.py) で計算する。フォークだけは、最後まで待って判定する svlang の設計と、その間の `disable iff` で違反が消える[不具合](https://github.com/mayurkubavat/svlang/issues/1)を `run.view` で扱う。書き方を追加したら `python3 properties.py` で波形を選び直す |
 | [状態機械の生成](docs/machines.ja.md) | `python3 sweep.py --stop 8 --out runs/machines` | 3つの実行ファイルが必要。16か所を1つずつ反転するときは生成と集計の両方に `--all-flips` を付ける。長い検査は `--start` と `--stop` で分割する。完走前の集計は部分結果 |
-| [階層ラベル](docs/hierarchy.ja.md) | `python3 hierarchy.py --out runs/hierarchy-01` | 独自版には判定と証拠を要求する。フォークの CLI はこのラベルを拒否するので、シェルの証拠は別に検算する。同名のアサーションを末尾の名前だけで比較しない |
+| [階層ラベル](docs/hierarchy.ja.md) | `python3 hierarchy.py --out runs/hierarchy-01` | 固定版では独自版の判定とシェルの証拠を検算する。フォーク `38d1670` では `--both` を付ける。同じモードの `--audit DIR` で保存済みのインスタンス名、判定、再生を確認する |
 | [時間予算](docs/budget.ja.md) | `./check.sh --budget` | 0.3 案の範囲なので 0.2 の判定とは別に数える。未決着の件数は計算機の速さで変わるため比べず、報告の内容を1件ずつ検査する。経過時間を測る `hard-*` は、ほかの実行が終わってから始める。保存結果は `python3 budget.py --audit DIR` で再検査する |
 
 ### 不変条件と見落としの検査

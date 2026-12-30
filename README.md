@@ -111,7 +111,7 @@ The standard regression runs the seven suites from `--extended` through `--prefi
 | [Operators](docs/operators.md) · `--operators` | Operators, bit widths and signedness, in single expressions and random combinations on every input value. 274 verdicts, 22 native rejections of variable divisors, 1,197 witnesses and 137 replay pairs. |
 | [Assertion forms](docs/properties.md) · `--properties` | 49 forms, including `\|->`, `##N` and `disable iff`, on waveforms with known outcomes. 392 verdicts, 2,152 witnesses and 196 replay pairs. It also tracks the known conditions under which the fork misses violations. |
 | [State machines](docs/machines.md) | Compare a two-bit register with two single-bit registers, shortest distances and single-bit faults. CI uses eight tables. |
-| [Hierarchical labels](docs/hierarchy.md) | The native checker and the upstream shell distinguish identical labels in child instances. The fork's CLI lacks hierarchical label support. |
+| [Hierarchical labels](docs/hierarchy.md) | The native checker and the upstream shell distinguish identical labels in child instances. The pinned fork rejects these labels. Use `--both` with fork `38d1670` for two CLI verdicts per case. |
 | [Time budgets](docs/budget.md) · `--budget` | After a timeout, the native checker keeps its evidence and never reports unchecked samples as safe. 876 checks, counted apart from the shared bounded verdicts. |
 
 With simultaneous requests when full, the vector FIFO replaces one item. The FIFO data test accepts only the read. See the [diagram of both FIFOs](docs/fifo.md#acceptance-and-retention).

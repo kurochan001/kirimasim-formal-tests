@@ -26,6 +26,12 @@ These measurements are from December 16, 2026, except for parts of the [standard
 
 This table leaves out the upstream shell hierarchy probes and the 876 [time budget](budget.md) checks.
 
+### December 30, hierarchical labels on the newer fork
+
+On macOS arm64 we ran [both hierarchy CLIs](hierarchy.md) with fork `38d1670` and a local source build of its svlang revision `6c25f24`. The native checker and simulator binaries matched the macOS run above. All 181 unit tests and [13 suites](results-hierarchy-both-2026-12-30.json) passed. We also audited saved results for the ten JUnit suites, hierarchical labels and time budgets.
+
+The run had 1,572 bounded checks, 22 rejections, 7,045 witnesses and 715 replay pairs. The fork CLI supplied shared verdicts for all 12 cases previously counted as separate shell probes. These cases account for 32 witnesses and eight replay pairs. The other 12 suite totals stayed the same, including the known differences in [assertion forms](properties.md). Standard CI still uses the pinned fork.
+
 ### December 30, native coverage
 
 [Ubuntu 24.04 CI at 94406ee](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52627431972) matched the macOS counts. [CI at 6167455](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52629131046) passed all 166 unit tests, 13 suites, 10 offline JUnit suite audits and the separate [formal plan](formal-plan.md), including the guard proof audit. The plan adds no runs to the bounded totals.

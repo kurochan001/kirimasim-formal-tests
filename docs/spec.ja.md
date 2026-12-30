@@ -12,7 +12,7 @@
 
 | 項目 | 確認できたこと | 残っている範囲 |
 |---|---|---|
-| P1・P2 | [初期42実行](validation.ja.md)、[1段・3段の FIFO](fifo.ja.md)、[両方式の多ビット](vectors.ja.md)、[独自版の階層ラベル](hierarchy.ja.md) | フォークの CLI の階層ラベル |
+| P1・P2 | [初期42実行](validation.ja.md)、[1段・3段の FIFO](fifo.ja.md)、[両方式の多ビット](vectors.ja.md)、[両方式の階層ラベル（フォーク 38d1670）](hierarchy.ja.md) | 通常回帰で使うフォークを階層ラベル対応版に更新する |
 | P3 | [初期値を含むリセット試験](reset.ja.md)、[バス](bus.ja.md)、[読み出しバースト](burst.ja.md)、両版の再生波形 | 任意の内部状態や配列の復元、教材全体の比較 |
 | P4・P5 | 上流シェルでの [k 帰納法](induction.ja.md)、[IC3](ic3.ja.md)、[前提の到達性](vacuity.ja.md) と外部検査 | 両 CLI の共通判定への非有界証明の採用。独自版の [k 帰納法](induction.ja.md#独自版の-k-帰納法と比べる)は試験機能 |
 | P6・P7 | Linux と macOS での通常回帰、別のビルドとの比較、独自版の[時間予算](budget.ja.md) | フォークを含む[時間予算の共通化](spec-0.3.ja.md#実装の状況)、配布物の監査、同一条件での外部ツールとの比較 |
