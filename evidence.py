@@ -53,7 +53,7 @@ def native_rows(top, rows, signals):
     return decoded
 
 
-def _declarations(header, top, scope):
+def _declarations(header, top, scope, signals):
     """Only sample the actual DUT ports, not aliases in the testbench or helpers."""
     symbols, declared, active = {}, set(), []
     clock = None
@@ -88,7 +88,7 @@ def _declarations(header, top, scope):
                 check(clock is None and fields[2] == "1" and fields[5:] == ["$end"],
                       "invalid VCD clock")
                 clock = symbol
-            elif name in (*FIELDS[top], "at_start"):
+            elif name in (*signals, "at_start"):
                 size = width(top, name)
                 # InFormal normalizes packed ranges. The simulator retains
                 # the declared bounds, including ascending indices.
@@ -99,7 +99,7 @@ def _declarations(header, top, scope):
                 check(fields[2] == str(size) and fields[5:] == suffix, f"wrong VCD range for {name}")
                 check(name not in symbols.values(), "duplicate VCD field")
                 symbols[symbol] = name
-    check(not active and set(FIELDS[top]) <= set(symbols.values()), "incomplete VCD")
+    check(not active and set(signals) <= set(symbols.values()), "incomplete VCD")
     check(clock is not None, "missing VCD clock")
     return declared, symbols, clock
 
@@ -133,7 +133,7 @@ def _changes(body, declared, symbols, clock, half_period):
         yield now, updates
 
 
-def _read(path, top, scope, scale, half_period, comment=None):
+def _read(path, top, scope, scale, half_period, comment=None, *, signals):
     header, sep, body = path.read_text().partition("$enddefinitions $end")
     check(sep and "$enddefinitions" not in body, "missing or duplicate VCD header")
     check(re.findall(r"\$timescale\s+1\s*(\w+)\s+\$end", header) == [scale],
@@ -144,15 +144,17 @@ def _read(path, top, scope, scale, half_period, comment=None):
         for line in header.splitlines():
             if line.startswith("$comment informal trace of "):
                 check(line == comment, "wrong VCD property or length")
-    return _changes(body, *_declarations(header, top, scope), half_period)
+    return _changes(body, *_declarations(header, top, scope, signals), half_period)
 
 
-def vcd_rows(path, top, length, goal=None):
+def vcd_rows(path, top, length, goal=None, *, signals=None):
     """InFormal emits exact-width words on rising edges and an empty end marker."""
     comment = f"$comment informal trace of {top}.{goal}: {length} cycles $end" if goal else None
+    if signals is None:
+        signals = FIELDS[top]
     rows, values = [], {}
     now = None
-    for now, changes in _read(path, top, [top], "ns", 5, comment):
+    for now, changes in _read(path, top, [top], "ns", 5, comment, signals=signals):
         if now == length * 10:
             check(not changes, "off-sample VCD update")
             continue
@@ -164,7 +166,7 @@ def vcd_rows(path, top, length, goal=None):
             check(vector == (size > 1), f"wrong encoding for {name}")
             values[name] = binary_word(bits, size, name)
         if rising:
-            check(set(FIELDS[top]) <= values.keys(), "incomplete initial VCD values")
+            check(set(signals) <= values.keys(), "incomplete initial VCD values")
             rows.append(values.copy())
     check(now == 10 * length and len(rows) == length, "wrong VCD duration")
     return rows
@@ -178,7 +180,7 @@ def check_sim_wave(path, top, flags, frames, *, mutant):
     values = {}
     last = len(frames) * 10000
     now = None
-    for now, changes in _read(path, top, ["tb", "dut"], "ps", 5000):
+    for now, changes in _read(path, top, ["tb", "dut"], "ps", 5000, signals=FIELDS[top]):
         check(now <= last, "extra simulation samples")
         if now == last:
             # $finish shares this slot with tb.clk = 0. The DUT clock may not

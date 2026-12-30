@@ -74,7 +74,7 @@ class Aggregate(unittest.TestCase):
         self.assertFalse(report["passed"])
         self.assertEqual(report["suites"]["fifo"]["error"], "exit 2")
         self.assertEqual(report["suites"]["vectors-both"]["error"], "wrong totals")
-        self.assertTrue(report["suites"]["hierarchy"]["passed"])
+        self.assertTrue(report["suites"]["hierarchy-both"]["passed"])
 
     def test_suite_names_match_the_audit(self):
         """CI passes each directory name with a JUnit report to audit_results.py."""
@@ -84,19 +84,24 @@ class Aggregate(unittest.TestCase):
                 self.assertTrue(run.matrix(name))
         self.assertNotIn("vectors", regression.SUITES)
 
-    def test_hierarchy_both_is_explicit_and_only_changes_the_hierarchy_suite(self):
-        with patch("sys.argv", self.args + ["--hierarchy-both"]), \
-                patch("regression.os.access", return_value=True), patch("pathlib.Path.is_file", return_value=True), \
-                patch("regression.subprocess.run", return_value=subprocess.CompletedProcess([], 0)) as launch, \
-                patch("hierarchy.audit", return_value={"bounded": 24}) as audit, \
-                patch.dict(regression.SUITES, {"hierarchy": ("hierarchy.py",)}, clear=True), \
-                patch("sweep.digest", return_value="test"), contextlib.redirect_stdout(io.StringIO()):
-            self.assertEqual(regression.main(), 0)
-        out = self.path / "all"
-        self.assertEqual(launch.call_args.args[0][2], "--both")
-        audit.assert_called_once_with(out / "hierarchy-both", both=True)
-        self.assertNotIn("rejects hierarchical labels", (out / "summary.md").read_text())
-        self.assertEqual(regression.SUITES["hierarchy"], ("hierarchy.py",))
+    def test_default_and_explicit_hierarchy_modes_use_matching_audits(self):
+        suite = regression.SUITES["hierarchy-both"]
+        for index, option in enumerate(([], ["--hierarchy-both"], ["--hierarchy-shell"])):
+            both = option != ["--hierarchy-shell"]
+            name = "hierarchy-both" if both else "hierarchy"
+            out = self.path / str(index)
+            args = [*self.args, *option]
+            args[2] = str(out)
+            with self.subTest(option=option), patch("sys.argv", args), \
+                    patch("regression.os.access", return_value=True), patch("pathlib.Path.is_file", return_value=True), \
+                    patch("regression.subprocess.run", return_value=subprocess.CompletedProcess([], 0)) as launch, \
+                    patch("hierarchy.audit", return_value={"bounded": 24 if both else 12}) as audit, \
+                    patch.dict(regression.SUITES, {"hierarchy-both": suite}, clear=True), \
+                    patch("sweep.digest", return_value="test"), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(regression.main(), 0)
+                self.assertEqual("--both" in launch.call_args.args[0], both)
+                audit.assert_called_once_with(out / name, both=both)
+                self.assertEqual("rejects hierarchical labels" in (out / "summary.md").read_text(), not both)
 
     def test_hierarchy_requires_native_verdicts_and_shell_evidence(self):
         rows = []

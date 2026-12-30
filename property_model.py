@@ -277,7 +277,7 @@ def span(x):
 
 
 def late_outcomes(x, wave, cancel=None):
-    """What the pinned fork reports. svlang 266a4ed judges an attempt only after its full span.
+    """What the pinned fork reports. svlang 6c25f24 judges an attempt only after its full span.
 
     A failure or match that is already certain is reported late, and a disable
     condition that comes true in the meantime hides it.

@@ -28,7 +28,7 @@ SUITES = {
     "operators": ("run.py", "--operators"),
     "properties": ("run.py", "--properties"),
     "machines": ("sweep.py", "--stop", "8"),
-    "hierarchy": ("hierarchy.py",),
+    "hierarchy-both": ("hierarchy.py", "--both"),
     "budget": ("budget.py",),
 }
 
@@ -108,7 +108,7 @@ def markdown(suites):
     note = ("Both CLIs report instance-qualified verdicts. Each witness is counted once."
             if "hierarchy-both" in suites else
             "Hierarchy results combine native verdicts with separate upstream shell evidence. "
-            "The pinned InFormal CLI rejects hierarchical labels.")
+            "The legacy InFormal CLI rejects hierarchical labels.")
     lines.extend(["", note, "",
                   "Draft 0.3 counts reports with search limits and reasons, outside the shared 0.2 verdicts."])
     return "\n".join(lines) + "\n"
@@ -118,8 +118,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for key in ("out", "informal", "native", "sim"):
         parser.add_argument("--" + key, type=Path, required=True)
-    parser.add_argument("--hierarchy-both", action="store_true",
-                        help="require hierarchical verdicts from the newer InFormal CLI and the native CLI")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--hierarchy-both", dest="legacy_shell", action="store_false",
+                      help="require both CLIs to report hierarchical verdicts (default)")
+    mode.add_argument("--hierarchy-shell", dest="legacy_shell", action="store_true",
+                      help="check the legacy fork 97fcdeb rejection and separate shell evidence")
+    parser.set_defaults(legacy_shell=False)
     options = parser.parse_args()
     binaries = dict(informal=options.informal, native=options.native, sim=options.sim)
     args = [arg for key, exe in binaries.items() for arg in ("--" + key, str(exe))]
@@ -133,9 +137,8 @@ def main():
     suites = {}
     summary = dict(sha256={key: sweep.digest(exe) for key, exe in binaries.items()}, suites=suites)
     for name, (script, *flags) in SUITES.items():
-        if name == "hierarchy" and options.hierarchy_both:
-            name = "hierarchy-both"
-            flags.append("--both")
+        if name == "hierarchy-both" and options.legacy_shell:
+            name, flags = "hierarchy", []
         path = options.out / name
         row = suites[name] = dict(passed=False)
         print(f"Running {name}", flush=True)

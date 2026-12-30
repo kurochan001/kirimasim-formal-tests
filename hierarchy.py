@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
-"""Verify hierarchical labels against the pinned shell or two explicit CLI verdicts."""
+"""Verify hierarchical labels against two CLI verdicts (--both) or the legacy shell."""
 import argparse
 import json
 import os
@@ -18,7 +18,7 @@ CASES = {"ok": (), "left": ("LEFT_BAD",), "right": ("RIGHT_BAD",),
 DEPTHS = (2, 3, 5)
 SCOPE = "native kirimasim-formal/1 and informal.shell/1"
 BOTH_SCOPE = "informal and native kirimasim-formal/1"
-# The pinned fork's CLI has no verdict for these labels. Its shell evidence is checked separately.
+# The legacy fork's CLI has no verdict for these labels. Its shell evidence is checked separately.
 REJECTION = (3, "error: expected simple explicit label: branches.left.ap_sample")
 
 
@@ -79,7 +79,7 @@ def check_shell(path, flags, depth, hits, *, both):
 
 
 def shell_traces(path, flags, hits):
-    """The pinned CLI rejected the labels after the shell wrote the named VCDs."""
+    """The legacy CLI rejected the labels after the shell wrote the named VCDs."""
     for key, sample in hits.items():
         kind = "assert" if key in ASSERTS[TOP] else "cover"
         prop = dict(id=key, kind=kind, sample=sample, vcd=f"work/{TOP}.{key}.vcd")

@@ -1,12 +1,12 @@
 {
-  "kirimasim-formal": "97fcdeb53dc7933edd69deaecd348a6d5db38ddb",
+  "kirimasim-formal": "38d1670b5aa557b4c9f68290efcdef2e4614a5ba",
   "kirimasim-formal-native": "ea9a90ea11b7446ada427099ba522d399289fb69",
   "kirimasim": "632a8c0b9fe960bc36048a108d19cf69697161c0",
   "kirimasim-regress": "33024fa04ebf0701766971a996782804075c6a15",
   "kirimasim_slang": "03ba71723e28c2addb445f2fe2e202a8455275a1",
   "slang": "1340a98f4ff8bf99fbde96724772d7c2caace103",
   "z3": "5.3.3",
-  "upstream_informal": "8517a5b2880bf1d5f7178f718ac1c09f40b1144a",
-  "svlang": "266a4ed837d45779e364d285ccdd2986699cee87",
+  "upstream_informal": "51f310a164b7a4a5787a46a68b608d1b20ee0ee3",
+  "svlang": "6c25f244abad07c8b39b214c51b49d47beedcb2d",
   "cadical": "c60730422e758ef1cebe7aeddf2dda31c996bf04"
 }
