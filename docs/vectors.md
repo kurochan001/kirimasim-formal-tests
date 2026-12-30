@@ -52,7 +52,7 @@ Every design requires synchronous reset at sample 0 and allows later resets. Sma
 
 ## Results from both checkers
 
-[Linux CI on December 30, 2026](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52651800322) matched all 200 checks at depths 2–6 with native `ea9a90e`. The verdict counts agree with the [December 23 measurements](history.md).
+[Linux CI on December 30, 2026](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52661721217) matched all 200 checks at depths 2–6 with native `ea9a90e`. The verdict counts agree with the [December 23 measurements](history.md).
 
 | Checker | Bounded checks | BOUNDED_SAFE | FAILED | INCONCLUSIVE | Witnesses | Replay pairs |
 |---|---:|---:|---:|---:|---:|---:|

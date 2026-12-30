@@ -52,7 +52,7 @@ python3 run.py --vectors-both --plan
 
 ## 両方式での確認記録
 
-[2026年12月30日の Linux CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52651800322) では、深さ2〜6で両方式の200件が期待と一致しました。独自版は `ea9a90e` です。[12月23日の測定](history.ja.md)と判定の内訳は同じです。
+[2026年12月30日の Linux CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52661721217) では、深さ2〜6で両方式の200件が期待と一致しました。独自版は `ea9a90e` です。[12月23日の測定](history.ja.md)と判定の内訳は同じです。
 
 | 方式 | 有界検査 | BOUNDED_SAFE | FAILED | INCONCLUSIVE | 証拠 | 再生 |
 |---|---:|---:|---:|---:|---:|---:|

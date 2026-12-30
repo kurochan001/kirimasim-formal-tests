@@ -36,7 +36,9 @@ python3 induction.py --out runs/induction-01
 python3 induction.py --engine informal-ic3 --out runs/ic3-01
 ```
 
-Standard CI omits these external checkers. The experiment verifies the SHA-256 of the [pinned checking script](https://github.com/kurochan001/kirimasim-formal/blob/97fcdeb53dc7933edd69deaecd348a6d5db38ddb/scripts/certificate_check.py). This repository does not include the additional sources or executables.
+Local experiments and CI source setup verify the SHA-256 of the [pinned checking script](https://github.com/kurochan001/kirimasim-formal/blob/38d1670b5aa557b4c9f68290efcdef2e4614a5ba/scripts/certificate_check.py). This repository does not include the additional sources or executables.
+
+On December 30 we checked both commands on macOS arm64 with the script from fork `38d1670`. Each run passed four bounded checks, three replay pairs and external validation of a proof and two traces. Only local experiments invoke the external checkers.
 
 | Tested tool, revision and license | Role |
 |---|---|

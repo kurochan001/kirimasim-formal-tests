@@ -38,20 +38,20 @@ CI results count only for the pinned revisions. This table compares them with ea
 
 | Repository | Pinned | `main` | Main difference |
 |---|---|---|---|
-| kirimasim-formal | [97fcdeb](https://github.com/kurochan001/kirimasim-formal/commit/97fcdeb53dc7933edd69deaecd348a6d5db38ddb) | [38d1670](https://github.com/kurochan001/kirimasim-formal/commit/38d1670b5aa557b4c9f68290efcdef2e4614a5ba) | Preserves hierarchy and indices. Rejects unsupported generate conditions with exit code 2. Uses svlang `6c25f24`. |
+| kirimasim-formal | [38d1670](https://github.com/kurochan001/kirimasim-formal/commit/38d1670b5aa557b4c9f68290efcdef2e4614a5ba) | [38d1670](https://github.com/kurochan001/kirimasim-formal/commit/38d1670b5aa557b4c9f68290efcdef2e4614a5ba) | Same revision. Keeps hierarchy and indices, rejects unsupported generate conditions with exit code 2 and uses svlang `6c25f24`. |
 | kirimasim-formal-native | [ea9a90e](https://github.com/kurochan001/kirimasim-formal-native/commit/ea9a90ea11b7446ada427099ba522d399289fb69) | [c78342e](https://github.com/kurochan001/kirimasim-formal-native/commit/c78342eb58f26f069082fed8aded9207793f8925) | Adds goal selection, checking assumptions as assertions and solver measurements by search pass. |
 | kirimasim | [632a8c0](https://github.com/kurochan001/kirimasim/commit/632a8c0b9fe960bc36048a108d19cf69697161c0) (0.7.5) | [b6266ce](https://github.com/kurochan001/kirimasim/commit/b6266ce0efeab76d9b72bb57dc85636b1f67a782) | Both include the label in concurrent assertion diagnostics. |
 
-The [newer fork comparison](results.md#december-30-hierarchical-labels-on-the-newer-fork) changed only the fork to `38d1670`, retaining the pinned native checker and simulator. [Issue 2](https://github.com/kurochan001/kirimasim-formal-tests/issues/2) tracks the update to standard CI.
+The [comparison](results.md#december-30-hierarchical-labels-on-the-newer-fork) held the native checker and simulator constant across fork revisions. Before building, CI verifies the svlang revision in the fork’s `Cargo.lock` and the SHA-256 of the certificate checking script.
 
 ### Two entry points in the fork
 
 | Executable | Called by | Results |
 |---|---|---|
 | `kirimasim-formal` | [Common runner](../run.py) | Bounded verdicts under [specification 0.2](spec.md), compared with native results |
-| `informal` | [Hierarchy](hierarchy.md), [induction](induction.md), [IC3](ic3.md) and other probes | Direct [upstream shell](https://github.com/mayurkubavat/informal/tree/8517a5b2880bf1d5f7178f718ac1c09f40b1144a) output. Check inventories, `raw.json` and certificates where applicable. |
+| `informal` | [Induction](induction.md), [IC3](ic3.md) and other probes | Direct [upstream shell](https://github.com/mayurkubavat/informal/tree/51f310a164b7a4a5787a46a68b608d1b20ee0ee3) output. Check inventories, `raw.json` and certificates where applicable. |
 
-With the pins, the native CLI and the upstream shell distinguish repeated child labels. With the newer fork, [`hierarchy.py --both`](hierarchy.md) checks verdicts from both CLIs. Upstream unbounded proofs are counted separately from bounded results.
+[`hierarchy.py --both`](hierarchy.md) checks both CLI verdicts and the shell inventory and waves saved by the fork. The [generate rejection](running.md#check-generate-conditions) applies only through the fork CLI. Upstream unbounded proofs are counted separately from bounded results.
 
 ## Other projects in the series
 
@@ -59,7 +59,7 @@ With the pins, the native CLI and the upstream shell distinguish repeated child 
 |---|---|---|
 | [kirimasim-tests](https://github.com/kurochan001/kirimasim-tests) | Checks simulator behavior against SystemVerilog semantics | Here we check formal verdicts and counterexamples and use the simulator to replay them. |
 | [lsi-verification-handbook](https://github.com/kurochan001/lsi-verification-handbook/tree/7293e382044ef74973b57f02519b1575e7a05e9e) | Verification exercises | The [FIFO](fifo.md), [bus](bus.md) and [burst](burst.md) examples adapt selected rules to small designs both checkers can handle. These results cover only those adaptations. |
-| [kirimasim-unr](https://github.com/kurochan001/kirimasim-unr) | Sorts coverage points missed by simulation into reachable, unreachable and undecided, using both checkers | Its [L2 tests](https://github.com/kurochan001/kirimasim-unr/blob/eed9ec6d401610b2d61d50d147a3148f930729ad/tests/README.md#例題-l2) take RTL and expectations from this suite. In return, optional proof experiments here use its [build instructions](https://github.com/kurochan001/kirimasim-unr/blob/e371ef27611cb7da0e1b5b29e99c6d020c7ecc3f/tools/build-proof-tools.sh). `CERT_CHECK` points to the fork's [certificate script](https://github.com/kurochan001/kirimasim-formal/blob/97fcdeb53dc7933edd69deaecd348a6d5db38ddb/scripts/certificate_check.py). |
+| [kirimasim-unr](https://github.com/kurochan001/kirimasim-unr) | Sorts coverage points missed by simulation into reachable, unreachable and undecided, using both checkers | Its [L2 tests](https://github.com/kurochan001/kirimasim-unr/blob/eed9ec6d401610b2d61d50d147a3148f930729ad/tests/README.md#例題-l2) take RTL and expectations from this suite. In return, optional proof experiments here use its [build instructions](https://github.com/kurochan001/kirimasim-unr/blob/e371ef27611cb7da0e1b5b29e99c6d020c7ecc3f/tools/build-proof-tools.sh). `CERT_CHECK` points to the fork's [certificate script](https://github.com/kurochan001/kirimasim-formal/blob/38d1670b5aa557b4c9f68290efcdef2e4614a5ba/scripts/certificate_check.py). |
 | [kirimasim-regress](https://github.com/kurochan001/kirimasim-regress) | Runs test plans and aggregates results | It can judge formal checks recorded by a runner, and UNR emits `formal.json` for it. This [plan](formal-plan.md) runs both bounded checks and an independent proof. |
 | [kirima-meta](https://github.com/kurochan001/kirima-meta/blob/main/manifest.toml) | Tracks repositories and revisions across the series | Since [December 24, 2026](https://github.com/kurochan001/kirima-meta/pull/9) the manifest includes the fork, the native checker and this suite, which is registered as depending on both checkers and kirimasim. [versions.json](../versions.json) still decides the revisions used by CI. |
 

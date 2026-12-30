@@ -38,20 +38,20 @@ CI が合格の根拠にするのは固定版だけです。次の表は2026年1
 
 | リポジトリ | 固定版 | 確認した `main` | 主な差 |
 |---|---|---|---|
-| kirimasim-formal | [97fcdeb](https://github.com/kurochan001/kirimasim-formal/commit/97fcdeb53dc7933edd69deaecd348a6d5db38ddb) | [38d1670](https://github.com/kurochan001/kirimasim-formal/commit/38d1670b5aa557b4c9f68290efcdef2e4614a5ba) | 階層名と添字を保持。未対応の generate 条件を終了値2で拒否。svlang は `6c25f24` |
+| kirimasim-formal | [38d1670](https://github.com/kurochan001/kirimasim-formal/commit/38d1670b5aa557b4c9f68290efcdef2e4614a5ba) | [38d1670](https://github.com/kurochan001/kirimasim-formal/commit/38d1670b5aa557b4c9f68290efcdef2e4614a5ba) | 同じ版。階層名と添字を保持し、未対応の generate 条件を終了値2で拒否。svlang は `6c25f24` |
 | kirimasim-formal-native | [ea9a90e](https://github.com/kurochan001/kirimasim-formal-native/commit/ea9a90ea11b7446ada427099ba522d399289fb69) | [c78342e](https://github.com/kurochan001/kirimasim-formal-native/commit/c78342eb58f26f069082fed8aded9207793f8925) | 検査対象の選択、仮定の assert 化、探索ごとのソルバー計測を追加 |
 | kirimasim | [632a8c0](https://github.com/kurochan001/kirimasim/commit/632a8c0b9fe960bc36048a108d19cf69697161c0) (0.7.5) | [b6266ce](https://github.com/kurochan001/kirimasim/commit/b6266ce0efeab76d9b72bb57dc85636b1f67a782) | 両方とも同時アサーションの診断にラベルを含む |
 
-[新版フォークでの実測](results.ja.md#12月30日新版フォークの階層ラベル)では、フォークだけを `38d1670` に変更し、独自版とシミュレータには固定版を使いました。[更新計画 #2](https://github.com/kurochan001/kirimasim-formal-tests/issues/2) で通常回帰への反映を追跡しています。
+[固定版での実測](results.ja.md#12月30日新版フォークの階層ラベル)ではフォークの変更前後で独自版とシミュレータをそろえました。CI はフォークの `Cargo.lock` にある svlang のリビジョンと、証明書の検査スクリプトの SHA-256 をビルド前に確認します。
 
 ### 同じフォークにある2つの入口
 
 | 実行ファイル | 呼び出す箇所 | 扱う結果 |
 |---|---|---|
 | `kirimasim-formal` | [共通ランナー](../run.py) | [共通仕様 0.2](spec.ja.md) の有界判定。独自版と比較する |
-| `informal` | [階層ラベル](hierarchy.ja.md)、[帰納法](induction.ja.md)、[IC3](ic3.ja.md) など | [上流 InFormal](https://github.com/mayurkubavat/informal/tree/8517a5b2880bf1d5f7178f718ac1c09f40b1144a) のシェルを直接実行。台帳、`raw.json`、必要に応じて証明書を個別に検査する |
+| `informal` | [帰納法](induction.ja.md)、[IC3](ic3.ja.md) など | [上流 InFormal](https://github.com/mayurkubavat/informal/tree/51f310a164b7a4a5787a46a68b608d1b20ee0ee3) のシェルを直接実行。台帳、`raw.json`、必要に応じて証明書を個別に検査する |
 
-固定版では、子インスタンスの同名ラベルを独自版の CLI とフォークの上流シェルで区別します。新版フォークでは [`hierarchy.py --both`](hierarchy.ja.md) で両 CLI の判定を検査できます。上流シェルの非有界証明は有界判定と別に集計します。
+[`hierarchy.py --both`](hierarchy.ja.md) は両 CLI の判定と、フォークが保存した上流シェルのラベルと波形を照合します。[generate の条件の拒否](running.ja.md#generate-の条件を検査する)はフォークの CLI を通した場合に限ります。上流シェルの非有界証明は有界判定と別に集計します。
 
 ## 教材、証明の検査、シリーズ内での連携
 
@@ -59,7 +59,7 @@ CI が合格の根拠にするのは固定版だけです。次の表は2026年1
 |---|---|---|
 | [kirimasim-tests](https://github.com/kurochan001/kirimasim-tests) | シミュレータが SystemVerilog の仕様どおりに動くかを検査する | こちらの `kirimasim-formal-tests` は検証器の判定と反例を検査し、シミュレータを反例の再生に使う |
 | [lsi-verification-handbook](https://github.com/kurochan001/lsi-verification-handbook/tree/7293e382044ef74973b57f02519b1575e7a05e9e) | 検証教材 | [FIFO](fifo.ja.md)、[独立した読み書き](bus.ja.md)、[バースト](burst.ja.md) の仕様を参考に、両検証器で扱える小規模な回路を作成。教材の全課題の合格は意味しない |
-| [kirimasim-unr](https://github.com/kurochan001/kirimasim-unr) | シミュレーションで未到達の項目を、到達できるもの、到達できないもの、未決に分ける。両検証器を利用する別のツール | UNR の[例題 L2](https://github.com/kurochan001/kirimasim-unr/blob/eed9ec6d401610b2d61d50d147a3148f930729ad/tests/README.md#例題-l2)は、このリポジトリの RTL と参照モデルを期待値に使う。こちらは任意の証明検査で [ビルド手順](https://github.com/kurochan001/kirimasim-unr/blob/e371ef27611cb7da0e1b5b29e99c6d020c7ecc3f/tools/build-proof-tools.sh) を利用。`CERT_CHECK` はフォーク側の [検査スクリプト](https://github.com/kurochan001/kirimasim-formal/blob/97fcdeb53dc7933edd69deaecd348a6d5db38ddb/scripts/certificate_check.py) を指す |
+| [kirimasim-unr](https://github.com/kurochan001/kirimasim-unr) | シミュレーションで未到達の項目を、到達できるもの、到達できないもの、未決に分ける。両検証器を利用する別のツール | UNR の[例題 L2](https://github.com/kurochan001/kirimasim-unr/blob/eed9ec6d401610b2d61d50d147a3148f930729ad/tests/README.md#例題-l2)は、このリポジトリの RTL と参照モデルを期待値に使う。こちらは任意の証明検査で [ビルド手順](https://github.com/kurochan001/kirimasim-unr/blob/e371ef27611cb7da0e1b5b29e99c6d020c7ecc3f/tools/build-proof-tools.sh) を利用。`CERT_CHECK` はフォーク側の [検査スクリプト](https://github.com/kurochan001/kirimasim-formal/blob/38d1670b5aa557b4c9f68290efcdef2e4614a5ba/scripts/certificate_check.py) を指す |
 | [kirimasim-regress](https://github.com/kurochan001/kirimasim-regress) | 検証計画に従って試験を実行し、結果を集約する | ランナーが記録したフォーマル検査を判定する機能があり、UNR は回帰向けの `formal.json` を出力する。このリポジトリの[検証計画](formal-plan.ja.md)で有界検査と独立に検算した証明を集計する |
 | [kirima-meta](https://github.com/kurochan001/kirima-meta/blob/main/manifest.toml) | シリーズのリポジトリと版を管理する | フォーク・独自版・この共通試験の3つを、[2026年12月24日](https://github.com/kurochan001/kirima-meta/pull/9)から管理表に収録。共通試験は、両検証器と kirimasim に依存するリポジトリとして登録されている。CI が使う版は引き続き [versions.json](../versions.json) で決める |
 

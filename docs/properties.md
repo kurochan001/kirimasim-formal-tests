@@ -48,7 +48,7 @@ The fork waits for the last sample of the longest possible attempt before it dec
 
 All three come from svlang, which converts SystemVerilog for the fork. Its source describes late reporting as intended. But once an outcome is certain, a later `disable iff` should not change it. The example above shows this bug, and no greater depth reveals the violation.
 
-As of December 23, 2026, it occurs in the pinned v0.9.0 (266a4ed), the latest release v0.10.5 and `main` at 89678ea.
+We reproduced this with pinned svlang `6c25f24` on December 30, 2026. On December 23 we also confirmed it with v0.9.0 (266a4ed), v0.10.5 and `main` at 89678ea.
 
 ### How to avoid it
 
@@ -125,6 +125,6 @@ On December 23, 2026, we planted each of these faults in a copy of the pinned na
 
 ## What was checked
 
-[Linux CI on December 30, 2026](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52651800322) with native `ea9a90e` matched 392 bounded verdicts, 2,152 witnesses and 196 replay pairs. The original run tracks known differences across 42 designs. The fixed-length probes are checked separately. See [earlier builds](history.md) for the December 23 results.
+[Linux CI on December 30, 2026](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52661721217) with native `ea9a90e` matched 392 bounded verdicts, 2,152 witnesses and 196 replay pairs. The original run tracks known differences across 42 designs. The fixed-length probes are checked separately. See [earlier builds](history.md) for the December 23 results.
 
 The `disable iff` condition is assumed to change at most once between clock edges. The suite leaves out `$past` or `$rose` before the first sample, sequences in `assume`, multiple clocks, `strong` and local variables. The fork cannot decide nested implications such as `a |-> b |=> c` and exits with 3.

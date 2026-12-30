@@ -12,7 +12,8 @@
 | 帰納法と kirimasim-regress 連携を試す | [証明の独立検査と検証計画](formal-plan.ja.md) |
 | 検査の用語や結果を調べる | [用語集](glossary.ja.md) ・ [FAQ](faq.ja.md) |
 | ツールをそろえて実測する | [関連リポジトリと入出力](related-repositories.ja.md) ・ [実行手順](../README.ja.md#ビルド済みの検証器を使う) |
-| 現行の固定版と新版フォークの結果を比べる | [検証結果と再現手順](results.ja.md) ・ [階層ラベルの両 CLI 検査](hierarchy.ja.md#両方の-cli-で判定する) |
+| 固定版の集計と階層ラベルの判定を調べる | [検証結果と再現手順](results.ja.md) ・ [階層ラベルの両 CLI 検査](hierarchy.ja.md#両方の-cli-で判定する) |
+| generate の分岐の見落としを再検査する | [拒否と対照例の検査](running.ja.md#generate-の条件を検査する) |
 | 旧版の結果や大規模検査を調べる | [過去の検証記録と旧版の再検査](history.ja.md) ・ [初期の記録](validation.ja.md) |
 | 検証器の出力を実装する | [共通仕様 0.2](spec.ja.md) ・ [次の仕様 0.3 案](spec-0.3.ja.md) |
 | 試験を追加する | [開発引き継ぎ](../HANDOFF.ja.md) ・ [2026年12月14日の調査ノート](notes/claude-code-handoff-2026-12-14.ja.md) |
@@ -48,7 +49,7 @@
 | [符号、添字、部分更新、桁上がりの誤り](vectors.ja.md#符号範囲部分更新幅の境界) | 多ビット |
 | [隣の値の符号で変わるシフトの結果](operators.ja.md#隣の値の符号で結果が変わる) | 演算子 |
 | [確定した違反が遅い判定で消える例](properties.ja.md#フォークが見落とす違反) | assert の書き方 |
-| [同名ラベルの各ツールでの表し方](hierarchy.ja.md#固定版の境界) | 階層ラベル |
+| [旧版の CLI が同名ラベルを拒否した経路](hierarchy.ja.md#過去の結果) | 階層ラベル |
 | [到達時点が同じでも誤っている遷移](machines.ja.md#到達時点が一致しても遷移が誤っている例) | 状態機械 |
 | [時間切れの後に残る証拠と未確認の範囲](budget.ja.md#答えは分かるのに探索が終わらない回路) | 時間予算 |
 | [到達不能な状態からの失敗と実反例](induction.ja.md#1段と2段で何が変わるか) | 帰納法 |

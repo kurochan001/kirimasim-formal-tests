@@ -6,9 +6,9 @@ Updated December 30, 2026. The initial implementation was `f44b73d`. This reposi
 
 [Repositories and setup](docs/related-repositories.md) · [Glossary](docs/glossary.md) · [FAQ and troubleshooting](docs/faq.md) · [Implementation status](docs/spec.md#implementation-status)
 
-**Standard regression.** The [pins](versions.json) are fork `97fcdeb`, native `ea9a90e` and kirimasim 0.7.5. Build the two slang revisions separately. See [issue 2](https://github.com/kurochan001/kirimasim-formal-tests/issues/2) for the incorrect generate verdict and the fork update, and [earlier runs](docs/history.md) for archive options.
+**Standard regression.** The [pins](versions.json) are fork `38d1670`, svlang `6c25f24`, native `ea9a90e` and kirimasim 0.7.5. Build the two slang revisions separately. `./check.sh --all` saves both CLI verdicts in `hierarchy-both`. Use the matching mode for [legacy archives](docs/history.md).
 
-**Current results.** The [measurements](docs/results.md) separate the 1,560 bounded checks on pinned builds from 1,572 with fork `38d1670`. The [run guide](docs/running.md) covers suite commands and saved evidence.
+**Current results.** [Linux CI at `b440d75`](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52661721217) and macOS arm64 passed 187 unit tests and all 13 standard suites. The [measurements](docs/results.md) cover 1,572 bounded checks, 7,045 witnesses and 715 replay pairs. The [run guide](docs/running.md) covers suite commands and audits.
 
 **Standard run.** Set the three executable paths and run `./check.sh --all runs/ci-local` for the CI suites. [regression.py](regression.py) checks evidence per backend, expected replay counts, JUnit names and generated test ranges. See below to narrow a problem.
 
@@ -49,7 +49,7 @@ The seven initial cases × depths 2, 3 and 5 × two checkers should give 42 runs
 
 For the extended suite, use `./check.sh --extended "$out"` with a fresh path. Expect 120 runs including initial cases, 164 witnesses and 36 replay pairs. `./check.sh --self-test` runs unit tests and `python3 run.py --extended --plan` prints expectations. Neither needs checker executables.
 
-[CI](.github/workflows/regression.yml) runs unit tests on pull requests. Relevant pushes to main and manual runs also build both checkers and the simulator, run thirteen standard suites, audit ten JUnit suites and check the formal plan. [The run at 7c8abd9](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52651800322) passed 181 unit tests, the standard regression and audits, all 30 split probes, all three plan items and both proof audits.
+[CI](.github/workflows/regression.yml) runs unit tests on pull requests. Relevant pushes to main and manual runs also build the pinned tools and check two generate cases, 13 standard suites, 30 fixed-length rewrites and three plan items. CI audits the hierarchy archive, ten JUnit suites, generate results and both proof experiments.
 
 ### Standard regression suites
 
@@ -67,7 +67,8 @@ For the extended suite, use `./check.sh --extended "$out"` with a fresh path. Ex
 | [Operators](docs/operators.md) | `./check.sh --operators` | [The evaluator](expressions.py) computes the expectations. Do not adjust it to match a tool. Only variable divisors require rejection. Keep `EXTENDED_OPS` fixed for reproducibility. Changing the random expressions also changes the hash in the [unit test](test_expressions.py). |
 | [Assertion forms](docs/properties.md) | `./check.sh --properties` | [property_model.py](property_model.py) computes the expectations. For the fork, `run.view` covers svlang's design of deciding only at the end of an attempt and the [bug](https://github.com/mayurkubavat/svlang/issues/1) that lets `disable iff` hide a failure in the meantime. After adding a form, choose waveforms again with `python3 properties.py`. |
 | [Generated machines](docs/machines.md) | `python3 sweep.py --stop 8 --out runs/machines` | Requires all three binaries. To flip each of 16 bits separately, add `--all-flips` to both generation and audit. Split long runs with `--start` and `--stop`. Summaries remain partial until completion. |
-| [Hierarchical labels](docs/hierarchy.md) | `python3 hierarchy.py --out runs/hierarchy-01` | Check native verdicts and shell evidence with the pins. Add `--both` for fork `38d1670`. Use `--audit DIR` in the same mode to recheck saved instance paths, reports and replays. |
+| [Hierarchical labels](docs/hierarchy.md) | `python3 hierarchy.py --both --out runs/hierarchy-01` | Check 24 verdicts from both CLIs and the shell records. Recheck with `--both --audit DIR`. |
+| [Generate conditions](docs/running.md#check-generate-conditions) | `python3 generate_check.py --out runs/generate-01` | Require a rejection for `inside` and a counterexample at sample 1 with explicit comparisons. Recheck with `--audit DIR`. |
 | [Time budgets](docs/budget.md) | `./check.sh --budget` | Belongs to draft 0.3, so count it apart from 0.2 verdicts. The number of open goals depends on the machine. Check each report instead of comparing counts. Start the timed `hard-*` runs after the others finish. Recheck saved runs with `python3 budget.py --audit DIR`. |
 
 ### Invariants and lost outcomes

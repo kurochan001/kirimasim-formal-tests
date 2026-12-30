@@ -35,7 +35,7 @@ The standard regression runs the seven suites from `--extended` through `--prefi
 | [Operators](operators.md) · `--operators` | Operators, bit widths and signedness, in single expressions and random combinations on every input value. 274 verdicts, 22 native rejections of variable divisors, 1,197 witnesses and 137 replay pairs. |
 | [Assertion forms](properties.md) · `--properties` | 49 forms, including `\|->`, `##N` and `disable iff`, on waveforms with known outcomes. 392 verdicts, 2,152 witnesses and 196 replay pairs. It also tracks the known conditions under which the fork misses violations. |
 | [State machines](machines.md) · `python3 sweep.py --stop 8 --out runs/machines-01` | Compare a two-bit register with two single-bit registers, shortest distances and single-bit faults. CI checks the first eight tables with 48 bounded checks, 168 witnesses and 24 replay pairs. |
-| [Hierarchical labels](hierarchy.md) · `python3 hierarchy.py --out runs/hierarchy-01` | The native checker and the upstream shell distinguish identical labels in child instances. The pinned fork rejects these labels. The pins give 12 verdicts and 12 shell probes. Use `--both` with fork `38d1670` for 24 CLI verdicts. |
+| [Hierarchical labels](hierarchy.md) · `python3 hierarchy.py --both --out runs/hierarchy-01` | Distinguish identical labels in child instances. The two checkers produce 24 verdicts, 64 witnesses and 16 replay pairs. We cross-check the fork’s inventory and raw report and count each witness once. |
 | [Time budgets](budget.md) · `--budget` | After a timeout, the native checker keeps its evidence and never reports unchecked samples as safe. 876 checks, counted apart from the shared bounded verdicts. |
 
 With simultaneous requests when full, the vector FIFO replaces one item. The FIFO data test accepts only the read. See the [diagram of both FIFOs](fifo.md#acceptance-and-retention).
@@ -47,7 +47,7 @@ The [pinned](../versions.json) tools support the following features.
 | Bounded checks on scalars and packed vectors | Yes | Yes | Yes | Standard regression compares both checkers |
 | Shifts, multiplication, division and remainder | Yes | Yes | Constant divisors only | Check [why native rejects variable divisors](operators.md#operators-the-native-checker-rejects) |
 | Sequences decided partway, such as `a \|-> b ##1 c` | [Late or missed](properties.md#a-violation-the-fork-misses) | Same as fork | Yes | Check the original timing differences and [fixed-length rewrites](properties.md#recheck-the-lost-results) |
-| Identical labels in child instances | No | Yes | Yes | Standard regression checks native verdicts and upstream evidence |
+| Identical labels in child instances | Yes | Yes | Yes | Check both CLI verdicts and the upstream shell evidence |
 | Time budget options | No | Yes | Yes | Standard regression checks native [reports after a timeout](budget.md) |
 | k-induction | No | Yes | Experimental | Check the native guard proof and optionally verify upstream certificates |
 | Invariant search | No | Yes | Experimental | [Independent enumeration for 13 designs](formal-plan.md#check-native-invariants) |
@@ -65,6 +65,22 @@ The [optional induction and IC3 experiment](induction.md) contrasts a one-step f
 
 [Checking antecedents](vacuity.md) asks whether each FIFO and bus assertion can trigger. The one-entry FIFO reaches every cover but can never trigger the rule for moving a second item.
 
+## Check generate conditions
+
+Set `INFORMAL` to the pinned fork. In the [test circuit](../rtl/generate_inside.sv), `N = 2`, so the first clock edge sets `q` from 0 to 1 and `ap_low` fails at sample 1. The [script](../generate_check.py) checks two inputs at depth 5 that differ only in the condition. CI runs this pair separately from the 13 suites.
+
+```bash
+python3 generate_check.py --out runs/generate-01
+python3 generate_check.py --audit runs/generate-01
+```
+
+| Condition | Expected result |
+|---|---|
+| `N inside {2, 3}` | The specific unsupported-condition diagnostic and exit 2. Neither `report.json` nor `raw.json` is written. |
+| `N == 2 \|\| N == 3` | Exit 1, `ap_low` reports `FAILED` at sample 1. The VCD must confirm the transition of `q`. |
+
+The earlier fork dropped the branch and returned an incorrect `BOUNDED_SAFE` verdict on the original input. The guard in [issue 2](https://github.com/kurochan001/kirimasim-formal-tests/issues/2) runs in the fork CLI. Use explicit comparisons when calling the upstream shell directly. The offline `--audit` compares the input and saved designs, exit codes, diagnostics, verdict and waveform.
+
 ## Run on GitHub Actions
 
 What [Formal regression](https://github.com/kurochan001/kirimasim-formal-tests/actions/workflows/regression.yml) runs depends on the trigger.
@@ -72,9 +88,9 @@ What [Formal regression](https://github.com/kurochan001/kirimasim-formal-tests/a
 | Trigger | Unit tests | Build and thirteen standard suites | Audit of saved results |
 |---|---|---|---|
 | Pull request | Yes | No | No |
-| Push to `main` that changes a file listed below | Yes | Yes | Ten suites with JUnit reports |
+| Push to `main` that changes a file listed below | Yes | Yes | Ten JUnit suites, hierarchy, generate, split probes and two proof experiments |
 | Push to `main` that changes only other files | No | No | No |
-| **Run workflow** button | Yes | Yes | Ten suites with JUnit reports |
+| **Run workflow** button | Yes | Yes | Ten JUnit suites, hierarchy, generate, split probes and two proof experiments |
 
 The listed files are Python code, RTL, `check.sh`, `formal-plan.toml`, `versions.json`, `docs/baseline.json`, `docs/spec-0.3.ja.md` and the workflow. The build uses the [pinned](../versions.json) checkers and simulator.
 
@@ -104,10 +120,10 @@ python3 audit_results.py extended runs/ci-local/extended
 python3 audit_results.py vectors-both runs/ci-local/vectors-both
 python3 audit_results.py bus runs/ci-local/bus --summary-only
 python3 audit_sweep.py --stop 8 runs/ci-local/machines
-python3 hierarchy.py --audit runs/ci-local/hierarchy
+python3 hierarchy.py --both --audit runs/ci-local/hierarchy-both
 python3 budget.py --audit runs/ci-local/budget
 ```
 
 [audit_results.py](../audit_results.py) recomputes expectations and checks summaries, JUnit, input RTL, per-property reports and witnesses, replay RTL and testbenches, diagnostics and both waveforms. `--summary-only` checks just the summary and JUnit. Match [custom depths](bounds.md) to the saved run. Use [audit_sweep.py](machines.md) for generated cases.
 
-If the hierarchy suite used `--both`, run `python3 hierarchy.py --both --audit runs/all-both-01/hierarchy-both`. Audit trusted local records. These checks compare recorded exit codes with expectations. They cannot rerun the original processes or authenticate the source of the records.
+See [earlier runs](history.md) to audit legacy hierarchy output. Audit trusted local records. These checks compare recorded exit codes with expectations. They cannot rerun the original processes or authenticate the source of the records.

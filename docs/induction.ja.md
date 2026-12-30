@@ -36,7 +36,9 @@ python3 induction.py --out runs/induction-01
 python3 induction.py --engine informal-ic3 --out runs/ic3-01
 ```
 
-通常の CI には外部検査器を追加していません。[固定版の検査スクリプト](https://github.com/kurochan001/kirimasim-formal/blob/97fcdeb53dc7933edd69deaecd348a6d5db38ddb/scripts/certificate_check.py) の SHA-256 を照合します。追加ツールのソースと実行ファイルはこのリポジトリに含めません。
+ローカルでの実行前と CI のビルド前に、[固定版の検査スクリプト](https://github.com/kurochan001/kirimasim-formal/blob/38d1670b5aa557b4c9f68290efcdef2e4614a5ba/scripts/certificate_check.py) の SHA-256 を照合します。追加ツールのソースと実行ファイルはこのリポジトリに含めません。
+
+12月30日にフォーク `38d1670` のスクリプトを使い、macOS arm64 で両コマンドを確認しました。各実行で有界判定4件、反例の再生3組、証明書1件とトレース2件の外部検査が通りました。外部検査器を使う実験は手元で実行します。
 
 | 今回確認した版とライセンス | 担当 |
 |---|---|

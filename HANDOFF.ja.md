@@ -6,9 +6,9 @@
 
 [関連リポジトリと実行環境](docs/related-repositories.ja.md) ・ [用語集](docs/glossary.ja.md) ・ [FAQ と切り分け](docs/faq.ja.md) ・ [仕様と実装状況](docs/spec.ja.md#実装状況と仕様の読み分け)
 
-**通常回帰**　フォーク `97fcdeb`、独自版 `ea9a90e`、kirimasim 0.7.5 が[固定版](versions.json)です。独自版とシミュレータの slang は別々にビルドします。フォークの generate 条件による誤判定と更新手順は [Issue #2](https://github.com/kurochan001/kirimasim-formal-tests/issues/2)、保存時の版に合わせた監査は[旧版の再検査](docs/history.ja.md)を参照してください。
+**通常回帰**　フォーク `38d1670`、svlang `6c25f24`、独自版 `ea9a90e`、kirimasim 0.7.5 が[固定版](versions.json)です。独自版とシミュレータの slang は別々にビルドします。`./check.sh --all` は階層ラベルの両 CLI 判定を `hierarchy-both` に保存します。[旧版の再検査](docs/history.ja.md)では当時のモードを使います。
 
-**最新の実測**　[検証結果](docs/results.ja.md)では固定版の有界検査1,560件と、新版フォーク `38d1670` の比較実行1,572件を分けています。[実行ガイド](docs/running.ja.md)に各試験のコマンドと保存結果の確認方法があります。
+**最新の実測**　[Linux CI（`b440d75`）](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52661721217) と macOS arm64 で単体試験187件と通常の13試験群が合格しました。[有界検査1,572件、証拠7,045件、再生715組](docs/results.ja.md)です。[実行ガイド](docs/running.ja.md)に試験群のコマンドと再検査の手順をまとめました。
 
 **一括実行**　3つの実行ファイルを指定して `./check.sh --all runs/ci-local` で CI の試験群を実行します。[regression.py](regression.py) は各方式の証拠、期待した再生数、JUnit の試験名、生成試験の範囲を照合します。個別の切り分けは下記を参照してください。
 
@@ -49,7 +49,7 @@ PY
 
 拡張回帰では、上記のコマンドを `./check.sh --extended "$out"` に変えます。初期版を含む120実行、証拠164件、再生36組を見込みます。`./check.sh --self-test` は単体試験、`python3 run.py --extended --plan` は期待値の表示だけを行います。いずれも両検証器の実行ファイルは不要です。
 
-[CI](.github/workflows/regression.yml) はプルリクエストで単体試験を行います。対象ファイルの main へのプッシュと手動実行では、両検証器とシミュレータをビルドし、通常の13試験群、JUnit のある10試験群の再検査、検証計画も実行します。[7c8abd9 の実行](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52651800322)で単体試験181件、通常回帰と再検査、式の分割30件、検証計画の3項目と両証明実験の再検査が通りました。
+[CI](.github/workflows/regression.yml) はプルリクエストで単体試験を行います。対象ファイルの main へのプッシュと手動実行では、固定版をビルドして generate の2例、通常の13試験群、式の分割30件、検証計画の3項目を確認します。階層ラベル、JUnit のある10試験群、generate の結果、証明実験の記録も再検査します。
 
 ### 通常回帰の試験群
 
@@ -67,7 +67,8 @@ PY
 | [演算子](docs/operators.ja.md) | `./check.sh --operators` | 期待値は[評価器](expressions.py)で計算し、ツールの出力に合わせて直さない。変数を除数に使う式だけが拒否対象。生成範囲を決める `EXTENDED_OPS` は固定する。乱数の式を変えると[単体試験](test_expressions.py)のハッシュも変わる |
 | [assert の書き方](docs/properties.ja.md) | `./check.sh --properties` | 期待値は [property_model.py](property_model.py) で計算する。フォークだけは、最後まで待って判定する svlang の設計と、その間の `disable iff` で違反が消える[不具合](https://github.com/mayurkubavat/svlang/issues/1)を `run.view` で扱う。書き方を追加したら `python3 properties.py` で波形を選び直す |
 | [状態機械の生成](docs/machines.ja.md) | `python3 sweep.py --stop 8 --out runs/machines` | 3つの実行ファイルが必要。16か所を1つずつ反転するときは生成と集計の両方に `--all-flips` を付ける。長い検査は `--start` と `--stop` で分割する。完走前の集計は部分結果 |
-| [階層ラベル](docs/hierarchy.ja.md) | `python3 hierarchy.py --out runs/hierarchy-01` | 固定版では独自版の判定とシェルの証拠を検算する。フォーク `38d1670` では `--both` を付ける。同じモードの `--audit DIR` で保存済みのインスタンス名、判定、再生を確認する |
+| [階層ラベル](docs/hierarchy.ja.md) | `python3 hierarchy.py --both --out runs/hierarchy-01` | 両方式の判定24件とシェルの記録。`--both --audit DIR` で再検査 |
+| [generate の条件](docs/running.ja.md#generate-の条件を検査する) | `python3 generate_check.py --out runs/generate-01` | `inside` の拒否と明示比較でのサンプル1の反例。`--audit DIR` で再検査 |
 | [時間予算](docs/budget.ja.md) | `./check.sh --budget` | 0.3 案の範囲なので 0.2 の判定とは別に数える。未決着の件数は計算機の速さで変わるため比べず、報告の内容を1件ずつ検査する。経過時間を測る `hard-*` は、ほかの実行が終わってから始める。保存結果は `python3 budget.py --audit DIR` で再検査する |
 
 ### 不変条件と見落としの検査

@@ -12,7 +12,7 @@ As of December 30, 2026, both CLIs share the bounded verdicts in 0.2. Section 4 
 
 | Phase | Verified | Remaining scope |
 |---|---|---|
-| P1–P2 | [First 42 runs](validation.md), [one- and three-entry FIFOs](fifo.md), [vectors on both checkers](vectors.md), [hierarchical labels on both CLIs with fork 38d1670](hierarchy.md) | Upgrade the pinned fork for hierarchical labels |
+| P1–P2 | [First 42 runs](validation.md), [one- and three-entry FIFOs](fifo.md), [vectors on both checkers](vectors.md), [hierarchical labels on both CLIs with fork 38d1670](hierarchy.md) | The fork CLI rejects `inside` in [generate conditions](running.md#check-generate-conditions) |
 | P3 | [Reset with initial states](reset.md), [bus](bus.md), [read bursts](burst.md), replay waves for both circuit versions | Restoring arbitrary internal state and arrays, full comparison with the course material |
 | P4–P5 | Upstream shell and external checks for [k-induction](induction.md), [IC3](ic3.md) and [antecedent reachability](vacuity.md) | Unbounded proof verdicts in the shared CLI contract. Native [k-induction](induction.md#compare-native-k-induction) is experimental. |
 | P6–P7 | Standard regression on Linux and macOS, comparison across builds, native [time budgets](budget.md) | [Budgets shared with the fork](spec-0.3.md#implementation-status), distribution audit and comparison with external tools under identical conditions |

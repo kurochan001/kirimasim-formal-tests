@@ -2,7 +2,7 @@
 
 [English](results.md) · [README](../README.ja.md) · [資料案内](README.ja.md) · [入門実習](getting-started.ja.md) · [関連リポジトリ](related-repositories.ja.md) · [用語集](glossary.ja.md) · [FAQ](faq.ja.md) · [共通仕様 0.2](spec.ja.md)
 
-**2026年12月30日の [Linux CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52651800322)** では [固定版](../versions.json) の13試験群がすべて通りました。通常回帰の有界検査は1,560件、証拠7,013件、再生707組です。[新版フォークの比較](#12月30日新版フォークの階層ラベル)は別に集計しています。
+**2026年12月30日**　[Linux CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52661721217) と macOS arm64 で、[固定版](../versions.json) の13試験群で有界検査1,572件、証拠7,045件、反例の再生715組を確認しました。[フォークの更新](#12月30日新版フォークの階層ラベル)で、階層ラベルも両 CLI の判定を集計しています。
 
 [過去の検証記録と旧版の再検査](history.ja.md)には、初期の42実行と大規模検査をまとめました。全深さ・状態機械・IC3 の測定は12月16日の記録で、当時の独自版は [f65afec](https://github.com/kurochan001/kirimasim-formal-native/commit/f65afec49817a448f8f26a2288328f5b5fc9e199) です。
 
@@ -26,24 +26,50 @@
 | 12月30日 | [6167455 の CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52629131046) | 166 | 1,560 | 22 | 7,013 | 707組 |
 | 12月30日 | [ce7083f の CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52638697462) | 178 | 1,560 | 22 | 7,013 | 707組 |
 | 12月30日 | [7c8abd9 の CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52651800322) | 181 | 1,560 | 22 | 7,013 | 707組 |
+| 12月30日 | [macOS arm64、両 CLI の階層判定](results-hierarchy-both-2026-12-30.json) | 187 | 1,572 | 22 | 7,045 | 715組 |
+| 12月30日 | [b440d75 の CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52661721217) | 187 | 1,572 | 22 | 7,045 | 715組 |
 
-この表に上流シェルの階層調査と[時間予算](budget.ja.md)の876件は含めていません。
+旧版のシェル調査、[時間予算](budget.ja.md)876件、[generate の検査](running.ja.md#generate-の条件を検査する)2件、式の分割30件、検証計画の3項目は表の対象外です。
 
-12月30日の固定版で得た有界判定1,560件の内訳です。`FAILED` は意図した違反の検出です。
+12月30日にフォークを更新した前後の内訳です。`FAILED` は意図した違反の検出です。
 
-| BOUNDED_SAFE | COVERED | FAILED | INCONCLUSIVE | INCONSISTENT |
-|---:|---:|---:|---:|---:|
-| 505 | 6 | 681 | 338 | 30 |
+| フォーク | BOUNDED_SAFE | COVERED | FAILED | INCONCLUSIVE | INCONSISTENT |
+|---|---:|---:|---:|---:|---:|
+| `97fcdeb` | 505 | 6 | 681 | 338 | 30 |
+| `38d1670` | 507 | 6 | 687 | 342 | 30 |
+
+<details>
+<summary>現行の固定版での試験群別の判定と再生数</summary>
+
+| 試験群 | 有界検査 | BOUNDED_SAFE | COVERED | FAILED | INCONCLUSIVE | INCONSISTENT | 証拠 | 再生（組） |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [extended](regression.ja.md) | 120 | 36 | 6 | 36 | 34 | 8 | 164 | 36 |
+| [fifo](fifo.ja.md) | 176 | 12 | 0 | 78 | 86 | 0 | 752 | 78 |
+| [bus](bus.ja.md) | 168 | 24 | 0 | 72 | 72 | 0 | 1,272 | 72 |
+| [burst](burst.ja.md) | 70 | 10 | 0 | 28 | 32 | 0 | 362 | 34 |
+| [reset](reset.ja.md) | 40 | 8 | 0 | 28 | 4 | 0 | 232 | 40 |
+| [bounds](bounds.ja.md) | 12 | 2 | 0 | 2 | 8 | 0 | 12 | 2 |
+| [prefix](prefix.ja.md) | 48 | 4 | 0 | 8 | 14 | 22 | 132 | 12 |
+| [vectors-both](vectors.ja.md) | 200 | 70 | 0 | 66 | 64 | 0 | 538 | 68 |
+| [operators](operators.ja.md) | 274 | 137 | 0 | 137 | 0 | 0 | 1,197 | 137 |
+| [properties](properties.ja.md) | 392 | 194 | 0 | 196 | 2 | 0 | 2,152 | 196 |
+| [machines](machines.ja.md) | 48 | 6 | 0 | 24 | 18 | 0 | 168 | 24 |
+| [hierarchy-both](hierarchy.ja.md) | 24 | 4 | 0 | 12 | 8 | 0 | 64 | 16 |
+| **計** | **1,572** | **507** | **6** | **687** | **342** | **30** | **7,045** | **715** |
+
+`operators` の拒否22件は有界判定に含めません。
+
+</details>
 
 ### 12月30日　新版フォークの階層ラベル
 
-macOS arm64 でフォーク `38d1670` と svlang `6c25f24` を使い、[階層ラベルを両方式で検査](hierarchy.ja.md)しました。svlang は同じリビジョンのローカルソースからビルドしました。独自版とシミュレータは上表の macOS 実行と同じバイナリです。単体試験181件と[全13試験群](results-hierarchy-both-2026-12-30.json)が通り、JUnit がある10試験群、階層ラベル、時間予算の保存結果も再検査しました。
+フォーク `38d1670`、svlang `6c25f24`、独自版 `ea9a90e`、kirimasim 0.7.5 が現在の固定版です。macOS arm64 では同じリビジョンの svlang をローカルソースからビルドしました。`./check.sh --all` の集計は、更新前に `--hierarchy-both` で保存した[比較実行の JSON](results-hierarchy-both-2026-12-30.json)と一致しました。JUnit のある10試験群と階層ラベルの保存結果、時間予算、式の分割、検証計画の3項目も確認しました。
 
-有界検査1,572件、拒否22件、証拠7,045件、再生715組です。固定版ではシェルの調査として別集計にした12件で、フォークの CLI からも共通形式の判定を取得できました。この12件に証拠32件、再生8組が対応します。ほかの12試験群の集計は同じで、[assert の書き方](properties.ja.md)に関する既知の差も残っています。通常の CI は引き続き固定版を使います。
+[階層ラベルの試験](hierarchy.ja.md)で、以前はシェル調査として別集計にした12件に共通形式の判定が加わりました。増加分は証拠32件と再生8組です。ほかの12試験群の件数と [assert の書き方](properties.ja.md)に関する既知の差は変わりません。
 
-別途、フォークの [generate の最小例 #8](https://github.com/kurochan001/kirimasim-formal/issues/8) を深さ4で実行しました。固定版 `97fcdeb` は終了値3でした。新版 `38d1670` は `cp_one`、`counts[2].cp`、`counts[3].cp` をすべてサンプル0で `COVERED` と報告しました。各 VCD で `rst_n=1`、カウンタの値が順に1、2、3であることを確認しました。
+[generate の最小例 #8](https://github.com/kurochan001/kirimasim-formal/issues/8) も別途、深さ4で実行しました。旧版 `97fcdeb` は終了値3でした。`38d1670` は `cp_one`、`counts[2].cp`、`counts[3].cp` をすべてサンプル0で `COVERED` と報告しました。各 VCD で `rst_n=1`、カウンタの値が順に1、2、3であることを確認しました。
 
-[条件式に `inside` がある例 #10](https://github.com/kurochan001/kirimasim-formal/issues/10) を深さ5で実行すると、固定版は誤って `BOUNDED_SAFE` を返しました。新版は入力を終了値2で拒否し、判定を出しません。`N inside {2, 3}` を `N == 2 || N == 3` に書き換えると両版でサンプル1に違反が出ました。この2例は上の集計には含めていません。[固定版の更新と再発防止](https://github.com/kurochan001/kirimasim-formal-tests/issues/2)を追跡しています。
+[条件式に `inside` がある例 #10](https://github.com/kurochan001/kirimasim-formal/issues/10)を深さ5で実行すると、旧版は誤って `BOUNDED_SAFE` を返しました。現行の CLI は終了値2で拒否し、判定を出しません。明示比較に変えるとサンプル1で違反が出ます。[再発防止試験 #2](https://github.com/kurochan001/kirimasim-formal-tests/issues/2) は元の入力と対照例の両方を検査します。
 
 ### 12月30日　独自版の対応範囲
 

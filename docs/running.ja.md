@@ -35,7 +35,7 @@
 | [演算子](operators.ja.md) · `--operators` | 演算子、ビット幅、符号の規則を、個別の式と乱数で組み合わせた式の全入力で調べます。両方式で判定274件、変数を除数に使う式の拒否22件、証拠1,197件、再生137組を確認します。 |
 | [assert の書き方](properties.ja.md) · `--properties` | `\|->`、`##N`、`disable iff` など49通りを、結果の分かっている波形で調べます。判定392件、証拠2,152件、再生196組を確認します。フォークが違反を見落とす既知の条件も、ここで管理します。 |
 | [状態機械](machines.ja.md) · `python3 sweep.py --stop 8 --out runs/machines-01` | 同じ遷移表を2ビットのレジスタと1ビットのレジスタ2本で表し、各状態への最短距離と1ビットの故障を調べます。CI の先頭8表で有界検査48件、証拠168件、再生24組を確認します。 |
-| [階層ラベル](hierarchy.ja.md) · `python3 hierarchy.py --out runs/hierarchy-01` | 独自版と上流シェルで、子回路の同名ラベルをインスタンスごとに検査します。フォークの固定版は拒否します。固定版では判定12件とシェル調査12件です。新版 `38d1670` では `--both` で両方式の判定24件を検査します。 |
+| [階層ラベル](hierarchy.ja.md) · `python3 hierarchy.py --both --out runs/hierarchy-01` | 子回路の同名ラベルをインスタンスごとに検査します。両方式で判定24件、証拠64件、再生16組です。フォークの台帳と生の報告も照合し、同じ証拠は1回だけ数えます。 |
 | [時間予算](budget.ja.md) · `--budget` | 独自版が時間切れになっても、見つけた証拠を残し、未確認の範囲を「違反なし」と報告しないこと。876件を検査し、共通の有界判定とは分けて数えます。 |
 
 多ビット試験の FIFO は、満杯時の同時要求で1件入れ替えます。データ試験では同じ条件で読み出しだけを受け付けます。[2つの FIFO の違い](fifo.ja.md#受付と保持の規則)を図で確認できます。
@@ -47,7 +47,7 @@
 | 1ビットと packed の多ビットの有界検査 | 対応 | 対応 | 対応 | 通常回帰で両方式の判定を照合 |
 | シフト、乗算、除算、剰余 | 対応 | 対応 | 除数は定数のみ | [変数を除数に使う式](operators.ja.md#独自版が対応していない演算子)の拒否理由も照合 |
 | 途中で結果が決まる系列（`a \|-> b ##1 c` など） | [遅れる、または見落とす](properties.ja.md#フォークが見落とす違反) | 同左 | 対応 | 元のずれと[式を分割した結果](properties.ja.md#見落としを分割して再検査する)を照合 |
-| 子回路の同名ラベル | 未対応 | 対応 | 対応 | 通常回帰で独自版の判定と上流シェルの証拠を検査 |
+| 子回路の同名ラベル | 対応 | 対応 | 対応 | 通常回帰で両 CLI の判定と上流シェルの証拠を検査 |
 | 時間予算の指定 | 未対応 | 対応 | 対応 | 通常回帰で独自版の[時間切れの報告](budget.ja.md)を検査 |
 | k 帰納法 | 未対応 | 対応 | 試験機能 | 独自版の guard の証明と、任意の実験で上流シェルの証明書を検査 |
 | 不変条件の探索 | 未対応 | 対応 | 試験機能 | [13回路の独立検査](formal-plan.ja.md#独自版が出力した不変条件を確かめる) |
@@ -65,6 +65,22 @@
 
 [証明した性質の前提を確かめる試験](vacuity.ja.md)では、FIFO とバスの各 assert に対し、前提を満たす経路があるかを別に調べます。1段 FIFO は全 cover に到達しても、2件目の移動を検査する前提には到達できません。
 
+## generate の条件を検査する
+
+`INFORMAL` に固定版のフォークを指定します。[再現回路](../rtl/generate_inside.sv)では `N = 2` なので、最初のクロックで `q` が 0 から 1 に変わり、サンプル1で `ap_low` が破れます。[検査スクリプト](../generate_check.py)は深さ5で条件だけを変えた2例を実行します。CI でも通常の13試験群と別に検査します。
+
+```bash
+python3 generate_check.py --out runs/generate-01
+python3 generate_check.py --audit runs/generate-01
+```
+
+| 条件 | 期待する結果 |
+|---|---|
+| `N inside {2, 3}` | 未対応の条件を示す診断と終了値2。`report.json` と `raw.json` はどちらも出ない |
+| `N == 2 \|\| N == 3` | 終了値1、`ap_low` がサンプル1で `FAILED`。VCD で `q` の変化も確認 |
+
+旧版は分岐を落とし、元の条件で誤って `BOUNDED_SAFE` を返しました。[Issue #2](https://github.com/kurochan001/kirimasim-formal-tests/issues/2) の対策はフォークの CLI にあります。上流シェルを直接呼ぶ場合は明示比較を使います。`--audit` は入力と保存された設計、終了値、診断、判定、波形を実行ファイルなしで照合します。
+
 ## GitHub Actions で実行する
 
 [Formal regression](https://github.com/kurochan001/kirimasim-formal-tests/actions/workflows/regression.yml) は、きっかけによって実行する範囲が変わります。
@@ -72,9 +88,9 @@
 | きっかけ | 単体試験 | ビルドと通常の13試験群 | 保存結果の再検査 |
 |---|---|---|---|
 | プルリクエスト | 実行 | なし | なし |
-| 下記の対象ファイルを変えた `main` へのプッシュ | 実行 | 実行 | JUnit がある10試験群 |
+| 下記の対象ファイルを変えた `main` へのプッシュ | 実行 | 実行 | JUnit がある10試験群、階層ラベル、generate、式の分割、証明実験2種 |
 | 対象ファイル以外だけを変えた `main` へのプッシュ | なし | なし | なし |
-| 画面の **Run workflow** | 実行 | 実行 | JUnit がある10試験群 |
+| 画面の **Run workflow** | 実行 | 実行 | JUnit がある10試験群、階層ラベル、generate、式の分割、証明実験2種 |
 
 対象ファイルは、Python の試験コード、RTL、`check.sh`、`formal-plan.toml`、`versions.json`、`docs/baseline.json`、`docs/spec-0.3.ja.md`、ワークフローです。ビルドするのは[固定版](../versions.json)の両検証器とシミュレータです。
 
@@ -104,10 +120,10 @@ python3 audit_results.py extended runs/ci-local/extended
 python3 audit_results.py vectors-both runs/ci-local/vectors-both
 python3 audit_results.py bus runs/ci-local/bus --summary-only
 python3 audit_sweep.py --stop 8 runs/ci-local/machines
-python3 hierarchy.py --audit runs/ci-local/hierarchy
+python3 hierarchy.py --both --audit runs/ci-local/hierarchy-both
 python3 budget.py --audit runs/ci-local/budget
 ```
 
 [audit_results.py](../audit_results.py) は期待値を計算し直し、集計、JUnit、入力 RTL、プロパティ単位の報告と証拠、再生用 RTL とテストベンチ、診断、両波形を照合します。`--summary-only` は集計と JUnit だけを検査します。別の深さを指定した実行は[同じ区間を指定](bounds.ja.md)してください。生成試験の集計には [audit_sweep.py](machines.ja.md) を使います。
 
-階層ラベルを `--both` で実行した場合は `python3 hierarchy.py --both --audit runs/all-both-01/hierarchy-both` を使います。検査対象は信頼できる保存記録です。終了値の記録を期待値と照合します。元のプロセスの再実行や出所の認証は行いません。
+旧版で保存した階層ラベルの結果は[当時の手順](history.ja.md)で確認します。検査対象は信頼できる保存記録です。終了値の記録を期待値と照合します。元のプロセスの再実行や出所の認証は行いません。

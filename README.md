@@ -11,20 +11,18 @@ We give the same SystemVerilog design to two formal checkers and ask **which inp
 
 ## Regression scope
 
-**December 30, 2026** · [Linux CI at `7c8abd9`](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52651800322) passed 181 unit tests and all 13 standard suites.
+**December 30, 2026** · [Linux CI at `b440d75`](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52661721217) and macOS arm64 passed 187 unit tests and all 13 standard suites with the [pinned builds](versions.json). The bounded total includes 24 [hierarchical label checks](docs/hierarchy.md) across four cases, three depths and both checkers.
 
 | Check | Verified results |
 |---|---|
-| [Bounded checks with the pinned builds](docs/results.md#standard-regression) | 1,560 checks, 7,013 witnesses and 707 replay pairs. All 681 `FAILED` verdicts caught intentional faults. |
-| Separate counts in the standard regression | 22 [variable-divisor rejections](docs/operators.md), 12 [shell probes for hierarchical labels](docs/hierarchy.md) and 876 [time budget checks](docs/budget.md) |
-| Additional CI steps after `--all` | 30 [fixed-length rewrites](docs/properties.md#recheck-the-lost-results) and three [formal plan items](docs/formal-plan.md). The independent invariant check verified 52 assertions and 22 replay pairs. |
-
-**Newer fork comparison.** The [macOS run with `38d1670`](docs/results.md#december-30-hierarchical-labels-on-the-newer-fork) obtained CLI verdicts for all 12 hierarchy cases, bringing the bounded count to 1,572. Standard CI uses the revisions in [versions.json](versions.json).
+| [Standard bounded checks](docs/results.md#standard-regression) | 1,572 checks, 7,045 witnesses and 715 replay pairs. All 687 `FAILED` verdicts caught intentional faults. |
+| Separate counts in the standard regression | 22 [variable-divisor rejections](docs/operators.md) and 876 [time budget checks](docs/budget.md) |
+| Additional CI checks alongside `--all` | Two [generate conditions](docs/running.md#check-generate-conditions), 30 [fixed-length rewrites](docs/properties.md#recheck-the-lost-results) and three [formal plan items](docs/formal-plan.md). The independent invariant check verified 52 assertions and 22 replay pairs. |
 
 ### Interpreting a verdict
 
-- The pinned fork can omit a generate branch with `inside` in its condition and incorrectly report `BOUNDED_SAFE`. Fork `38d1670` rejects that input. See the [reproducer and upgrade plan in issue 2](https://github.com/kurochan001/kirimasim-formal-tests/issues/2).
-- Both fork revisions missed seven violations and three cover hits when `disable iff` became true after the outcome was already certain. See the [seven affected forms and the workaround](docs/properties.md#recheck-the-lost-results).
+- The fork CLI rejects `N inside {2, 3}` in a generate condition with exit code 2. Writing `N == 2 || N == 3` in the [example](rtl/generate_inside.sv) exposes the failure at sample 1. Invoking the upstream shell directly bypasses this check.
+- The pinned fork missed seven violations and three cover hits when `disable iff` became true after the outcome was already certain. See the [seven affected forms and the workaround](docs/properties.md#recheck-the-lost-results).
 - A bounded check says nothing about samples beyond the chosen depth. See [why a test can pass with a FAILED verdict](docs/faq.md#why-can-a-test-pass-with-failed).
 
 ## Quick start
@@ -53,7 +51,7 @@ The two checkers can return different input sequences. We check each one against
 
 ## Related repositories
 
-The standard regression uses the [InFormal fork](https://github.com/kurochan001/kirimasim-formal) at `97fcdeb`, the [native checker](https://github.com/kurochan001/kirimasim-formal-native) at `ea9a90e` and [kirimasim](https://github.com/kurochan001/kirimasim) 0.7.5. See [tool roles and differences from current development branches](docs/related-repositories.md).
+The standard regression uses the [InFormal fork](https://github.com/kurochan001/kirimasim-formal) at `38d1670`, the [native checker](https://github.com/kurochan001/kirimasim-formal-native) at `ea9a90e` and [kirimasim](https://github.com/kurochan001/kirimasim) 0.7.5. See [tool roles and differences from current development branches](docs/related-repositories.md).
 
 ### Use prebuilt tools
 
@@ -82,7 +80,7 @@ Use Python and the same test code to check trusted local runs without the engine
 
 ```bash
 python3 audit_results.py extended runs/ci-local/extended
-python3 hierarchy.py --audit runs/ci-local/hierarchy
+python3 hierarchy.py --both --audit runs/ci-local/hierarchy-both
 python3 budget.py --audit runs/ci-local/budget
 ```
 

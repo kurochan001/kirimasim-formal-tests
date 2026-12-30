@@ -12,7 +12,8 @@ Start with [your first counterexample](getting-started.md). Fill in three rows f
 | Check induction and a kirimasim-regress plan | [Independent proofs and formal manifests](formal-plan.md) |
 | Understand a term or verdict | [Glossary](glossary.md) · [FAQ](faq.md) |
 | Set up the tools and run a check | [Related repositories and file formats](related-repositories.md) · [Run instructions](../README.md#use-prebuilt-tools) |
-| Compare the pinned results with the newer fork | [Results and reproduction](results.md) · [Hierarchy verdicts from both CLIs](hierarchy.md#require-verdicts-from-both-clis) |
+| Check the pinned totals and hierarchical verdicts | [Results and reproduction](results.md) · [Hierarchy verdicts from both CLIs](hierarchy.md#require-verdicts-from-both-clis) |
+| Check for dropped generate branches | [Rejection and counterexample](running.md#check-generate-conditions) |
 | Find older runs and large experiments | [Earlier runs and archived results](history.md) · [Initial validation](validation.md) |
 | Implement checker output | [Shared specification 0.2](spec.md) · [Proposal for 0.3](spec-0.3.md) |
 | Add a test | [Developer handoff](../HANDOFF.md) · [Review notes from December 14, 2026](notes/claude-code-handoff-2026-12-14.md) |
@@ -48,7 +49,7 @@ Select a diagram on its page to open the SVG on its own.
 | [Faults in sign, index, partial update and carry](vectors.md#signedness-ranges-partial-writes-and-width-limits) | Vectors |
 | [A shift result that depends on a neighbor's signedness](operators.md#a-neighbors-signedness-changes-the-result) | Operators |
 | [A certain violation lost by a late decision](properties.md#a-violation-the-fork-misses) | Assertion forms |
-| [How each tool names repeated labels](hierarchy.md#limits-of-the-pinned-tools) | Hierarchical labels |
+| [How the legacy CLI rejected repeated labels](hierarchy.md#earlier-results) | Hierarchical labels |
 | [A wrong transition with unchanged arrival times](machines.md#matching-first-visits-can-hide-a-bad-transition) | State machines |
 | [Evidence and open samples after a timeout](budget.md#a-known-answer-that-takes-too-long-to-find) | Time budgets |
 | [A spurious induction failure and a real bug](induction.md#one-step-versus-two) | Induction |

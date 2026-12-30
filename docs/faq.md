@@ -61,7 +61,7 @@ This runs 15 extended cases × 2 depths × 2 checkers. Expect 60 runs, 96 witnes
 | 3 | `BOUNDED_SAFE` | No violation through sample 2. Both covers hit. | Verdict and witnesses match. |
 | 4 | `FAILED` | `ap_quiet` fails at sample 3. | Correct label, time and counterexample. During replay only the mutant fails. |
 
-See how one extra sample affects the result in the [waveform and RTL](regression.md#1-why-the-bug-first-appears-at-depth-4). With the [December 30 pins](results.md#standard-regression), 681 of 1,560 bounded checks gave `FAILED`. Each caught the intended fault.
+See how one extra sample affects the result in the [waveform and RTL](regression.md#1-why-the-bug-first-appears-at-depth-4). With the [December 30 pins](results.md#standard-regression), 687 of 1,572 bounded checks gave `FAILED`. Each caught the intended fault.
 
 ### How do INCONCLUSIVE and INCONSISTENT differ?
 
@@ -94,7 +94,7 @@ You can use any counterexample or cover hit it found. `FAILED` remains valid wit
 
 The fork can miss a violation when the outcome is certain partway through a sequence. Split `a |-> b ##1 c` into `a |-> b` and `a |=> c`. See the [seven forms and the workaround](properties.md#recheck-the-lost-results).
 
-On fork `97fcdeb` a generate condition can also suppress a branch. In [issue 2](https://github.com/kurochan001/kirimasim-formal-tests/issues/2), replacing `N inside {2, 3}` with `N == 2 || N == 3` exposes the violation at sample 1. The CLI at `38d1670` rejects the original input with exit code 2.
+The pinned CLI at `38d1670` rejects `N inside {2, 3}` in a generate condition with exit code 2. The previous fork could drop the branch and incorrectly declare the input safe. The [explicit comparison control](running.md#check-generate-conditions) exposes the failure at sample 1.
 
 ## Counterexamples and replay
 
@@ -147,7 +147,8 @@ First check whether a number refers to a final sample index or a sample count. I
 | Individual suite | `python3 audit_results.py extended runs/ci-local/extended` | Summary, JUnit, designs, evidence and both replays |
 | Summary only | Add `--summary-only` to the command above | Summary and JUnit without loading waves |
 | First eight generated tables | `python3 audit_sweep.py --stop 8 runs/ci-local/machines` | Range, counts, matching builds, verdicts and samples. Successful waves were checked at run time. |
-| Hierarchical labels | `python3 hierarchy.py --audit runs/ci-local/hierarchy` | Instance names, shell inventory, evidence and replays. For a dual-CLI run use [`--both`](hierarchy.md) with the `hierarchy-both` directory. |
+| Hierarchical labels | `python3 hierarchy.py --both --audit runs/ci-local/hierarchy-both` | Both verdicts, instance paths, shell inventory, witnesses and replays. [Earlier runs](history.md) use a different mode. |
+| Generate conditions | `python3 generate_check.py --audit runs/generate-01` | Diagnostic, control verdict and waveform. [Saved separately](running.md#check-generate-conditions). |
 | Time budgets | `python3 budget.py --audit runs/ci-local/budget` | Completion reasons, evidence and replay waves |
 | First eight IC3 tables | `python3 audit_proofs.py --stop 8 runs/ic3` | [Saved archives](ic3.md) and check results. Add `--recheck` to rerun external checkers. |
 

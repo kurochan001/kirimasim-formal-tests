@@ -27,6 +27,10 @@ python3 audit_proofs.py --stop 8 runs/ic3
 python3 audit_proofs.py --stop 8 --recheck runs/ic3
 ```
 
+On December 30 we ran the first eight tables with fork `38d1670` and its `certificate_check.py`, then externally rechecked 24 reached and eight unreachable targets. The digest of the driver from `97fcdeb` remains valid in archived metadata. New runs and `--recheck` require the current pinned script. The auditor rejects ranges that mix builds.
+
+For the historical run we also audited the RTL, waveforms, certificate metadata and totals for all 65,536 tables offline. We confirmed 210,688 reached and 51,456 unreachable targets.
+
 Generation defaults to the first eight tables. Auditing defaults to all 65,536 tables. Both include `--start` and exclude `--stop`. For long runs, use separate output paths and pass them together for auditing.
 
 ```bash

@@ -2,7 +2,7 @@
 
 [日本語](results.ja.md) · [README](../README.md) · [Documentation guide](README.md) · [Getting started](getting-started.md) · [Related repositories](related-repositories.md) · [Glossary](glossary.md) · [FAQ](faq.md) · [Shared specification 0.2](spec.md)
 
-**[Linux CI on December 30, 2026](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52651800322)** passed all 13 suites with the [pinned tools](../versions.json). The 1,560 bounded checks produced 7,013 witnesses and 707 replay pairs. The [newer fork comparison](#december-30-hierarchical-labels-on-the-newer-fork) has separate totals.
+**December 30, 2026** · On both [Linux CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52661721217) and macOS arm64, the 13 suites with the [pinned tools](../versions.json) produced 1,572 bounded checks, 7,045 witnesses and 715 replay pairs. The [fork update](#december-30-hierarchical-labels-on-the-newer-fork) brings hierarchy verdicts from both CLIs into the totals.
 
 [Earlier runs and archived results](history.md) cover the initial 42 runs and the large experiments. The all-depth sweep, generated tables and IC3 measurements date from December 16, when the native pin was [f65afec](https://github.com/kurochan001/kirimasim-formal-native/commit/f65afec49817a448f8f26a2288328f5b5fc9e199).
 
@@ -26,24 +26,50 @@
 | December 30 | [CI at 6167455](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52629131046) | 166 | 1,560 | 22 | 7,013 | 707 |
 | December 30 | [CI at ce7083f](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52638697462) | 178 | 1,560 | 22 | 7,013 | 707 |
 | December 30 | [CI at 7c8abd9](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52651800322) | 181 | 1,560 | 22 | 7,013 | 707 |
+| December 30 | [macOS arm64, both hierarchy CLIs](results-hierarchy-both-2026-12-30.json) | 187 | 1,572 | 22 | 7,045 | 715 |
+| December 30 | [CI at b440d75](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52661721217) | 187 | 1,572 | 22 | 7,045 | 715 |
 
-This table leaves out the upstream shell hierarchy probes and the 876 [time budget](budget.md) checks.
+The table excludes legacy shell probes, 876 [time budget checks](budget.md), two [generate checks](running.md#check-generate-conditions), 30 split probes and the three formal plan items.
 
-The table below groups the 1,560 bounded checks by verdict for the December 30 pins. Each `FAILED` verdict detected an intentional violation.
+The December 30 verdicts before and after the fork update are shown below. Each `FAILED` verdict detected an intentional violation.
 
-| BOUNDED_SAFE | COVERED | FAILED | INCONCLUSIVE | INCONSISTENT |
-|---:|---:|---:|---:|---:|
-| 505 | 6 | 681 | 338 | 30 |
+| Fork | BOUNDED_SAFE | COVERED | FAILED | INCONCLUSIVE | INCONSISTENT |
+|---|---:|---:|---:|---:|---:|
+| `97fcdeb` | 505 | 6 | 681 | 338 | 30 |
+| `38d1670` | 507 | 6 | 687 | 342 | 30 |
+
+<details>
+<summary>Verdicts and replay counts by suite for the current pins</summary>
+
+| Suite | Bounded checks | BOUNDED_SAFE | COVERED | FAILED | INCONCLUSIVE | INCONSISTENT | Witnesses | Replay pairs |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| [extended](regression.md) | 120 | 36 | 6 | 36 | 34 | 8 | 164 | 36 |
+| [fifo](fifo.md) | 176 | 12 | 0 | 78 | 86 | 0 | 752 | 78 |
+| [bus](bus.md) | 168 | 24 | 0 | 72 | 72 | 0 | 1,272 | 72 |
+| [burst](burst.md) | 70 | 10 | 0 | 28 | 32 | 0 | 362 | 34 |
+| [reset](reset.md) | 40 | 8 | 0 | 28 | 4 | 0 | 232 | 40 |
+| [bounds](bounds.md) | 12 | 2 | 0 | 2 | 8 | 0 | 12 | 2 |
+| [prefix](prefix.md) | 48 | 4 | 0 | 8 | 14 | 22 | 132 | 12 |
+| [vectors-both](vectors.md) | 200 | 70 | 0 | 66 | 64 | 0 | 538 | 68 |
+| [operators](operators.md) | 274 | 137 | 0 | 137 | 0 | 0 | 1,197 | 137 |
+| [properties](properties.md) | 392 | 194 | 0 | 196 | 2 | 0 | 2,152 | 196 |
+| [machines](machines.md) | 48 | 6 | 0 | 24 | 18 | 0 | 168 | 24 |
+| [hierarchy-both](hierarchy.md) | 24 | 4 | 0 | 12 | 8 | 0 | 64 | 16 |
+| **Total** | **1,572** | **507** | **6** | **687** | **342** | **30** | **7,045** | **715** |
+
+The 22 rejections in `operators` are counted separately from bounded verdicts.
+
+</details>
 
 ### December 30, hierarchical labels on the newer fork
 
-On macOS arm64 we ran [both hierarchy CLIs](hierarchy.md) with fork `38d1670` and a local source build of its svlang revision `6c25f24`. The native checker and simulator binaries matched the macOS run above. All 181 unit tests and [13 suites](results-hierarchy-both-2026-12-30.json) passed. We also audited saved results for the ten JUnit suites, hierarchical labels and time budgets.
+The current pins are fork `38d1670`, svlang `6c25f24`, native `ea9a90e` and kirimasim 0.7.5. On macOS arm64 we used a local source build of the same svlang revision. The `./check.sh --all` summary matched the [comparison run saved with `--hierarchy-both`](results-hierarchy-both-2026-12-30.json) before the update. We also checked the ten JUnit archives, hierarchy evidence, time budgets, fixed-length rewrites and all three plan items.
 
-The run had 1,572 bounded checks, 22 rejections, 7,045 witnesses and 715 replay pairs. The fork CLI supplied shared verdicts for all 12 cases previously counted as separate shell probes. These cases account for 32 witnesses and eight replay pairs. The other 12 suite totals stayed the same, including the known differences in [assertion forms](properties.md). Standard CI still uses the pinned fork.
+The [hierarchy suite](hierarchy.md) now includes shared verdicts for all 12 cases previously counted as separate shell probes. These add 32 witnesses and eight replay pairs. The other 12 suite totals stayed the same, including the known discrepancies in [assertion forms](properties.md).
 
-We also ran the [generate example from fork issue 8](https://github.com/kurochan001/kirimasim-formal/issues/8) at depth 4. The pinned fork `97fcdeb` exited with code 3. Fork `38d1670` reported `cp_one`, `counts[2].cp` and `counts[3].cp` as `COVERED` at sample 0. The three VCDs showed `rst_n=1` and counter values of 1, 2 and 3 respectively.
+We separately ran the [generate example from fork issue 8](https://github.com/kurochan001/kirimasim-formal/issues/8) at depth 4. The earlier fork `97fcdeb` exited with code 3. Fork `38d1670` reported `cp_one`, `counts[2].cp` and `counts[3].cp` as `COVERED` at sample 0. The three VCDs showed `rst_n=1` and counter values of 1, 2 and 3 respectively.
 
-At depth 5, the [generate condition with `inside` from fork issue 10](https://github.com/kurochan001/kirimasim-formal/issues/10) produced an incorrect `BOUNDED_SAFE` verdict on the pinned fork. The newer CLI rejected the input with exit code 2 and issued no verdict. Replacing `N inside {2, 3}` with `N == 2 || N == 3` exposed the failure at sample 1 on both builds. Both examples are outside the totals above. [Issue 2](https://github.com/kurochan001/kirimasim-formal-tests/issues/2) tracks the pin update and regression coverage.
+At depth 5, the [generate condition with `inside` from fork issue 10](https://github.com/kurochan001/kirimasim-formal/issues/10) produced an incorrect `BOUNDED_SAFE` on the earlier fork. The current CLI rejects the input with exit code 2 and issues no verdict. Explicit comparisons expose the failure at sample 1. The [regression for issue 2](https://github.com/kurochan001/kirimasim-formal-tests/issues/2) checks both inputs.
 
 ### December 30, native coverage
 

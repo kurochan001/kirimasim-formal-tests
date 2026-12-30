@@ -27,6 +27,16 @@ On December 23, native [2d85e59](https://github.com/kurochan001/kirimasim-formal
 
 The [depth summary](depths-2026-12-16.json) and [state machine summary](machines-2026-12-16.json) record revisions, ranges and executable hashes. IC3 was a separate experiment using the upstream shell.
 
+## Hierarchical labels before the fork update
+
+[Earlier CI on December 30](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52651800322) used fork `97fcdeb` and svlang `266a4ed`. Its 1,560 bounded checks, 7,013 witnesses and 707 replay pairs excluded 12 separate shell probes. The earlier CLI rejected child labels with exit code 3. Omit `--both` to audit those runs.
+
+```bash
+python3 hierarchy.py --audit runs/dec30-old/hierarchy
+```
+
+Replace `runs/dec30-old` with the original output directory. To reproduce the 13 suites with the older binaries, pass `--hierarchy-shell` to `regression.py`. The current [`--all`](running.md) saves verdicts from both CLIs in `hierarchy-both`.
+
 ## Recheck saved results from earlier builds
 
 Use the original suite name and depths. Replace `runs/dec16` and `runs/dec23` with the directories containing your saved runs.

@@ -27,6 +27,16 @@ README に載せていた大規模検査と旧版向けの手順をここにま�
 
 [全深さの集計](depths-2026-12-16.json)と[状態機械の集計](machines-2026-12-16.json)に各版、範囲、実行ファイルのハッシュを記録しています。IC3 は上流シェルを使った独立の実験です。
 
+## フォーク更新前の階層ラベル
+
+[12月30日の旧版 CI](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52651800322) はフォーク `97fcdeb` と svlang `266a4ed` を使用しました。有界検査1,560件、証拠7,013件、再生707組のほかに、上流シェルの階層調査12件を別に確認しました。旧版の CLI は子回路のラベルを終了値3で拒否します。当時の記録は `--both` を付けずに再検査します。
+
+```bash
+python3 hierarchy.py --audit runs/dec30-old/hierarchy
+```
+
+`runs/dec30-old` を元の保存先に置き換えます。旧版の実行ファイルで13試験群を再現する場合は、`regression.py` に `--hierarchy-shell` を渡してください。現在の [`--all`](running.ja.md) は `hierarchy-both` に両 CLI の判定を保存します。
+
 ## 旧版の保存結果を読む
 
 保存時の試験名と深さを指定します。以下の `runs/dec16` と `runs/dec23` は手元の保存先に置き換えてください。

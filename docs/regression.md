@@ -4,7 +4,7 @@
 
 ## Scope
 
-Both checkers see 15 cases at depths 2, 3, 4 and 5. The [December 30, 2026 CI run](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52651800322) matched all 120 checks, 164 witnesses and 36 replay pairs. See [results](results.md) for all 181 unit tests and 13 suites.
+Both checkers see 15 cases at depths 2, 3, 4 and 5. The [December 30, 2026 CI run](https://github.com/kurochan001/kirimasim-formal-tests/actions/runs/52661721217) matched all 120 checks, 164 witnesses and 36 replay pairs. See [results](results.md) for all 187 unit tests and 13 suites.
 
 ### December 15, 2026 comparison
 
