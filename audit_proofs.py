@@ -88,7 +88,8 @@ def audit(paths, start, stop, checker=None):
         check(set(current[0]) in (sources, sources - {"burst_model.py"})
               and set(current[1]) == {"informal", "shell", "driver", *induction.TOOLS}
               and all(re.fullmatch("[a-f0-9]{64}", h) for group in current for h in group.values())
-              and current[1]["driver"] == induction.DRIVER_SHA256, "wrong fingerprint inventory")
+              and current[1]["driver"] in (induction.DRIVER_SHA256, induction.LEGACY_DRIVER_SHA256),
+              "wrong fingerprint inventory")
         check(builds is None or builds == current, "mixed builds")
         builds = current
         counts = Counter()

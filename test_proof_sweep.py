@@ -99,6 +99,13 @@ class Archive(unittest.TestCase):
                 audit_proofs.audit([path], 0, 1)
             with patch("audit_proofs.verify_bundle", return_value=counts):
                 self.assertEqual(audit_proofs.audit([path], 0, 1)["counts"], counts)
+                for driver in (induction.LEGACY_DRIVER_SHA256, "0" * 64):
+                    meta.write_text(json.dumps(summary | {"programs_sha256": hashes | {"driver": driver}}))
+                    if driver == induction.LEGACY_DRIVER_SHA256:
+                        self.assertEqual(audit_proofs.audit([path], 0, 1)["counts"], counts)
+                    else:
+                        with self.assertRaisesRegex(ValueError, "fingerprint"):
+                            audit_proofs.audit([path], 0, 1)
                 before_burst = summary["sources"].copy()
                 del before_burst["burst_model.py"]
                 meta.write_text(json.dumps(summary | {"sources": before_burst}))

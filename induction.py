@@ -17,7 +17,9 @@ DEPTH = 6
 KIND = "informal-kind"
 IC3 = "informal-ic3"
 EVIDENCE = {KIND: "k-induction", IC3: "invariant"}
-DRIVER_SHA256 = "cef20e2d3e408209a741c99d6afc4e87e5321c6b6ff76f56d514c707e4bb1b65"
+DRIVER_SHA256 = "997fcfc76a0f5884ec7b7a65301023de9e28b8b39c61a79bbf3da216b9cf9145"
+# Only recognize this digest in archive metadata. New executions require the current driver.
+LEGACY_DRIVER_SHA256 = "cef20e2d3e408209a741c99d6afc4e87e5321c6b6ff76f56d514c707e4bb1b65"
 TOOLS = {"CERTIFAIGER": "certifaiger/bin/certifaiger", "KISSAT": "kissat/build/kissat",
          "AIGSIM": "aiger/aigsim", "AIGSPLIT": "aiger/aigsplit", "AIGTOCNF": "aiger/aigtocnf"}
 

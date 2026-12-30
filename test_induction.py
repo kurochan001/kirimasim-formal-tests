@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 """Check the induction experiment's classification and evidence gate without proof tools."""
+import argparse
 import json
 import tempfile
 import unittest
@@ -11,6 +12,26 @@ import run
 
 
 class Induction(unittest.TestCase):
+    def test_legacy_driver_only_identifies_archives(self):
+        parser = argparse.ArgumentParser()
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            options = argparse.Namespace(informal=root / "kirimasim-formal", proof_tools=root,
+                                         driver=root / "certificate_check.py", out=root / "new")
+            options.driver.touch()
+            for name in ("informal", "kirimasim-formal", *induction.TOOLS.values()):
+                path = root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.touch(mode=0o755)
+            with patch("induction.digest", return_value=induction.LEGACY_DRIVER_SHA256), \
+                    patch.object(parser, "error", side_effect=SystemExit) as error:
+                with self.assertRaises(SystemExit):
+                    induction.prepare(parser, options)
+                self.assertIn("pinned fork", error.call_args.args[0])
+            with patch("induction.digest", return_value=induction.DRIVER_SHA256):
+                _, hashes = induction.prepare(parser, options)
+                self.assertEqual(hashes["driver"], induction.DRIVER_SHA256)
+
     def test_one_step_failure_is_unreachable(self):
         graph = induction.graph(False)
         self.assertEqual(graph["base"], [[0], [0, 1]])

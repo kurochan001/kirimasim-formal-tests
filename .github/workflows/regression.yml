@@ -61,11 +61,16 @@ jobs:
           fetch_source kirimasim-formal https://github.com/kurochan001/kirimasim-formal.git
           fetch_source kirimasim-formal-native https://github.com/kurochan001/kirimasim-formal-native.git
           fetch_source kirimasim-regress https://github.com/kurochan001/kirimasim-regress.git
-          python3 - "$RUNNER_TEMP/kirimasim-formal/Cargo.lock" <<'PY'
+          python3 - "$RUNNER_TEMP/kirimasim-formal" <<'PY'
           import json, sys, tomllib
           from pathlib import Path
+          from induction import DRIVER_SHA256
+          from sweep import digest
+          fork = Path(sys.argv[1])
+          if digest(fork / "scripts/certificate_check.py") != DRIVER_SHA256:
+              raise SystemExit("certificate checker pin mismatch")
           rev = json.loads(Path("versions.json").read_text())["svlang"]
-          packages = tomllib.loads(Path(sys.argv[1]).read_text())["package"]
+          packages = tomllib.loads((fork / "Cargo.lock").read_text())["package"]
           sources = {p.get("source") for p in packages if p["name"] == "svlang" or p["name"].startswith("svlang-")}
           if sources != {f"git+https://github.com/mayurkubavat/svlang.git?rev={rev}#{rev}"}:
               raise SystemExit(f"svlang pin mismatch: {sources}")
