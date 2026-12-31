@@ -4,7 +4,7 @@ We use AI to assist development. People decide specifications and acceptance. [A
 
 Do not run, compare, reverse engineer or inspect commercial simulators or other commercial programs for comparison or verification, or ask others to do so. Do not use or post their output or diagnostics, including third-party results, anonymized summaries, attachments or links.
 
-[日本語](README.ja.md) · [Your first counterexample](docs/getting-started.md) · [Documentation guide](docs/README.md) · [FAQ](docs/faq.md) · [Glossary](docs/glossary.md)
+[Your first counterexample](docs/getting-started.md) · [Documentation guide](docs/README.md) · [FAQ](docs/faq.md) · [Glossary](docs/glossary.md) · [日本語](README.ja.md)
 
 [![Formal regression](https://github.com/kurochan001/kirimasim-formal-tests/actions/workflows/regression.yml/badge.svg?branch=main)](https://github.com/kurochan001/kirimasim-formal-tests/actions/workflows/regression.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue)](LICENSE)

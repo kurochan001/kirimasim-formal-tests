@@ -1,6 +1,6 @@
 # Frequently asked questions
 
-[日本語](faq.ja.md) · [README](../README.md) · [Documentation guide](README.md) · [Getting started](getting-started.md) · [Glossary](glossary.md) · [Related repositories](related-repositories.md) · [Results and reproduction](results.md)
+[README](../README.md) · [Documentation guide](README.md) · [Getting started](getting-started.md) · [Glossary](glossary.md) · [Related repositories](related-repositories.md) · [Results and reproduction](results.md) · [日本語](faq.ja.md)
 
 [Setup](#setup) · [Verdicts](#verdicts) · [Counterexamples and replay](#counterexamples-and-replay) · [Scope and proofs](#scope-and-proofs) · [Saved results](#saved-results)
 
