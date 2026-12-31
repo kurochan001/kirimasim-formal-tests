@@ -6,7 +6,7 @@
 
 ## 実行する
 
-[実行ファイルの設定](../README.ja.md#ビルド済みの検証器を使う)に従い、`INFORMAL`、`NATIVE`、`KIRIMASIM` を絶対パスで指定します。[kirimasim-regress](https://github.com/kurochan001/kirimasim-regress/tree/33024fa04ebf0701766971a996782804075c6a15) は [versions.json](../versions.json) の版を Python 3.11 以上の仮想環境にインストールします。リポジトリのルートで、未使用の出力先を選びます。
+[実行ファイルの設定](../README.ja.md#ビルド済みの検証器を使う)に従い、`INFORMAL`、`NATIVE`、`KIRIMASIM` を絶対パスで指定します。[kirimasim-regress](https://github.com/kurochan001/kirimasim-regress/tree/33024fa04ebf0701766971a996782804075c6a15) は [versions.json](../versions.json) の版を Python 3.12 以上の仮想環境にインストールします。リポジトリのルートで、未使用の出力先を選びます。
 
 ```bash
 kirimasim-regress plan validate formal-plan.toml

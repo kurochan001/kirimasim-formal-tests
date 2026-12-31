@@ -12,10 +12,10 @@ Solid arrows mark calls in the standard `./check.sh --all` regression. Dashed ar
 
 | Goal | Requirements | Entry point |
 |---|---|---|
-| Preview expectations or run unit tests | This repository, Python 3.10 or later and Bash | `python3 run.py --extended --plan` or `./check.sh --self-test` |
+| Preview expectations or run unit tests | This repository, Python 3.12 or later and Bash | `python3 run.py --extended --plan` or `./check.sh --self-test` |
 | Check designs with both backends | Above plus both checkers. Put upstream `informal` next to the fork's CLI. | `./check.sh --extended` |
 | Replay counterexamples across the 13 standard suites | Above plus [kirimasim](https://github.com/kurochan001/kirimasim) | `./check.sh --all` |
-| Run the additional CI plan | Above plus [kirimasim-regress](https://github.com/kurochan001/kirimasim-regress/tree/33024fa04ebf0701766971a996782804075c6a15) `33024fa` and Python 3.11 or newer | [Run the plan](formal-plan.md#run-the-plan) |
+| Run the additional CI plan | Above plus [kirimasim-regress](https://github.com/kurochan001/kirimasim-regress/tree/33024fa04ebf0701766971a996782804075c6a15) `33024fa` and Python 3.12 or newer | [Run the plan](formal-plan.md#run-the-plan) |
 | Audit saved bounded runs | This repository, Python and the original outputs | [Recheck saved results](../README.md#recheck-saved-results) |
 | Check reachability and antecedents with IC3 | Fork, upstream shell, certificate script and external checkers | [State machines](ic3.md), [antecedents](vacuity.md) |
 | Compare induction proofs and replayed counterexamples | Standard executables and proof tools | [Induction setup](induction.md#reproduce-the-experiment) |

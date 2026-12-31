@@ -8,7 +8,7 @@
 
 ### What can I do with just this repository?
 
-With Bash and Python 3.10 or later you can run the unit tests and calculate expectations from the reference model. Run these commands from the repository root.
+With Bash and Python 3.12 or later you can run the unit tests and calculate expectations from the reference model. Run these commands from the repository root.
 
 ```bash
 ./check.sh --self-test

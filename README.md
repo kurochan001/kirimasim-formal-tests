@@ -45,7 +45,7 @@ We give the same SystemVerilog design to two formal checkers and ask **which inp
 
 ## Quick start
 
-Run these commands from the repository root on Linux or macOS. They require only Bash and Python 3.10 or later with its standard library.
+Run these commands from the repository root on Linux or macOS. They require only Bash and Python 3.12 or later with its standard library.
 
 ```bash
 ./check.sh --self-test

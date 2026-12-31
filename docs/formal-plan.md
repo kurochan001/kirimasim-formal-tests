@@ -6,7 +6,7 @@ The [plan](../formal-plan.toml) distinguishes safety after reset for all time, b
 
 ## Run the plan
 
-Set `INFORMAL`, `NATIVE` and `KIRIMASIM` to absolute paths as in [the setup instructions](../README.md#use-prebuilt-tools). Install [kirimasim-regress](https://github.com/kurochan001/kirimasim-regress/tree/33024fa04ebf0701766971a996782804075c6a15) at the [pinned revision](../versions.json) in a Python 3.11 or newer virtual environment. Run from the repository root with a fresh output path.
+Set `INFORMAL`, `NATIVE` and `KIRIMASIM` to absolute paths as in [the setup instructions](../README.md#use-prebuilt-tools). Install [kirimasim-regress](https://github.com/kurochan001/kirimasim-regress/tree/33024fa04ebf0701766971a996782804075c6a15) at the [pinned revision](../versions.json) in a Python 3.12 or newer virtual environment. Run from the repository root with a fresh output path.
 
 ```bash
 kirimasim-regress plan validate formal-plan.toml

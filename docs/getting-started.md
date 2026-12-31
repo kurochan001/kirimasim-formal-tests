@@ -35,7 +35,7 @@ git clone https://github.com/kurochan001/kirimasim-formal-tests.git
 cd kirimasim-formal-tests
 ```
 
-The next two commands need only Python 3.10 or later and its standard library.
+The next two commands need only Python 3.12 or later and its standard library.
 
 ```bash
 python3 --version

@@ -35,7 +35,7 @@ git clone https://github.com/kurochan001/kirimasim-formal-tests.git
 cd kirimasim-formal-tests
 ```
 
-次のコマンドには Python 3.10 以上の標準ライブラリだけを使います。
+次のコマンドには Python 3.12 以上の標準ライブラリだけを使います。
 
 ```bash
 python3 --version

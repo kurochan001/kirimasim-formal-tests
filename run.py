@@ -387,6 +387,8 @@ def execute(options, parent, top, flags, row):
 
 
 def main():
+    if sys.version_info < (3, 12):
+        raise SystemExit("Python 3.12 or later is required")
     parser = argparse.ArgumentParser(description=__doc__)
     suites = parser.add_mutually_exclusive_group()
     for name, help_text in (
