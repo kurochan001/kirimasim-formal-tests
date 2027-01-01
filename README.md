@@ -2,6 +2,13 @@
 
 We use AI to assist development. People decide specifications and acceptance. [AI policy](AI_POLICY.md)
 
+[日本語](README.ja.md)
+
+[Your first counterexample](docs/getting-started.md) · [Documentation guide](docs/README.md) · [FAQ](docs/faq.md) · [Glossary](docs/glossary.md) · [Quick start](#quick-start) · [Run the regression](#use-prebuilt-tools) · [Results](docs/results.md) · [Earlier runs](docs/history.md)
+
+[![Formal regression](https://github.com/kurochan001/kirimasim-formal-tests/actions/workflows/regression.yml/badge.svg?branch=main)](https://github.com/kurochan001/kirimasim-formal-tests/actions/workflows/regression.yml)
+[![License](https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue)](LICENSE)
+
 ### Use of commercial simulators and other commercial EDA tools
 
 Commercial software licenses may restrict reverse engineering, use of a product to develop competing products, and publication of comparisons and evaluation results.
@@ -18,14 +25,9 @@ This prohibition also covers third-party results, anonymized excerpts and summar
 
 Base implementation and verification on published standards and specifications, minimal examples you create to reproduce the behavior, analytical solutions, independent reference models and open-source tools approved by the project.
 
-[Your first counterexample](docs/getting-started.md) · [Documentation guide](docs/README.md) · [FAQ](docs/faq.md) · [Glossary](docs/glossary.md) · [日本語](README.ja.md)
-
-[![Formal regression](https://github.com/kurochan001/kirimasim-formal-tests/actions/workflows/regression.yml/badge.svg?branch=main)](https://github.com/kurochan001/kirimasim-formal-tests/actions/workflows/regression.yml)
-[![License](https://img.shields.io/badge/license-Apache--2.0%20WITH%20LLVM--exception-blue)](LICENSE)
+## Project overview
 
 We give the same SystemVerilog design to two formal checkers and ask **which inputs break which property, and on which cycle?** A Python model derives the expected results from the specification. The kirimasim simulator replays each counterexample on the faulty and correct designs.
-
-[Quick start](#quick-start) · [Run the regression](#use-prebuilt-tools) · [Results](docs/results.md) · [Earlier runs](docs/history.md)
 
 ## Regression scope
 
