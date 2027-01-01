@@ -2,6 +2,8 @@
 
 [README](../README.md) · [Documentation guide](README.md) · [Getting started](getting-started.md) · [Glossary](glossary.md) · [Related repositories](related-repositories.md) · [Results and reproduction](results.md) · [日本語](faq.ja.md)
 
+Before using a result as evidence, check the conditions in [open-source tools and approved uses](OPEN_SOURCE_TOOLS.md).
+
 [Setup](#setup) · [Verdicts](#verdicts) · [Counterexamples and replay](#counterexamples-and-replay) · [Scope and proofs](#scope-and-proofs) · [Saved results](#saved-results)
 
 ## Setup

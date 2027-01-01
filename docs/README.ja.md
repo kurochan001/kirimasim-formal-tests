@@ -2,6 +2,8 @@
 
 [English](README.md) · [README](../README.ja.md) · [入門実習](getting-started.ja.md)
 
+[オープンソースツールと認められた用途](OPEN_SOURCE_TOOLS.ja.md)
+
 初めての方は [割り込み回路の実習](getting-started.ja.md) から始めてください。紙の上で3行の表を埋め、Python で予想を確かめます。次に [立ち上がり検出器の波形](regression.ja.md) を読み、観測を1回増やすと見える不具合を調べます。
 
 ## やりたいことから探す

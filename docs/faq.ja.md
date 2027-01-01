@@ -2,6 +2,8 @@
 
 [English](faq.md) · [README](../README.ja.md) · [資料案内](README.ja.md) · [入門実習](getting-started.ja.md) · [用語集](glossary.ja.md) · [関連リポジトリ](related-repositories.ja.md) · [実測と再現手順](results.ja.md)
 
+ツールを使う前に、[オープンソースツールと認められた用途](OPEN_SOURCE_TOOLS.ja.md)で、期待値の根拠にできる範囲や利用条件を確認してください。
+
 [実行準備](#実行準備) ・ [判定の読み方](#判定の読み方) ・ [反例と再生](#反例と再生) ・ [検証範囲と証明](#検証範囲と証明) ・ [保存した結果](#保存した結果)
 
 ## 実行準備

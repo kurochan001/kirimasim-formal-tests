@@ -2,6 +2,8 @@
 
 [README](../README.md) · [Getting started](getting-started.md) · [日本語](README.ja.md)
 
+[Open-source tools and approved uses](OPEN_SOURCE_TOOLS.md)
+
 Start with [your first counterexample](getting-started.md). Fill in three rows for an interrupt circuit and check your prediction with Python. Then [read the edge detector waveform](regression.md) to see how one extra sample reveals a bug.
 
 ## Find a task
